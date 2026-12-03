@@ -6,19 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Music Hub</title>
 
-    <link rel="stylesheet" href="../../Assets/css/base.css">
-    <link rel="stylesheet" href="../../Assets/css/components.css">
-    <link rel="stylesheet" href="../home/home.css">
     <link rel="shortcut icon" href="../../Assets/Images/logo.png" type="image/x-icon">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../../Assets/css/base.css">
+    <link rel="stylesheet" href="../../Assets/css/components.css">
+    <link rel="stylesheet" href="home.css">
 </head>
 
 <body>
-    <!-------------------- Cabeçalho -------------------- -->
-
     <header class="cabecalho">
-
         <a href="home.html">
             <img src="../../Assets/Images/logo.png" alt="Music Hub" class="logo">
         </a>
@@ -30,325 +26,276 @@
         </nav>
 
         <div class="busca">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                class="lucide lucide-search-icon lucide-search">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m21 21-4.34-4.34" />
                 <circle cx="11" cy="11" r="8" />
             </svg>
-            <input type="text" placeholder="Search">
+            <input type="text" placeholder="Buscar músicas, artistas...">
         </div>
 
         <span></span>
 
         <a href="../login/login.html" class="btn-entrar">Entrar</a>
     </header>
-    <main>
-        <!-------------------- Ondas Sonoras -------------------- -->
-        <section>
-            <div class="ondas">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
 
+    <section class="hero">
+        <div class="fundo" aria-hidden="true">
+            <span class="bola b1"></span>
+            <span class="bola b2"></span>
+            <span class="bola b3"></span>
+        </div>
+
+        <div class="container hero-conteudo">
+            <div class="hero-texto">
+
+                <h1>Encontre músicas que <span class="destaque">fazem sentido</span> juntas.</h1>
+
+                <p>
+                    Outros apps recomendam o que está perto. O Music Hub recomenda o que combina:
+                    ritmo, clima, energia e estilo conectados de verdade.
+                </p>
+
+                <form class="hero-busca">
+                    <i class="fa-solid fa-music"></i>
+                    <input type="text" placeholder="Digite uma música que você ama...">
+                    <button type="submit" class="btn btn-primario">Conectar</button>
+                </form>
             </div>
-            
-            <h1 class="txt-ondas">Descubra Novos Estilos</h1>
+
+            <!-- Os cards dos hits são montados pelo home.js -->
+            <div class="hits"></div>
+        </div>
+    </section>
+
+    <main class="container">
+        <!-- ================= CONEXÕES EM DESTAQUE ================= -->
+        <section class="secao revelar">
+            <h2 class="titulo-secao">Conexões em destaque</h2>
+
+            <div class="conexoes">
+                <a href="#" class="conexao">
+                    <div class="conexao-capas">
+                        <img src="../../Assets/Images/flowerBoyAlbumImage.jpg" alt="">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                    </div>
+                    <p>Se você curte <strong>Flower Boy</strong>, experimente <strong>The Slow Rush</strong></p>
+                    <div class="chips"><span>Psicodelia</span><span>Synths quentes</span><span>Vocal suave</span></div>
+                </a>
+
+                <a href="#" class="conexao">
+                    <div class="conexao-capas">
+                        <img src="../../Assets/Images/arctic monkeys 1.svg" alt="">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <img src="../../Assets/Images/Imgs para home/lancamento2.jpg" alt="">
+                    </div>
+                    <p>Se você curte <strong>Arctic Monkeys</strong>, experimente <strong>Biffy Clyro</strong></p>
+                    <div class="chips"><span>Rock alternativo</span><span>Guitarras</span><span>Energia alta</span></div>
+                </a>
+
+                <a href="#" class="conexao">
+                    <div class="conexao-capas">
+                        <img src="../../Assets/Images/The dropout bear 1.svg" alt="">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <img src="../../Assets/Images/Imgs para home/lancamento1.jpg" alt="">
+                    </div>
+                    <p>Se você curte <strong>The College Dropout</strong>, experimente <strong>Vie</strong></p>
+                    <div class="chips"><span>Hip-hop</span><span>Samples de soul</span><span>Letras pessoais</span></div>
+                </a>
+            </div>
         </section>
 
-        <!-------------------- Banner Carrossel -------------------- -->
-        <section class="banner-carrossel">
-            <div class="slides">
-                <!-- Slide 1 (começa com a classe 'ativo') -->
-                <div class="slide slide1 ativo">
-                    <div class="conteudoS1">
-                        <p>FLOWER BOY</p>
-                        <p>Tyler The Creator</p>
-                        <i class="fa-solid fa-circle-play"></i>
+        <!-- ================= CARROSSEL ================= -->
+        <section class="secao revelar">
+            <h2 class="titulo-secao">Em alta agora</h2>
+
+            <div class="carrossel">
+                <div class="slide ativo">
+                    <img src="../../Assets/Images/8cmlll1aom4a1 1.svg" alt="">
+                    <div class="slide-info">
+                        <h2>Flower Boy</h2>
+                        <p>Tyler, The Creator</p>
+                        <button class="btn btn-primario"><i class="fa-solid fa-play"></i> Ouvir agora</button>
                     </div>
                 </div>
 
-                <!-- Slide 2 -->
-                <div class="slide slide2">
-                    <div class="conteudoS1">
-                        <p>THE SLOW RUSH</p>
+                <div class="slide">
+                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                    <div class="slide-info">
+                        <h2>The Slow Rush</h2>
                         <p>Tame Impala</p>
-                        <i class="fa-solid fa-circle-play"></i>
+                        <button class="btn btn-primario"><i class="fa-solid fa-play"></i> Ouvir agora</button>
                     </div>
                 </div>
 
-                <!-- Slide 3 -->
-                <div class="slide slide3">
-                    <div class="conteudoS1">
-                        <p>MUSIC NAME</p>
-                        <p>Artist</p>
-                        <i class="fa-solid fa-circle-play"></i>
+                <div class="slide">
+                    <img src="../../Assets/Images/The dropout bear 1.svg" alt="">
+                    <div class="slide-info">
+                        <h2>The College Dropout</h2>
+                        <p>Kanye West</p>
+                        <button class="btn btn-primario"><i class="fa-solid fa-play"></i> Ouvir agora</button>
                     </div>
                 </div>
 
-                <!-- Slide 4 -->
-                <div class="slide slide4">
-                    <div class="conteudoS1">
-                        <p>FAVORITE WORST NIGHTMARE</p>
-                        <p>Artic Monkeys</p>
-                        <i class="fa-solid fa-circle-play"></i>
+                <div class="slide">
+                    <img src="../../Assets/Images/arctic monkeys 1.svg" alt="">
+                    <div class="slide-info">
+                        <h2>Favourite Worst Nightmare</h2>
+                        <p>Arctic Monkeys</p>
+                        <button class="btn btn-primario"><i class="fa-solid fa-play"></i> Ouvir agora</button>
                     </div>
                 </div>
 
-            </div>
-            <!-- Botões de navegação únicos para o carrossel todo -->
-            <div class="botoes-nav">
-                <i id="btn-anterior" class="fa-solid fa-circle-chevron-left"></i>
-                <i id="btn-proximo" class="fa-solid fa-circle-chevron-right"></i>
-            </div>
-
-        </section>
-        </div>
-
-        </div>
-
-        <!-------------------- TOP 10 -------------------- -->
-        <Section class="Top-hits">
-            <div class="titulo">
-                <h2>Top 10 Hits Do Momento</h2>
-                <i class="fa-solid fa-fire"></i>
-            </div>
-            <div class="selecao">
-                <div class="top5">
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/top1.jpg" alt="" srcset="">
-                        <div class="sub_top1">
-                            <p>Choosin' Texas</p>
-                            <p>Ella Langley</p>
-                        </div>
-                        <p>1</p>
-                    </div>
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/top2.jpg" alt="" srcset="">
-                        <div class="sub_top2">
-                            <p>The fate of ophelia</p>
-                            <p>Taylor Swift</p>
-                        </div>
-                        <p>2</p>
-                    </div>
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/Top3.jpg" alt="" srcset="">
-                        <div class="sub_top3">
-                            <p>I Just Might</p>
-                            <p>Bruno Mars</p>
-                        </div>
-                        <p>3</p>
-                    </div>
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/top4.jpg" alt="" srcset="">
-                        <div class="sub_top4">
-                            <p>I knew it, I Knew You</p>
-                            <p>Taylor Swift</p>
-                        </div>
-                        <p>4</p>
-                    </div>
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/top5.jpg" alt="" srcset="">
-                        <div class="sub_top5">
-                            <p>I Hate That I Made You Love Me</p>
-                            <p>Ariana Grande</p>
-                        </div>
-                        <p>5</p>
-                    </div>
-                </div>
-
-
-                <div class="top5">
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/top6.jpg" alt="" srcset="">
-                        <div class="sub_top1">
-                            <p>Janice STFU</p>
-                            <p>DRAKE</p>
-                        </div>
-                        <p>6</p>
-                    </div>
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/top7.jpg" alt="" srcset="">
-                        <div class="sub_top7">
-                            <p>SWIM</p>
-                            <p>BTS</p>
-                        </div>
-                        <p>7</p>
-                    </div>
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/top8.jpg" alt="" srcset="">
-                        <div class="sub_top8">
-                            <p>Drop Dead</p>
-                            <p>Olivia Rodrigo</p>
-                        </div>
-                        <p>8</p>
-                    </div>
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/top9.jpg" alt="" srcset="">
-                        <div class="sub_top9">
-                            <p>DTMF</p>
-                            <p>Bad Bunny</p>
-                        </div>
-                        <p>9</p>
-                    </div>
-                    <div class="top1">
-                        <img src="../../Assets/Images/Imgs para home/top10.jpg" alt="" srcset="">
-                        <div class="sub_top10">
-                            <p>Aperture</p>
-                            <p>Harry Stiles</p>
-                        </div>
-                        <p>10</p>
-                    </div>
-                </div>
-            </div>
-        </Section>
-
-        <!-------------------- Banner Do Meio -------------------- -->
-        <section class="banner_seg">
-            <div class="banner2">
-                <p>CRIE PLAYLISTS COM SUAS MUSICAS FAVORITAS</p>
-            </div>
-        </section>
-
-        <section class="Ult_L">
-            <div class="txt-lanç">
-                <p>ULTIMOS LANÇAMENTOS</p>
-                <i class="fa-solid fa-rocket"></i>
-            </div>
-            <div class="lancamentos">
-                <div class="album">
-                    <div class="capa">
-                        <P>L</P>
-                    </div>
-                    <p class="nomeT">Lorem</p>
-                    <p>Lorem ipsum dolor</p>
-                </div>
-                <div class="album">
-                    <div class="capa">
-                        <P>L</P>
-                    </div>
-                    <p class="nomeT">Lorem</p>
-                    <p>Lorem ipsum dolor</p>
-                </div>
-                <div class="album">
-                    <div class="capa">
-                        <P>L</P>
-                    </div>
-                    <p class="nomeT">Lorem</p>
-                    <p>Lorem ipsum dolor</p>
-                </div>
-                <div class="album">
-                    <div class="capa">
-                        <P>L</P>
-                    </div>
-                    <p class="nomeT">Lorem</p>
-                    <p>Lorem ipsum dolor</p>
-                </div>
-            </div>
-        </section>
-        <section class="Prox_L">
-            <div class="txt-lanç">
-                <p>PRÓXIMOS LANÇAMENTOS</p>
-                <i class="fa-solid fa-rocket"></i>
-            </div>
-            <div class="prox-lancamentos">
-                <div class="album">
-                    <div class="capa">
-                        <P>L</P>
-                    </div>
-                    <p class="nomeT">Lorem</p>
-                    <p>Lorem ipsum dolor</p>
-                </div>
-                <div class="album">
-                    <div class="capa">
-                        <P>L</P>
-                    </div>
-                    <p class="nomeT">Lorem</p>
-                    <p>Lorem ipsum dolor</p>
-                </div>
-                <div class="album">
-                    <div class="capa">
-                        <P>L</P>
-                    </div>
-                    <p class="nomeT">Lorem</p>
-                    <p>Lorem ipsum dolor</p>
-                </div>
-                <div class="album">
-                    <div class="capa">
-                        <P>L</P>
-                    </div>
-                    <p class="nomeT">Lorem</p>
-                    <p>Lorem ipsum dolor</p>
+                <div class="carrossel-controles">
+                    <div class="pontos"></div>
+                    <button class="seta" id="btn-anterior" aria-label="Anterior">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="seta" id="btn-proximo" aria-label="Próximo">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
                 </div>
             </div>
         </section>
 
-        <!-------------------- Banner Vibes  -------------------- -->
-        <section class="bannerFinal">
+        <!-- ================= TOP 10 ================= -->
+        <section class="secao revelar">
+            <h2 class="titulo-secao">Top 10 hits do momento <i class="fa-solid fa-fire"></i></h2>
+
+            <ol class="top10">
+                <li class="top-item">
+                    <span class="top-posicao">1</span>
+                    <img src="../../Assets/Images/Imgs para home/top1.jpg" alt="">
+                    <div class="top-textos"><strong>Choosin' Texas</strong><span>Ella Langley</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+                <li class="top-item">
+                    <span class="top-posicao">2</span>
+                    <img src="../../Assets/Images/Imgs para home/top2.jpg" alt="">
+                    <div class="top-textos"><strong>The Fate of Ophelia</strong><span>Taylor Swift</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+                <li class="top-item">
+                    <span class="top-posicao">3</span>
+                    <img src="../../Assets/Images/Imgs para home/Top3.jpg" alt="">
+                    <div class="top-textos"><strong>I Just Might</strong><span>Bruno Mars</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+                <li class="top-item">
+                    <span class="top-posicao">4</span>
+                    <img src="../../Assets/Images/Imgs para home/top4.jpg" alt="">
+                    <div class="top-textos"><strong>I Knew It, I Knew You</strong><span>Taylor Swift</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+                <li class="top-item">
+                    <span class="top-posicao">5</span>
+                    <img src="../../Assets/Images/Imgs para home/top5.jpg" alt="">
+                    <div class="top-textos"><strong>I Hate That I Made You Love Me</strong><span>Ariana Grande</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+                <li class="top-item">
+                    <span class="top-posicao">6</span>
+                    <img src="../../Assets/Images/Imgs para home/top6.jpg" alt="">
+                    <div class="top-textos"><strong>Janice STFU</strong><span>Drake</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+                <li class="top-item">
+                    <span class="top-posicao">7</span>
+                    <img src="../../Assets/Images/Imgs para home/top7.jpg" alt="">
+                    <div class="top-textos"><strong>SWIM</strong><span>BTS</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+                <li class="top-item">
+                    <span class="top-posicao">8</span>
+                    <img src="../../Assets/Images/Imgs para home/top8.jpg" alt="">
+                    <div class="top-textos"><strong>Drop Dead</strong><span>Olivia Rodrigo</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+                <li class="top-item">
+                    <span class="top-posicao">9</span>
+                    <img src="../../Assets/Images/Imgs para home/top9.jpg" alt="">
+                    <div class="top-textos"><strong>DtMF</strong><span>Bad Bunny</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+                <li class="top-item">
+                    <span class="top-posicao">10</span>
+                    <img src="../../Assets/Images/Imgs para home/top10.jpg" alt="">
+                    <div class="top-textos"><strong>Aperture</strong><span>Harry Styles</span></div>
+                    <i class="fa-solid fa-play top-play"></i>
+                </li>
+            </ol>
+        </section>
+
+        <!-- ================= VIBES (fotos do Unsplash, licença livre) ================= -->
+        <section class="secao revelar">
+            <h2 class="titulo-secao">Uma música para cada versão sua</h2>
 
             <div class="vibes">
-
-                <div class="vibe1">
-                    <img src="../../Assets/Images/Vibe Alegre.jpg" alt="Vibe Alegre">
-                </div>
-
-                <div class="vibe2">
-                    <img src="../../Assets/Images/Vibe triste.jpg" alt="Vibe Triste">
-                </div>
-
-                <div class="vibe3">
-                    <img src="../../Assets/Images/Vibe Cansado.jpg" alt="Vibe Cansado">
-                </div>
-
-                <div class="vibe4">
-                    <img src="../../Assets/Images/Vibe Fit.jpg" alt="Vibe Fit">
-                </div>
-                <p class="texto-central">UMA MÚSICA PARA CADA VERSÃO SUA</p>
+                <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=600&q=80" alt=""><span>Alegre</span></a>
+                <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1763665636982-144fae0b9312?w=600&q=80" alt=""><span>Triste</span></a>
+                <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1501772418-b33899635bca?w=600&q=80" alt=""><span>Cansado</span></a>
+                <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1758521959972-83d0bd10a152?w=600&q=80" alt=""><span>Fit</span></a>
             </div>
         </section>
+
+        <!-- ================= ÚLTIMOS LANÇAMENTOS ================= -->
+        <section class="secao revelar">
+            <h2 class="titulo-secao">Últimos lançamentos <i class="fa-solid fa-rocket"></i></h2>
+
+            <div class="cards-grid">
+                <a href="#" class="card-simples">
+                    <img src="../../Assets/Images/Imgs para home/lancamento1.jpg" alt="">
+                    <div class="textos"><h3>Vie</h3><p>Doja Cat</p></div>
+                </a>
+                <a href="#" class="card-simples">
+                    <img src="../../Assets/Images/Imgs para home/lancamento2.jpg" alt="">
+                    <div class="textos"><h3>Futique</h3><p>Biffy Clyro</p></div>
+                </a>
+                <a href="#" class="card-simples">
+                    <img src="../../Assets/Images/Imgs para home/top9.jpg" alt="">
+                    <div class="textos"><h3>DtMF</h3><p>Bad Bunny</p></div>
+                </a>
+                <a href="#" class="card-simples">
+                    <img src="../../Assets/Images/flowerBoyAlbumImage.jpg" alt="">
+                    <div class="textos"><h3>Flower Boy</h3><p>Tyler, The Creator</p></div>
+                </a>
+            </div>
+        </section>
+
     </main>
-    <!-------------------- Rodapé -------------------- -->
-    <footer>
-       
-        <div class="colunas">
-             <img src="../../Assets/Images/MUSIC HUB. 1.svg" alt="Logo">
-           <nav class="coluna1">
-            <a href="#">Baixar o APP</a>
-            <a href="#">Artistas Independentes</a>
-            <a href="#">Espaço para criadores</a>
-           <P>SIGA NAS REDES SOCIAIS</P>
-           </nav>
-           <nav class="coluna2">
-            <a href="#">Quem somos</a>
-            <a href="#">Fale conosco</a>
-            <a href="#">Central de Ajuda</a>
-           <div class="redes">
-            <i class="fa-brands fa-facebook" id="rede"></i>
-            <i class="fa-brands fa-instagram" id="rede"></i>
-            <i class="fa-brands fa-tiktok" id="rede"></i>
-           </div>
-           </nav>
-           
-      </div>
-      <span class="Linha"></span>
-      
-     
-      <nav class="txt-rdp">
-           <P>MUSIC HUB © 2026</P>
-            <a href="#">Acessibilidade</a>
-            <a href="#">Politica de Privacidade</a>
-            <a href="#">Termos e Condições</a>
-            
+
+    <!-- ================= RODAPÉ ================= -->
+    <footer class="rodape">
+        <div class="container rodape-topo">
+            <div class="rodape-marca">
+                <img src="../../Assets/Images/logo.png" alt="Music Hub">
+                <p>Músicas que fazem sentido juntas.</p>
+            </div>
+
+            <nav class="rodape-coluna">
+                <h6>Music Hub</h6>
+                <a href="#">Quem somos</a>
+                <a href="#">Fale conosco</a>
+                <a href="#">Central de ajuda</a>
+            </nav>
+
+            <nav class="rodape-coluna">
+                <h6>Comunidade</h6>
+                <a href="#">Baixar o app</a>
+                <a href="#">Artistas independentes</a>
+                <a href="#">Espaço para criadores</a>
+            </nav>
+        </div>
+
+        <div class="container rodape-base">
+            <p>© 2026 Music Hub</p>
+            <nav>
+                <a href="#">Acessibilidade</a>
+                <a href="#">Política de privacidade</a>
+                <a href="#">Termos e condições</a>
+            </nav>
+        </div>
     </footer>
 
     <script src="home.js"></script>

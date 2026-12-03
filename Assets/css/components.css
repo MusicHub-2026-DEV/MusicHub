@@ -562,3 +562,35 @@
         gap: 24px;
     }
 }
+/* ================= BOLAS DE FUNDO (login e home) ================= */
+/* Cada tela posiciona as suas .b1, .b2, .b3 com --x, --y (para onde andam) e --s (quanto crescem) */
+.fundo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.bola {
+    position: absolute;
+    border-radius: 50%;
+
+    filter: blur(80px);
+
+    will-change: transform, scale;
+    animation:
+        mover infinite alternate ease-in-out,
+        tamanho infinite alternate ease-in-out;
+}
+
+@keyframes mover {
+    to {
+        translate: var(--x) var(--y);
+    }
+}
+
+@keyframes tamanho {
+    to {
+        scale: var(--s);
+    }
+}

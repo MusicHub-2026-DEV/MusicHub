@@ -106,17 +106,6 @@ section {
     }
 }
 
-@media (max-width: 600px) {
-    .cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-    }
-
-    .card-simples {
-        padding: 10px;
-    }
-}
-
 @media (max-width: 500px) {
     section {
         padding: 16px;

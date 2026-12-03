@@ -2,9 +2,8 @@ body {
     overflow-x: clip;
 }
 
-/* ================= BOLAS DE FUNDO (.fundo e .bola vêm do components.css) ================= */
 .fundo {
-    z-index: -1; /* fica atrás do conteúdo do hero */
+    z-index: -1;
 }
 
 .bola {
@@ -47,10 +46,9 @@ body {
     animation-duration: 14s;
 }
 
-/* ================= HERO ================= */
 .hero {
     position: relative;
-    isolation: isolate; /* as bolas com z-index -1 ficam só aqui dentro */
+    isolation: isolate;
     padding: 72px 0;
 }
 
@@ -71,10 +69,6 @@ body {
 
 .hero h1 {
     font-size: clamp(36px, 5vw, 56px);
-}
-
-.destaque {
-    color: var(--roxo-hover);
 }
 
 .hero-texto > p {
@@ -117,32 +111,36 @@ body {
     border-radius: 999px;
 }
 
-/* ================= HITS FLUTUANDO ================= */
 .hits {
-    display: grid;
-    grid-template-columns: repeat(2, 180px);
-    gap: 20px;
-}
-
-.hit:nth-child(even) {
-    margin-top: 48px;
+    position: relative;
+    width: 460px;
+    height: 540px;
 }
 
 .hit {
+    position: absolute;
+    width: 180px;
     display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 12px;
     border: 1px solid var(--borda);
     border-radius: 16px;
-    background-color: rgba(26, 26, 26, 0.7);
+    background-color: rgba(26, 26, 26);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
 
-    transition: border-color 0.3s;
+    transition: all 0.3s;
 }
+
+.hit:nth-child(1) { top: 0;     right: 20px; scale: 1.05; z-index: 3; }
+.hit:nth-child(2) { bottom: 0;  left: 0;     scale: 0.95; z-index: 4; }
+.hit:nth-child(3) { top: 120px; left: 60px;  scale: 0.75;  z-index: 1; }
+.hit:nth-child(4) { bottom: 20px; right: 30px; scale: 0.85; z-index: 2; }
 
 .hit:hover {
     border-color: var(--roxo-primario);
+    z-index: 10;
+    scale: 1.2;
 }
 
 .hit img {
@@ -162,16 +160,12 @@ body {
     color: var(--texto-fraco);
 }
 
-/* ================= FAIXAS ALTERNADAS ================= */
-/* uma seção sim, outra não, ganha um fundo mais claro de ponta a ponta da tela.
-   O box-shadow estica a cor para os lados e o clip-path corta em cima e embaixo */
 .secao:nth-of-type(even) {
     background-color: #151515;
     box-shadow: 0 0 0 100vmax #151515;
     clip-path: inset(0 -100vmax);
 }
 
-/* ================= APARECER AO ROLAR (classe vem do home.js) ================= */
 .revelar {
     opacity: 0;
     translate: 0 32px;
@@ -183,7 +177,6 @@ body {
     translate: 0 0;
 }
 
-/* ================= CONEXÕES ================= */
 .conexoes {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -247,7 +240,6 @@ body {
     font-weight: 600;
 }
 
-/* ================= CARROSSEL ================= */
 .carrossel {
     position: relative;
     height: 360px;
@@ -256,7 +248,6 @@ body {
     background-color: var(--superficie);
 }
 
-/* todos os slides ficam empilhados; só o .ativo aparece */
 .slide {
     position: absolute;
     inset: 0;
@@ -276,14 +267,13 @@ body {
     max-width: none;
     object-fit: cover;
     scale: 1.08;
-    transition: scale 6s ease-out; /* zoom lento enquanto o slide está na tela */
+    transition: scale 6s ease-out;
 }
 
 .slide.ativo img {
     scale: 1;
 }
 
-/* escurece embaixo para o texto aparecer */
 .slide::after {
     content: "";
     position: absolute;
@@ -362,8 +352,6 @@ body {
     scale: 1.08;
 }
 
-/* ================= TOP 10 ================= */
-/* 2 colunas de 5: a lista "desce" na primeira e continua na segunda */
 .top10 {
     display: grid;
     grid-template-rows: repeat(5, auto);
@@ -439,7 +427,6 @@ body {
     opacity: 1;
 }
 
-/* ================= VIBES ================= */
 .vibes {
     display: flex;
     gap: 12px;
@@ -454,7 +441,6 @@ body {
     transition: flex 0.4s ease;
 }
 
-/* a vibe com o mouse em cima cresce, as outras encolhem */
 .vibe:hover {
     flex: 2;
 }
@@ -480,12 +466,10 @@ body {
     text-transform: uppercase;
 }
 
-/* ================= CARDS (reaproveita .card-simples do components.css) ================= */
 .cards-grid {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
 
-/* ================= RODAPÉ ================= */
 .rodape {
     background-color: var(--superficie);
     border-top: 1px solid var(--borda);
@@ -557,7 +541,6 @@ body {
     font-size: 13px;
 }
 
-/* ================= TELAS MENORES ================= */
 @media (max-width: 1024px) {
     .hero-conteudo {
         grid-template-columns: 1fr;
@@ -621,7 +604,12 @@ body {
     }
 
     .hits {
-        grid-template-columns: repeat(2, 140px);
+        width: 320px;
+        height: 400px;
+    }
+
+    .hit {
+        width: 130px;
     }
 
     .hero-busca .btn {

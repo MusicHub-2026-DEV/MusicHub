@@ -1,434 +1,245 @@
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
-const { URLSearchParams } = require("url");
-
 require("dotenv").config();
 
-const app = express();
+const { SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REDIRECT_URI, PORT = 3000 } = process.env;
 
-const PORT = process.env.PORT || 3000;
+const app = express()
+app.use(express.json())
 
-const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
-const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
-const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI;
+for (const pasta of ["Assets", "pages", "test", "design"]){
+    app.use(`/${pasta}`, express.static(path.join(__dirname, pasta)))
+}
 
-app.use(express.json());
+app.get("/", (req, res) => res.redirect("/pages/home/home.html"));
 
-app.use(
-    "/Assets",
-    express.static(path.join(__dirname, "Assets"))
-);
-
-app.use(
-    "/pages",
-    express.static(path.join(__dirname, "pages"))
-);
-
-app.use(
-    "/test",
-    express.static(path.join(__dirname, "test"))
-);
-
-app.use(
-    "/design",
-    express.static(path.join(__dirname, "design"))
-);
-
-app.get("/", (req, res) => {
-    res.redirect("/pages/home/home.html");
-});
-
+// ================= LOGIN NO SPOTIFY =================
 let accessToken = null;
+let refreshToken = process.env.SPOTIFY_REFRESH_TOKEN || null;
+let tokenExpiraEm = 0;
+let stateDoLogin = null;
 
-let refreshToken =
-    process.env.SPOTIFY_REFRESH_TOKEN || null;
+async function pedirToken(parametros) {
+    const credenciais = Buffer.from(`${SPOTIFY_CLIENT_ID}:${SPOTIFY_CLIENT_SECRET}`).toString("base64")
 
-let accessTokenExpiresAt = 0;
+    const resposta = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { Authorization: `Basic ${credenciais}`, "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(parametros)
+    })
 
-function esperar(ms) {
-    return new Promise(resolve =>
-        setTimeout(resolve, ms)
-    );
+    const dados = await resposta.json()
+
+    if (!resposta.ok) {
+        throw new Error(`Spotify recusou o token: ${JSON.stringify(dados)}`)
+    }
+
+    accessToken = dados.access_token
+    refreshToken = dados.refresh_token || refreshToken
+    tokenExpiraEm = Date.now() + (dados.expires_in - 60) * 1000
 }
 
-async function fetchSpotify(url, options) {
+async function obterToken() {
+    if (accessToken && Date.now() < tokenExpiraEm) return accessToken // valida se o acessToken existe e se ele AINDA não expirou.
+    if (!refreshToken) return null // o refresh token não veio na requisição então retorna null
 
+    try {
+        await pedirToken({ grant_type: "refresh_token", refresh_token: refreshToken })
+    } catch (erro) {
+        console.error(erro.message)
+        accessToken = null
+    }
+
+    return accessToken
+}
+
+// validando que o token realmente existe para as requisições
+async function exigirLogin(req, res, next) {
+    req.token = await obterToken();
+
+    if (!req.token) {
+        return res.status(401).json({ erro: "Spotify não autenticado" }); 
+    }
+
+    next();
+}
+
+// fazer buscas ou usar a API do spotify passando caminho, token de acesso e as opções se for preciso.
+// as opções são enviadas como algo a mais para a requisição como o player do spotify.
+// no player ele pede para mudar o estado de tocando ou seja:
+// em um exemplo o spotify fala: player_do_musichub = {tocando: false}
+// nos então trocamos com um put para: player_do_musichub = {tocando: true, musica:link}
+
+async function spotify(caminho, token, opcoes = {}) {
     for (let tentativa = 1; tentativa <= 3; tentativa++) {
+        const resposta = await fetch(`https://api.spotify.com/v1${caminho}`, {
+            ...opcoes,
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
+        });
 
-        const response = await fetch(url, options);
-
-        if (
-            response.status !== 502 &&
-            response.status !== 503
-        ) {
-            return response;
+        if (resposta.status === 502 || resposta.status === 503) {
+            await new Promise(pronto => setTimeout(pronto, 500 * tentativa));
+            continue;
         }
 
-        console.warn(
-            `Spotify ${response.status}. Tentativa ${tentativa}/3`
-        );
+        const texto = await resposta.text();
 
-        await esperar(500 * tentativa);
-    }
-
-    return fetch(url, options);
-}
-
-async function renovarAccessToken() {
-    if (!refreshToken) {
-        return null;
-    }
-
-    const credentials = Buffer
-        .from(`${CLIENT_ID}:${CLIENT_SECRET}`)
-        .toString("base64");
-
-    const response = await fetch(
-        "https://accounts.spotify.com/api/token",
-        {
-            method: "POST",
-
-            headers: {
-                Authorization: `Basic ${credentials}`,
-                "Content-Type":
-                    "application/x-www-form-urlencoded"
-            },
-
-            body: new URLSearchParams({
-                grant_type: "refresh_token",
-                refresh_token: refreshToken
-            })
+        if (!resposta.ok) {
+            const erro = new Error(`Spotify ${resposta.status}: ${texto}`);
+            erro.status = resposta.status;
+            throw erro;
         }
-    );
 
-    const data = await response.json();
-
-    if (!response.ok) {
-        console.error(
-            "Erro ao renovar token:",
-            data
-        );
-
-        accessToken = null;
-
-        return null;
+        return texto ? JSON.parse(texto) : null;
     }
 
-    accessToken = data.access_token;
-
-    accessTokenExpiresAt =
-        Date.now() +
-        (data.expires_in - 60) * 1000;
-
-    if (data.refresh_token) {
-        refreshToken = data.refresh_token;
-    }
-
-    console.log("Access token renovado");
-
-    return accessToken;
-}
-
-async function obterAccessToken() {
-
-    if (
-        accessToken &&
-        Date.now() < accessTokenExpiresAt
-    ) {
-        return accessToken;
-    }
-
-    return await renovarAccessToken();
+    throw new Error("Spotify fora do ar");
 }
 
 app.get("/auth/login", (req, res) => {
-
-    const state = crypto
-        .randomBytes(16)
-        .toString("hex");
-
-    const scopes = [
-        "streaming",
-        "user-read-email",
-        "user-read-private",
-        "user-read-playback-state",
-        "user-modify-playback-state"
-    ];
+    stateDoLogin = crypto.randomBytes(16).toString("hex");
 
     const params = new URLSearchParams({
         response_type: "code",
-        client_id: CLIENT_ID,
-        scope: scopes.join(" "),
-        redirect_uri: REDIRECT_URI,
-        state: state
+        client_id: SPOTIFY_CLIENT_ID,
+        scope: "streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state",
+        redirect_uri: SPOTIFY_REDIRECT_URI,
+        state: stateDoLogin
     });
 
-    res.redirect(
-        `https://accounts.spotify.com/authorize?${params}`
-    );
+    res.redirect(`https://accounts.spotify.com/authorize?${params}`);
 });
 
 app.get("/auth/callback", async (req, res) => {
-
-    try {
-
-        const code = req.query.code;
-
-        if (!code) {
-            return res
-                .status(400)
-                .send("Código de autorização não recebido.");
-        }
-
-        const credentials = Buffer
-            .from(`${CLIENT_ID}:${CLIENT_SECRET}`)
-            .toString("base64");
-
-        const response = await fetch(
-            "https://accounts.spotify.com/api/token",
-            {
-                method: "POST",
-
-                headers: {
-                    Authorization: `Basic ${credentials}`,
-                    "Content-Type":
-                        "application/x-www-form-urlencoded"
-                },
-
-                body: new URLSearchParams({
-                    grant_type: "authorization_code",
-                    code: code,
-                    redirect_uri: REDIRECT_URI
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            console.error("Erro no Spotify:", data);
-
-            return res
-                .status(response.status)
-                .json(data);
-        }
-
-        accessToken = data.access_token;
-        refreshToken = data.refresh_token;
-
-        accessTokenExpiresAt =
-            Date.now() +
-            (data.expires_in - 60) * 1000;
-
-        console.log("Spotify autenticado");
-        console.log("REFRESH TOKEN:");
-        console.log(refreshToken);
-
-        res.redirect("/pages/home/home.html");
-
-    } catch (erro) {
-
-        console.error("Erro no callback:", erro);
-
-        res.status(500).json({
-            erro: "Erro na autenticação"
-        });
-    }
-});
-
-app.get("/auth/token", async (req, res) => {
-
-    const token = await obterAccessToken();
-
-    if (!token) {
-        return res.status(401).json({
-            erro: "Spotify não autenticado"
-        });
+    if (!req.query.code || req.query.state !== stateDoLogin) {
+        return res.status(400).send("Login inválido, tente de novo.");
     }
 
-    res.json({
-        access_token: token
-    });
+    await pedirToken({ grant_type: "authorization_code", code: req.query.code, redirect_uri: SPOTIFY_REDIRECT_URI });
+
+    console.log("Spotify autenticado. REFRESH TOKEN (coloque no .env):");
+    console.log(refreshToken);
+
+    res.redirect("/pages/home/home.html");
 });
 
-// A busca do Spotify aceita no máximo 10 resultados por requisição,
-// então paginamos com offset até chegar no limite pedido.
-const MAXIMO_POR_PAGINA = 10;
+app.get("/auth/token", exigirLogin, (req, res) => {
+    res.json({ access_token: req.token });
+});
 
-async function buscarFaixas(nomeMusica, limite, token) {
+// ================= MÚSICAS =================
+app.get("/api/spotify/search", exigirLogin, async (req, res) => {
+    if (!req.query.q) {
+        return res.status(400).json({ erro: "Informe uma música" });
+    }
 
+    const limite = Math.min(Math.max(parseInt(req.query.limit) || 5, 1), 30);
     const faixas = [];
 
     while (faixas.length < limite) {
-
         const params = new URLSearchParams({
-            q: nomeMusica,
+            q: req.query.q,
             type: "track",
-            limit: Math.min(MAXIMO_POR_PAGINA, limite - faixas.length),
+            limit: Math.min(10, limite - faixas.length),
             offset: faixas.length
         });
 
-        const response = await fetchSpotify(
-            `https://api.spotify.com/v1/search?${params}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
+        const { tracks } = await spotify(`/search?${params}`, req.token);
+        faixas.push(...tracks.items);
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            return { status: response.status, data };
-        }
-
-        const itens = data.tracks.items;
-
-        faixas.push(...itens);
-
-        if (itens.length < MAXIMO_POR_PAGINA) {
-            break;
-        }
+        if (tracks.items.length < 10) break;
     }
 
-    return { faixas };
+    res.json(faixas.map(faixa => ({
+        id: faixa.id,
+        nome: faixa.name,
+        artista: faixa.artists.map(artista => artista.name).join(", "),
+        capa: faixa.album.images[0]?.url,
+        duracao: faixa.duration_ms,
+        uri: faixa.uri,
+        url: faixa.external_urls.spotify
+    })));
+});
+
+app.put("/api/spotify/play", exigirLogin, async (req, res) => {
+    const { uri, deviceId } = req.body;
+
+    if (!uri || !deviceId) {
+        return res.status(400).json({ erro: "URI ou deviceId ausente" });
+    }
+
+    await spotify(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, req.token, {
+        method: "PUT",
+        body: JSON.stringify({ uris: [uri] })
+    });
+
+    res.sendStatus(204);
+});
+
+// ================= TOP HITS (home) =================
+// ranking do kworb.net, porque a API do Spotify não libera o Top 50 para apps novos
+let topHits = null;
+
+function textoDoHtml(texto) {
+    return texto
+        .replace(/&quot;/g, '"')
+        .replace(/&#0?39;/g, "'")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&");
 }
 
-app.get("/api/spotify/search", async (req, res) => {
+async function top2(pagina, lugar) {
+    const html = await (await fetch(pagina)).text();
 
+    const linha = /<a href="\.\.\/artist\/[^"]+">([^<]+)<\/a> - <a href="\.\.\/track\/([A-Za-z0-9]+)\.html">([^<]+)<\/a>/g;
+    const faixas = [...html.matchAll(linha)].slice(0, 2);
+
+    return Promise.all(faixas.map(async ([, artista, id, nome], i) => {
+        const url = `https://open.spotify.com/track/${id}`;
+        const { thumbnail_url } = await (await fetch(`https://open.spotify.com/oembed?url=${url}`)).json();
+
+        return { nome: textoDoHtml(nome), artista: textoDoHtml(artista), capa: thumbnail_url, url, ranking: `#${i + 1} ${lugar}` };
+    }));
+}
+
+// o kworb demora uns segundos, então buscamos ao ligar o servidor e uma vez por dia, e a rota só devolve o que já está pronto
+async function atualizarTopHits() {
     try {
-        const nomeMusica = req.query.q;
-        const token = await obterAccessToken();
+        const [mundo, brasil] = await Promise.all([
+            top2("https://kworb.net/spotify/country/global_daily.html", "no mundo"),
+            top2("https://kworb.net/spotify/country/br_daily.html", "no Brasil")
+        ]);
 
-        if (!token) {
-            return res.status(401).json({
-                erro: "Spotify não autenticado"
-            });
-        }
-
-        if (!nomeMusica) {
-            return res.status(400).json({
-                erro: "Informe uma música"
-            });
-        }
-
-        const limite = Math.min(
-            Math.max(parseInt(req.query.limit) || 5, 1),
-            30
-        );
-
-        const { faixas, status, data } =
-            await buscarFaixas(nomeMusica, limite, token);
-
-        if (!faixas) {
-            console.error("Erro ao buscar no Spotify:", data);
-
-            return res.status(status).json(data);
-        }
-
-        const musicas = faixas.map(item => ({
-
-            id: item.id,
-
-            nome: item.name,
-
-            artista: item.artists
-                .map(artista => artista.name)
-                .join(", "),
-
-            capa: item.album.images[0]?.url,
-
-            duracao: item.duration_ms,
-
-            uri: item.uri,
-
-            url: item.external_urls.spotify
-        }));
-
-        res.json(musicas);
-
+        topHits = [mundo[0], brasil[0], mundo[1], brasil[1]];
     } catch (erro) {
-
-        console.error("Erro ao buscar músicas:", erro);
-
-        res.status(500).json({
-            erro: "Erro ao buscar músicas"
-        });
+        console.error("Erro ao buscar os top hits:", erro.message);
     }
+}
+
+atualizarTopHits();
+setInterval(atualizarTopHits, 24 * 60 * 60 * 1000);
+
+// bucasmos os hits do spotify para carregar no home e se precisar em outros lugares
+app.get("/api/top-hits", (req, res) => {
+    if (!topHits) {
+        return res.status(503).json({ erro: "Top hits ainda carregando" });
+    }
+
+    res.json(topHits);
 });
 
-app.put("/api/spotify/play", async (req, res) => {
-
-    try {
-        const token = await obterAccessToken();
-
-        if (!token) {
-            return res.status(401).json({
-                erro: "Spotify não autenticado"
-            });
-        }
-
-        const { uri, deviceId } = req.body;
-
-        if (!uri || !deviceId) {
-            return res.status(400).json({
-                erro: "URI ou deviceId ausente"
-            });
-        }
-
-        const response = await fetch(
-            `https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`,
-            {
-                method: "PUT",
-
-                headers: {
-                    Authorization: `Bearer ${token}`,
-
-                    "Content-Type":
-                        "application/json"
-                },
-
-                body: JSON.stringify({
-                    uris: [uri]
-                })
-            }
-        );
-
-        if (!response.ok) {
-
-            const erro =
-                await response.text();
-
-            console.error(
-                "Erro Spotify Play:",
-                erro
-            );
-
-            return res
-                .status(response.status)
-                .send(erro);
-        }
-
-        res.sendStatus(204);
-
-    } catch (erro) {
-
-        console.error(
-            "Erro ao tocar música:",
-            erro
-        );
-
-        res.status(500).json({
-            erro: "Erro ao tocar música"
-        });
-    }
+// ================= ERROS =================
+// o Express 5 manda para cá os erros das rotas async
+app.use((erro, req, res, next) => {
+    console.error(erro);
+    res.status(erro.status || 500).json({ erro: erro.message });
 });
+
+
+// Iniciando servidor no localhost e porta padrao 3000.
 
 app.listen(PORT, "127.0.0.1", () => {
-
-    console.log(
-        `Servidor rodando em http://127.0.0.1:${PORT}`
-    );
+    console.log(`Servidor rodando em http://127.0.0.1:${PORT}`);
 });

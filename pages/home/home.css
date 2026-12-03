@@ -162,6 +162,15 @@ body {
     color: var(--texto-fraco);
 }
 
+/* ================= FAIXAS ALTERNADAS ================= */
+/* uma seção sim, outra não, ganha um fundo mais claro de ponta a ponta da tela.
+   O box-shadow estica a cor para os lados e o clip-path corta em cima e embaixo */
+.secao:nth-of-type(even) {
+    background-color: #151515;
+    box-shadow: 0 0 0 100vmax #151515;
+    clip-path: inset(0 -100vmax);
+}
+
 /* ================= APARECER AO ROLAR (classe vem do home.js) ================= */
 .revelar {
     opacity: 0;

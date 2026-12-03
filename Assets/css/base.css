@@ -34,14 +34,9 @@ html {
     background-color: var(--fundo);
 }
 
-/* fundo: brilho roxo parado nos cantos da tela + pontinhos que rolam com a página */
 body {
     min-height: 100vh;
-    background:
-        radial-gradient(ellipse at 100% 0%, rgba(113, 40, 204, 0.14), transparent 45%) fixed,
-        radial-gradient(ellipse at 0% 100%, rgba(113, 40, 204, 0.10), transparent 45%) fixed,
-        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 28px 28px,
-        var(--fundo);
+    background-color: var(--fundo);
     color: var(--texto);
     font-family: var(--fonte);
     font-size: 16px;

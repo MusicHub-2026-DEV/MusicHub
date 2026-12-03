@@ -4,7 +4,7 @@ body {
 
 /* ================= BOLAS DE FUNDO (.fundo e .bola vêm do components.css) ================= */
 .fundo {
-    z-index: -1; /* fica atrás do conteúdo do hero e da chamada final */
+    z-index: -1; /* fica atrás do conteúdo do hero */
 }
 
 .bola {
@@ -160,12 +160,6 @@ body {
 .hit span {
     font-size: 12px;
     color: var(--texto-fraco);
-}
-
-/* ================= TÍTULOS ================= */
-.titulo-secao i {
-    color: var(--roxo-hover);
-    margin-left: 6px;
 }
 
 /* ================= APARECER AO ROLAR (classe vem do home.js) ================= */
@@ -383,6 +377,10 @@ body {
     background-color: var(--superficie);
 }
 
+.top-item:hover .top-posicao {
+    color: var(--roxo-hover);
+}
+
 .top-posicao {
     width: 24px;
     flex-shrink: 0;
@@ -476,14 +474,6 @@ body {
 /* ================= CARDS (reaproveita .card-simples do components.css) ================= */
 .cards-grid {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-}
-
-.card-simples img {
-    transition: scale 0.3s ease;
-}
-
-.card-simples:hover img {
-    scale: 1.03;
 }
 
 /* ================= RODAPÉ ================= */
@@ -627,15 +617,6 @@ body {
 
     .hero-busca .btn {
         padding: 10px 16px;
-    }
-
-    .cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-    }
-
-    .card-simples {
-        padding: 10px;
     }
 
     .vibes {

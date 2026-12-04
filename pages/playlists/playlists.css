@@ -1,126 +1,693 @@
-section {
-    padding: 50px;
+body {
+    overflow-x: clip;
 }
 
-.conteudo-cabecalho {
+/* ================= BOLAS DE FUNDO ================= */
+.fundo {
+    z-index: -1;
+}
+
+.bola {
+    opacity: 0.55;
+}
+
+.b1 {
+    background-color: var(--roxo-escuro);
+    top: 5%;
+    left: 5%;
+    width: 240px;
+    height: 240px;
+    --x: 25vw;
+    --y: 20vh;
+    --s: 1.4;
+    animation-duration: 10s;
+}
+
+.b2 {
+    background-color: var(--roxo-primario);
+    top: 55%;
+    left: 40%;
+    width: 180px;
+    height: 180px;
+    --x: 15vw;
+    --y: -25vh;
+    --s: 1.3;
+    animation-duration: 12s;
+}
+
+.b3 {
+    background-color: var(--roxo-hover);
+    top: 15%;
+    left: 80%;
+    width: 220px;
+    height: 220px;
+    --x: -20vw;
+    --y: 15vh;
+    --s: 1.6;
+    animation-duration: 14s;
+}
+
+/* ================= HERO ================= */
+.hero {
+    position: relative;
+    isolation: isolate;
+    padding: 64px 0;
+}
+
+.hero-conteudo {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 48px;
+}
+
+.hero-texto {
     display: flex;
     flex-direction: column;
-}
-
-.navegacao {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
+    align-items: flex-start;
     gap: 20px;
-    margin-top: 25px;
+    max-width: 560px;
 }
 
-.abas {
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background-color: rgba(113, 40, 204, 0.2);
+    color: var(--roxo-hover);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 5vw, 56px);
+}
+
+.hero-texto > p {
+    color: var(--texto-suave);
+    font-size: 18px;
+}
+
+.resumo {
     display: flex;
+    gap: 12px;
+}
+
+.resumo li {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 20px;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    background-color: rgba(26, 26, 26, 0.6);
+    backdrop-filter: blur(12px);
+}
+
+.resumo strong {
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.resumo span {
+    font-size: 12px;
+    color: var(--texto-fraco);
+}
+
+.btn-nova {
     gap: 10px;
+    border-radius: 999px;
 }
 
-.abas .btn {
-    font-size: 0.8em;
-    padding: 10px 20px;
+.destaque {
+    position: relative;
+    width: 400px;
+    aspect-ratio: 1;
+    border: 1px solid var(--borda);
+    border-radius: 24px;
+    overflow: hidden;
+    background-color: var(--superficie);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.4s, scale 0.4s;
 }
 
-.filtros {
+.destaque:hover {
+    scale: 1.05;
+    border-color: var(--roxo-primario);
+}
+
+.destaque > img,
+.destaque > .capa-vazia {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.6s ease;
+}
+
+.destaque:hover > img {
+    scale: 1.05;
+}
+
+.destaque::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, transparent 65%);
+}
+
+.destaque-info {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1;
+
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.destaque-info small {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #CDB0F4;
+}
+
+.destaque-info h2 {
+    font-size: 28px;
+}
+
+.destaque-info p {
+    color: var(--texto-suave);
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.destaque-info .btn {
     gap: 10px;
-    flex: 1;
+    border-radius: 999px;
 }
 
-.filtros .btn {
-    flex-shrink: 0;
-}
-
-.conteudo-cabecalho {
-    padding-bottom: 20px;
-}
-
-.conteudo {
-    padding-top: 0;
-}
-
-.conteudo-desativado {
-    display: none;
-}
-
-.musica {
+/* ================= BARRA DE FERRAMENTAS ================= */
+.barra-ferramentas {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.barra-ferramentas h2 {
+    font-size: 28px;
+}
+
+#contador {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--texto-fraco);
+}
+
+.ferramentas {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
 }
 
-.musica img {
-    width: 44px;
+.filtros {
+    display: flex;
     height: 44px;
-    object-fit: cover;
-    border-radius: 8px;
+    gap: 6px;
+    padding: 4px;
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    background-color: var(--superficie);
 }
 
-.musica strong {
-    display: block;
+.filtro {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto-fraco);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.filtro:hover {
     color: var(--texto);
-    font-size: 1.05em;
+}
+
+.filtro.ativo {
+    background-color: var(--roxo-primario);
+    color: #FFF;
+}
+
+.filtro i {
+    font-size: 12px;
+}
+
+.busca-playlists {
+    margin-left: 0;
+    width: 260px;
+    border-radius: 999px;
+    background-color: var(--superficie);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.busca-playlists:focus-within {
+    box-shadow: 0 0 0 4px rgba(113, 40, 204, 0.25);
+}
+
+.busca-playlists:focus-within svg {
+    color: var(--roxo-hover);
+}
+
+/* ================= ORDENAR (dropdown personalizado) ================= */
+.ordenar {
+    position: relative;
+}
+
+.ordenar summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    background-color: var(--superficie);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto);
+    cursor: pointer;
+    user-select: none;
+    list-style: none; /* tira a setinha padrão do <details> */
+    transition: border-color 0.2s;
+}
+
+.ordenar summary::-webkit-details-marker {
+    display: none;
+}
+
+.ordenar summary > i:first-child {
+    color: var(--roxo-hover);
+}
+
+.ordenar summary:hover,
+.ordenar[open] summary {
+    border-color: var(--roxo-primario);
+}
+
+.ordenar-seta {
+    font-size: 11px;
+    color: var(--texto-fraco);
+    transition: rotate 0.25s;
+}
+
+.ordenar[open] .ordenar-seta {
+    rotate: 180deg;
+}
+
+.ordenar-opcoes {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 5;
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 210px;
+    padding: 6px;
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    background-color: var(--superficie);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+
+    animation: abrir 0.2s ease;
+}
+
+@keyframes abrir {
+    from {
+        opacity: 0;
+        translate: 0 -6px;
+    }
+}
+
+.ordenar-opcoes button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--texto-suave);
+    text-align: left;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.ordenar-opcoes button i {
+    width: 16px;
+    color: var(--texto-fraco);
+    transition: color 0.2s;
+}
+
+.ordenar-opcoes button:hover {
+    background-color: var(--superficie-clara);
+    color: var(--texto);
+}
+
+.ordenar-opcoes button.ativo {
+    background-color: rgba(113, 40, 204, 0.2);
+    color: var(--texto);
+}
+
+.ordenar-opcoes button.ativo i,
+.ordenar-opcoes button:hover i {
+    color: var(--roxo-hover);
+}
+
+/* ================= GRADE DE PLAYLISTS ================= */
+.playlists {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 24px;
+}
+
+.playlist {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--borda);
+    border-radius: 20px;
+    background-color: var(--superficie);
+
+    animation: entrar 0.5s ease backwards;
+    transition: border-color 0.3s, translate 0.3s;
+}
+
+@keyframes entrar {
+    from {
+        opacity: 0;
+        translate: 0 16px;
+    }
+}
+
+/* cards entram um depois do outro */
+.playlist:nth-child(2) { animation-delay: 50ms; }
+.playlist:nth-child(3) { animation-delay: 100ms; }
+.playlist:nth-child(4) { animation-delay: 150ms; }
+.playlist:nth-child(5) { animation-delay: 200ms; }
+.playlist:nth-child(n + 6) { animation-delay: 250ms; }
+
+.playlist[hidden] {
+    display: none;
+}
+
+.playlist:hover {
+    border-color: var(--roxo-primario);
+    translate: 0 -4px;
+}
+
+.playlist-capa {
+    position: relative;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.playlist-capa img,
+.playlist-capa .capa-vazia {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transition: scale 0.4s ease;
+}
+
+.playlist:hover .playlist-capa img {
+    scale: 1.06;
+}
+
+/* playlist sem foto: gradiente roxo com ícone */
+.capa-vazia {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--roxo-escuro), var(--roxo-hover));
+    font-size: 48px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.selo {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    font-size: 11px;
     font-weight: 600;
 }
 
-.musica span {
-    font-size: 0.85em;
-}
+.playlist-play {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
 
-.card-artista img {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding-left: 3px;
     border-radius: 50%;
+    background-color: var(--roxo-primario);
+    color: #FFF;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    z-index: 1; /* fica acima do link que cobre o card */
+
+    opacity: 0;
+    translate: 0 8px;
+    transition: opacity 0.25s, translate 0.25s, background-color 0.2s, scale 0.2s;
 }
 
-.card-artista .textos {
+.playlist:hover .playlist-play,
+.playlist-play:focus-visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.playlist-play:hover {
+    background-color: var(--roxo-hover);
+    scale: 1.08;
+}
+
+.playlist h3 {
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* o link do nome cobre o card inteiro, então clicar em qualquer lugar abre a playlist */
+.playlist h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.playlist h3 a:focus-visible {
+    outline: none;
+}
+
+.playlist:has(h3 a:focus-visible) {
+    border-color: var(--roxo-hover);
+}
+
+.playlist-desc {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--texto-suave);
+
+    /* no máximo 2 linhas */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.8em;
+}
+
+.playlist-meta {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--texto-fraco);
+}
+
+/* card de criar playlist (sempre o primeiro da grade) */
+.playlist-nova {
     align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 100%;
+    border: 2px dashed rgba(255, 255, 255, 0.15);
+    background-color: transparent;
+    color: var(--texto-fraco);
+    font-weight: 600;
+    transition: border-color 0.3s, color 0.3s, background-color 0.3s, translate 0.3s;
+}
+
+.playlist-nova i {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: var(--superficie-clara);
+    font-size: 22px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.playlist-nova:hover {
+    color: var(--texto);
+    background-color: rgba(113, 40, 204, 0.08);
+}
+
+.playlist-nova:hover i {
+    background-color: var(--roxo-primario);
+    color: #FFF;
+}
+
+/* ================= NADA ENCONTRADO ================= */
+.vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 48px 0;
     text-align: center;
+    color: var(--texto-fraco);
+}
+
+.vazio[hidden] {
+    display: none;
+}
+
+.vazio i {
+    font-size: 48px;
+    color: var(--roxo-hover);
+    margin-bottom: 8px;
+}
+
+.vazio h3 {
+    font-size: 20px;
+    color: var(--texto);
+}
+
+/* ================= RESPONSIVO ================= */
+@media (max-width: 1024px) {
+    .hero-conteudo {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+    }
+
+    .hero-texto {
+        align-items: center;
+    }
+
+    .destaque {
+        rotate: 0deg;
+    }
 }
 
 @media (max-width: 800px) {
-    section {
-        padding: 24px;
+    .ferramentas {
+        width: 100%;
     }
 
-    .navegacao {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .filtros .busca {
+    .busca-playlists {
+        flex: 1;
+        width: auto;
         max-width: none;
     }
+}
 
-    .col-album,
-    .col-data {
+@media (max-width: 600px) {
+    .playlists {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .playlist {
+        padding: 10px;
+    }
+
+    .playlist-desc {
         display: none;
     }
 
-    .tabela-musicas th,
-    .tabela-musicas td {
-        padding: 12px 8px;
+    /* no celular não tem hover, então o play fica sempre visível */
+    .playlist-play {
+        opacity: 1;
+        translate: 0 0;
+        width: 40px;
+        height: 40px;
     }
 }
 
 @media (max-width: 500px) {
-    section {
-        padding: 16px;
+    .hero {
+        padding: 40px 0;
     }
 
-    .abas .btn {
+    .resumo li {
+        padding: 10px 14px;
+    }
+
+    .resumo strong {
+        font-size: 18px;
+    }
+
+    .destaque {
+        width: 100%;
+    }
+
+    .filtros {
+        width: 100%;
+    }
+
+    .filtro {
         flex: 1;
-        padding: 10px 8px;
+        justify-content: center;
+        padding: 8px 10px;
     }
 
-    .filtros .btn {
-        padding: 10px 16px;
+    .ordenar,
+    .ordenar summary {
+        width: 100%;
     }
 
-    .tabela-musicas .col-numero {
-        width: 32px;
+    .ordenar-seta {
+        margin-left: auto;
+    }
+
+    .ordenar-opcoes {
+        left: 0;
     }
 }

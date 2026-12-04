@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Playlists - MusicHub</title>
+    <title>Minhas playlists - Music Hub</title>
 
+    <link rel="shortcut icon" href="../../Assets/Images/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="../../Assets/css/base.css">
     <link rel="stylesheet" href="../../Assets/css/components.css">
     <link rel="stylesheet" href="playlists.css">
-    <link rel="shortcut icon" href="../../Assets/Images/logo.png" type="image/x-icon">
 </head>
 
 <body>
     <header class="cabecalho">
-
         <a href="../home/home.html">
             <img src="../../Assets/Images/logo.png" alt="Music Hub" class="logo">
         </a>
@@ -27,363 +27,236 @@
         </nav>
 
         <div class="busca">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                class="lucide lucide-search-icon lucide-search">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m21 21-4.34-4.34" />
                 <circle cx="11" cy="11" r="8" />
             </svg>
-            <input type="text" placeholder="Search">
+            <input type="text" placeholder="Buscar músicas, artistas...">
         </div>
 
         <span></span>
 
         <a href="../login/login.html" class="btn-entrar">Entrar</a>
-
     </header>
 
-    <main>
-        <section class="conteudo-cabecalho">
-            <h1>Suas Playlists</h1>
-            <div class="navegacao">
-                <div class="abas">
-                    <button data-aba="playlists" class="btn btn-primario">Playlists</button>
-                    <button data-aba="favoritos" class="btn btn-secundario">Favoritos</button>
-                    <button data-aba="artistas" class="btn btn-secundario">Artistas</button>
+    <section class="hero">
+        <div class="container hero-conteudo">
+            <div class="hero-texto">
+                <h1>Minhas playlists</h1>
+
+                <p>Tudo o que você montou, do seu jeito. Volte para as suas favoritas ou comece uma nova.</p>
+
+                <ul class="resumo">
+                    <li><strong>8</strong><span>playlists</span></li>
+                    <li><strong>194</strong><span>músicas</span></li>
+                    <li><strong>12 h</strong><span>de música</span></li>
+                </ul>
+
+                <a href="#" class="btn btn-primario btn-nova">
+                    <i class="fa-solid fa-plus"></i> Nova playlist
+                </a>
+            </div>
+
+            <!-- a playlist criada por último -->
+            <article class="destaque">
+                <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                <div class="destaque-info">
+                    <small>Criada recentemente</small>
+                    <h2>Noites de Synth</h2>
+                    <p>8 músicas · 31 min</p>
+                    <a href="../playlistView/playlistView.html?id=1" class="btn btn-primario">
+                        <i class="fa-solid fa-play"></i> Ouvir agora
+                    </a>
                 </div>
-                <div class="filtros">
-                    <div class="busca">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="lucide lucide-search-icon lucide-search">
+            </article>
+        </div>
+    </section>
+
+    <main class="container">
+        <section class="secao revelar">
+            <div class="barra-ferramentas">
+                <h2>Todas as playlists <span id="contador">(8)</span></h2>
+
+                <div class="ferramentas">
+                    <div class="filtros" role="group" aria-label="Filtrar playlists">
+                        <button type="button" class="filtro ativo" data-filtro="todas">Todas</button>
+                        <button type="button" class="filtro" data-filtro="publicas">
+                            <i class="fa-solid fa-earth-americas"></i> Públicas
+                        </button>
+                        <button type="button" class="filtro" data-filtro="privadas">
+                            <i class="fa-solid fa-lock"></i> Privadas
+                        </button>
+                    </div>
+
+                    <div class="busca busca-playlists">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m21 21-4.34-4.34" />
                             <circle cx="11" cy="11" r="8" />
                         </svg>
-                        <input type="text" placeholder="Search">
+                        <input type="text" id="busca-playlist" placeholder="Buscar nas suas playlists">
                     </div>
-                    <button class="btn btn-secundario">Filtrar por</button>
+
+                    <!-- dropdown personalizado: o <details> abre e fecha sozinho, sem JS -->
+                    <details class="ordenar">
+                        <summary>
+                            <i class="fa-solid fa-arrow-down-wide-short"></i>
+                            <span id="ordem-atual">Mais recentes</span>
+                            <i class="fa-solid fa-chevron-down ordenar-seta"></i>
+                        </summary>
+
+                        <div class="ordenar-opcoes">
+                            <button type="button" class="ativo" data-ordem="recentes">
+                                <i class="fa-solid fa-clock-rotate-left"></i> Mais recentes
+                            </button>
+                            <button type="button" data-ordem="nome">
+                                <i class="fa-solid fa-arrow-down-a-z"></i> Nome (A–Z)
+                            </button>
+                            <button type="button" data-ordem="musicas">
+                                <i class="fa-solid fa-list-ol"></i> Mais músicas
+                            </button>
+                        </div>
+                    </details>
                 </div>
-
             </div>
-        </section>
-        <section class="conteudo" data-painel="playlists">
-            <div class="cards-grid">
-                <article class="card-simples">
-                    <img src="../../Assets/Images/download 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
+
+            <!-- no MVC: um <article class="playlist"> para cada playlist do usuário -->
+            <div class="playlists">
+                <a href="#" class="playlist playlist-nova">
+                    <i class="fa-solid fa-plus"></i> Criar playlist
+                </a>
+
+                <article class="playlist" data-publico="sim" data-criacao="2026-11-28" data-musicas="8">
+                    <div class="playlist-capa">
+                        <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                        <span class="selo"><i class="fa-solid fa-earth-americas"></i> Pública</span>
+                        <button type="button" class="playlist-play" aria-label="Tocar Noites de Synth"><i class="fa-solid fa-play"></i></button>
                     </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/arctic monkeys 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/8cmlll1aom4a1 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/The dropout bear 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/arctic monkeys 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/arctic monkeys 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/download 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/download 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/arctic monkeys 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/8cmlll1aom4a1 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/The dropout bear 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/arctic monkeys 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/arctic monkeys 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
-                </article>
-                <article class="card-simples">
-                    <img src="../../Assets/Images/download 1.svg">
-                    <div class="textos">
-                        <h3>Lorem</h3>
-                        <p>Lorem ipsum dolor</p>
-                    </div>
+                    <h3><a href="../playlistView/playlistView.html?id=1">Noites de Synth</a></h3>
+                    <p class="playlist-desc">Psicodelia e sintetizadores para dirigir de madrugada.</p>
+                    <p class="playlist-meta">8 músicas · 31 min</p>
                 </article>
 
+                <article class="playlist" data-publico="sim" data-criacao="2026-11-10" data-musicas="31">
+                    <div class="playlist-capa">
+                        <img src="../../Assets/Images/arctic monkeys 1.svg" alt="">
+                        <span class="selo"><i class="fa-solid fa-earth-americas"></i> Pública</span>
+                        <button type="button" class="playlist-play" aria-label="Tocar Rock pra Acordar"><i class="fa-solid fa-play"></i></button>
+                    </div>
+                    <h3><a href="../playlistView/playlistView.html?id=2">Rock pra Acordar</a></h3>
+                    <p class="playlist-desc">Guitarra alta e bateria rápida para começar o dia.</p>
+                    <p class="playlist-meta">31 músicas · 1 h 58 min</p>
+                </article>
 
+                <article class="playlist" data-publico="nao" data-criacao="2026-10-22" data-musicas="18">
+                    <div class="playlist-capa">
+                        <img src="../../Assets/Images/flowerBoyAlbumImage.jpg" alt="">
+                        <span class="selo"><i class="fa-solid fa-lock"></i> Privada</span>
+                        <button type="button" class="playlist-play" aria-label="Tocar Flores no Fone"><i class="fa-solid fa-play"></i></button>
+                    </div>
+                    <h3><a href="../playlistView/playlistView.html?id=3">Flores no Fone</a></h3>
+                    <p class="playlist-desc">Vocais suaves e arranjos coloridos.</p>
+                    <p class="playlist-meta">18 músicas · 1 h 2 min</p>
+                </article>
+
+                <article class="playlist" data-publico="sim" data-criacao="2026-09-14" data-musicas="40">
+                    <div class="playlist-capa">
+                        <img src="../../Assets/Images/The dropout bear 1.svg" alt="">
+                        <span class="selo"><i class="fa-solid fa-earth-americas"></i> Pública</span>
+                        <button type="button" class="playlist-play" aria-label="Tocar Old School Rap"><i class="fa-solid fa-play"></i></button>
+                    </div>
+                    <h3><a href="../playlistView/playlistView.html?id=4">Old School Rap</a></h3>
+                    <p class="playlist-desc">Samples de soul e as letras que marcaram época.</p>
+                    <p class="playlist-meta">40 músicas · 2 h 32 min</p>
+                </article>
+
+                <article class="playlist" data-publico="nao" data-criacao="2026-08-30" data-musicas="27">
+                    <div class="playlist-capa">
+                        <img src="../../Assets/Images/Travis Scott- Jackboys Debuts %231 On Billboard 1.svg" alt="">
+                        <span class="selo"><i class="fa-solid fa-lock"></i> Privada</span>
+                        <button type="button" class="playlist-play" aria-label="Tocar Pra Treinar"><i class="fa-solid fa-play"></i></button>
+                    </div>
+                    <h3><a href="../playlistView/playlistView.html?id=5">Pra Treinar</a></h3>
+                    <p class="playlist-desc">Energia do começo ao fim do treino.</p>
+                    <p class="playlist-meta">27 músicas · 1 h 30 min</p>
+                </article>
+
+                <article class="playlist" data-publico="nao" data-criacao="2026-08-02" data-musicas="15">
+                    <div class="playlist-capa">
+                        <img src="../../Assets/Images/Imgs para home/top5.jpg" alt="">
+                        <span class="selo"><i class="fa-solid fa-lock"></i> Privada</span>
+                        <button type="button" class="playlist-play" aria-label="Tocar Dias Cinzas"><i class="fa-solid fa-play"></i></button>
+                    </div>
+                    <h3><a href="../playlistView/playlistView.html?id=6">Dias Cinzas</a></h3>
+                    <p class="playlist-desc">Para quando o dia pede silêncio e fone de ouvido.</p>
+                    <p class="playlist-meta">15 músicas · 55 min</p>
+                </article>
+
+                <article class="playlist" data-publico="nao" data-criacao="2026-07-05" data-musicas="3">
+                    <div class="playlist-capa">
+                        <div class="capa-vazia"><i class="fa-solid fa-music"></i></div>
+                        <span class="selo"><i class="fa-solid fa-lock"></i> Privada</span>
+                        <button type="button" class="playlist-play" aria-label="Tocar Ideias Soltas"><i class="fa-solid fa-play"></i></button>
+                    </div>
+                    <h3><a href="../playlistView/playlistView.html?id=7">Ideias Soltas</a></h3>
+                    <p class="playlist-desc">Sem descrição</p>
+                    <p class="playlist-meta">3 músicas · 11 min</p>
+                </article>
+
+                <article class="playlist" data-publico="sim" data-criacao="2026-06-19" data-musicas="52">
+                    <div class="playlist-capa">
+                        <img src="../../Assets/Images/download 1.svg" alt="">
+                        <span class="selo"><i class="fa-solid fa-earth-americas"></i> Pública</span>
+                        <button type="button" class="playlist-play" aria-label="Tocar Clássicos"><i class="fa-solid fa-play"></i></button>
+                    </div>
+                    <h3><a href="../playlistView/playlistView.html?id=8">Clássicos</a></h3>
+                    <p class="playlist-desc">Os álbuns que nunca saem da rotação.</p>
+                    <p class="playlist-meta">52 músicas · 3 h 30 min</p>
+                </article>
             </div>
-        </section>
 
-        <section class="conteudo conteudo-desativado" data-painel="favoritos">
-            <table class="tabela-musicas">
-                <thead>
-                    <tr>
-                        <th class="col-numero">#</th>
-                        <th>Música</th>
-                        <th class="col-album">Álbum</th>
-                        <th class="col-data">Adicionado em</th>
-                        <th>Duração</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="col-numero">1</td>
-                        <td>
-                            <div class="musica">
-                                <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
-                                <div>
-                                    <strong>Borderline</strong>
-                                    <span>Tame Impala</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="col-album">The Slow Rush</td>
-                        <td class="col-data">30 dez 2025</td>
-                        <td>3:57</td>
-                    </tr>
-                    <tr>
-                        <td class="col-numero">2</td>
-                        <td>
-                            <div class="musica">
-                                <img src="../../Assets/Images/arctic monkeys 1.svg" alt="">
-                                <div>
-                                    <strong>505</strong>
-                                    <span>Arctic Monkeys</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="col-album">Favourite Worst Nightmare</td>
-                        <td class="col-data">28 dez 2025</td>
-                        <td>4:13</td>
-                    </tr>
-                    <tr>
-                        <td class="col-numero">3</td>
-                        <td>
-                            <div class="musica">
-                                <img src="../../Assets/Images/8cmlll1aom4a1 1.svg" alt="">
-                                <div>
-                                    <strong>See You Again</strong>
-                                    <span>Tyler, The Creator</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="col-album">Flower Boy</td>
-                        <td class="col-data">22 dez 2025</td>
-                        <td>3:00</td>
-                    </tr>
-                    <tr>
-                        <td class="col-numero">4</td>
-                        <td>
-                            <div class="musica">
-                                <img src="../../Assets/Images/The dropout bear 1.svg" alt="">
-                                <div>
-                                    <strong>Good Life</strong>
-                                    <span>Kanye West</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="col-album">Graduation</td>
-                        <td class="col-data">15 dez 2025</td>
-                        <td>3:27</td>
-                    </tr>
-                    <tr>
-                        <td class="col-numero">5</td>
-                        <td>
-                            <div class="musica">
-                                <img src="../../Assets/Images/download 1.svg" alt="">
-                                <div>
-                                    <strong>Come Together</strong>
-                                    <span>The Beatles</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="col-album">Abbey Road</td>
-                        <td class="col-data">10 dez 2025</td>
-                        <td>4:19</td>
-                    </tr>
-                    <tr>
-                        <td class="col-numero">6</td>
-                        <td>
-                            <div class="musica">
-                                <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
-                                <div>
-                                    <strong>Lost in Yesterday</strong>
-                                    <span>Tame Impala</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="col-album">The Slow Rush</td>
-                        <td class="col-data">02 dez 2025</td>
-                        <td>4:09</td>
-                    </tr>
-                    <tr>
-                        <td class="col-numero">7</td>
-                        <td>
-                            <div class="musica">
-                                <img src="../../Assets/Images/arctic monkeys 1.svg" alt="">
-                                <div>
-                                    <strong>Fluorescent Adolescent</strong>
-                                    <span>Arctic Monkeys</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="col-album">Favourite Worst Nightmare</td>
-                        <td class="col-data">25 nov 2025</td>
-                        <td>2:57</td>
-                    </tr>
-                    <tr>
-                        <td class="col-numero">8</td>
-                        <td>
-                            <div class="musica">
-                                <img src="../../Assets/Images/The dropout bear 1.svg" alt="">
-                                <div>
-                                    <strong>Stronger</strong>
-                                    <span>Kanye West</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="col-album">Graduation</td>
-                        <td class="col-data">18 nov 2025</td>
-                        <td>5:11</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <section class="conteudo conteudo-desativado" data-painel="artistas">
-            <div class="cards-grid">
-                <article class="card-simples card-artista">
-                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
-                    <div class="textos">
-                        <h3>Tame Impala</h3>
-                        <p>Artista</p>
-                    </div>
-                </article>
-                <article class="card-simples card-artista">
-                    <img src="../../Assets/Images/arctic monkeys 1.svg" alt="">
-                    <div class="textos">
-                        <h3>Arctic Monkeys</h3>
-                        <p>Artista</p>
-                    </div>
-                </article>
-                <article class="card-simples card-artista">
-                    <img src="../../Assets/Images/8cmlll1aom4a1 1.svg" alt="">
-                    <div class="textos">
-                        <h3>Tyler, The Creator</h3>
-                        <p>Artista</p>
-                    </div>
-                </article>
-                <article class="card-simples card-artista">
-                    <img src="../../Assets/Images/The dropout bear 1.svg" alt="">
-                    <div class="textos">
-                        <h3>Kanye West</h3>
-                        <p>Artista</p>
-                    </div>
-                </article>
-                <article class="card-simples card-artista">
-                    <img src="../../Assets/Images/download 1.svg" alt="">
-                    <div class="textos">
-                        <h3>The Beatles</h3>
-                        <p>Artista</p>
-                    </div>
-                </article>
-                <article class="card-simples card-artista">
-                    <img src="../../Assets/Images/Travis Scott- Jackboys Debuts %231 On Billboard 1.svg" alt="">
-                    <div class="textos">
-                        <h3>Travis Scott</h3>
-                        <p>Artista</p>
-                    </div>
-                </article>
+            <div class="vazio" hidden>
+                <i class="fa-solid fa-compact-disc"></i>
+                <h3>Nenhuma playlist encontrada</h3>
+                <p>Tente outro nome ou troque o filtro.</p>
             </div>
         </section>
     </main>
 
-    <script src="../../Assets/js/playlists.js"></script>
+    <footer class="rodape">
+        <div class="container rodape-topo">
+            <div class="rodape-marca">
+                <img src="../../Assets/Images/logo.png" alt="Music Hub">
+                <p>Músicas que fazem sentido juntas.</p>
+            </div>
+
+            <nav class="rodape-coluna">
+                <h6>Music Hub</h6>
+                <a href="#">Quem somos</a>
+                <a href="#">Fale conosco</a>
+                <a href="#">Central de ajuda</a>
+            </nav>
+
+            <nav class="rodape-coluna">
+                <h6>Comunidade</h6>
+                <a href="#">Baixar o app</a>
+                <a href="#">Artistas independentes</a>
+                <a href="#">Espaço para criadores</a>
+            </nav>
+        </div>
+
+        <div class="container rodape-base">
+            <p>© 2026 Music Hub</p>
+            <nav>
+                <a href="#">Acessibilidade</a>
+                <a href="#">Política de privacidade</a>
+                <a href="#">Termos e condições</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="playlists.js"></script>
 </body>
 
 </html>

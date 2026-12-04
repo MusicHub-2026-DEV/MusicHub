@@ -166,17 +166,6 @@ body {
     clip-path: inset(0 -100vmax);
 }
 
-.revelar {
-    opacity: 0;
-    translate: 0 32px;
-    transition: opacity 0.7s ease, translate 0.7s ease;
-}
-
-.revelar.visivel {
-    opacity: 1;
-    translate: 0 0;
-}
-
 .conexoes {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -470,77 +459,6 @@ body {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
 
-.rodape {
-    background-color: var(--superficie);
-    border-top: 1px solid var(--borda);
-}
-
-.rodape-topo {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 32px;
-    padding-top: 48px;
-    padding-bottom: 48px;
-}
-
-.rodape-marca {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.rodape-marca img {
-    width: 56px;
-}
-
-.rodape-marca p {
-    color: var(--texto-fraco);
-}
-
-.rodape-coluna {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.rodape-coluna h6 {
-    text-transform: uppercase;
-    font-size: 14px;
-    margin-bottom: 4px;
-}
-
-.rodape a {
-    font-size: 14px;
-    color: var(--texto-fraco);
-    transition: color 0.2s;
-}
-
-.rodape a:hover {
-    color: var(--roxo-hover);
-}
-
-.rodape-base {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding-top: 20px;
-    padding-bottom: 20px;
-    border-top: 1px solid var(--borda);
-
-    font-size: 13px;
-    color: var(--texto-fraco);
-}
-
-.rodape-base nav {
-    display: flex;
-    gap: 24px;
-}
-
-.rodape-base a {
-    font-size: 13px;
-}
-
 @media (max-width: 1024px) {
     .hero-conteudo {
         grid-template-columns: 1fr;
@@ -583,19 +501,6 @@ body {
     .vibes {
         height: 260px;
     }
-
-    .rodape-topo {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .rodape-marca {
-        grid-column: 1 / -1;
-    }
-
-    .rodape-base {
-        flex-direction: column;
-        text-align: center;
-    }
 }
 
 @media (max-width: 500px) {
@@ -628,15 +533,5 @@ body {
 
     .vibe:hover {
         flex: 1 1 calc(50% - 6px);
-    }
-
-    .rodape-topo {
-        grid-template-columns: 1fr;
-    }
-
-    .rodape-base nav {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px 20px;
     }
 }

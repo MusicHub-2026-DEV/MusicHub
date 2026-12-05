@@ -1,0 +1,10 @@
+node_modules/
+site/
+*.mp4
+proj/build/
+proj/compositions/
+proj/assets/site/
+proj/assets/fa/
+proj/assets/lib/gsap.min.js
+proj/assets/lib/CustomEase.min.js
+proj/.hyperframes/

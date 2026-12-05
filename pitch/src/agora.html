@@ -1,0 +1,55 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; font-family: "Montserrat", sans-serif; }
+    .np { position: absolute; right: 96px; bottom: 78px; display: flex; align-items: center; gap: 22px; padding: 18px 30px 18px 22px; border-radius: 22px; background: rgba(18, 18, 18, 0.82); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); opacity: 0; }
+    .np-eq { display: flex; align-items: flex-end; gap: 5px; width: 54px; height: 44px; padding: 6px; border-radius: 12px; background: #7128cc; }
+    .np-eq i { display: block; flex: 1; height: 100%; border-radius: 3px; background: #fff; transform-origin: 50% 100%; }
+    .np-txt { display: flex; flex-direction: column; gap: 3px; }
+    .np-k { font-size: 18px; font-weight: 700; letter-spacing: 0.16em; color: #b996f0; }
+    .np-m { font-size: 30px; font-weight: 700; color: #f5f5f5; white-space: nowrap; }
+    .np-a { font-size: 22px; font-weight: 500; color: #a3a3a3; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="agora" data-width="1920" data-height="1080">
+    <!-- one tag per song; data-in / data-out are film seconds -->
+    <div id="agora-1" class="np" data-in="1.4" data-out="19.2">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Borderline</span><span class="np-a">Tame Impala</span></div>
+    </div>
+    <div id="agora-2" class="np" data-in="20.4" data-out="33.3">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">See You Again</span><span class="np-a">Tyler, The Creator</span></div>
+    </div>
+    <div id="agora-3" class="np" data-in="34.2" data-out="44.9">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">The Less I Know the Better</span><span class="np-a">Tame Impala</span></div>
+    </div>
+    <div id="agora-4" class="np" data-in="45.8" data-out="53.4">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Do I Wanna Know?</span><span class="np-a">Arctic Monkeys</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const D = 60;
+      const tags = [...document.querySelectorAll("#agora-1, #agora-2, #agora-3, #agora-4")];
+      tags.forEach((np) => {
+        const a = Number(np.dataset.in), b = Number(np.dataset.out);
+        tl.fromTo(np, { opacity: 0, x: 60, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, a);
+        tl.to(np, { opacity: 0, x: 40, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, b - 0.3);
+      });
+      // equaliser bars: a fixed sum of sines per bar, a pure function of time
+      const bars = tags.map((np) => [...np.querySelectorAll(".np-eq i")]);
+      const f = [[3.1, 5.3], [4.4, 2.7], [2.3, 6.1], [5.6, 3.4]];
+      const o = { t: 0 };
+      tl.fromTo(o, { t: 0 }, {
+        t: D, duration: D, ease: "none",
+        onUpdate: () => bars.forEach((set) => set.forEach((bar, i) => {
+          const h = 0.28 + 0.36 * Math.abs(Math.sin(o.t * f[i][0] + i)) + 0.36 * Math.abs(Math.sin(o.t * f[i][1] + i * 2.1));
+          bar.style.transform = `scaleY(${Math.min(1, h).toFixed(3)})`;
+        })),
+      }, 0);
+      window.__timelines["agora"] = tl;
+    })();
+  </script>
+</template>

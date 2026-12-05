@@ -1,0 +1,88 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0f0f0f; }
+    /*CSS:login*/
+    #login-page { height: 1080px; }
+  </style>
+  <div id="root" data-composition-id="login" data-width="1920" data-height="1080">
+    <div id="login-cam" class="cam"><!--PAGE:login--></div>
+    <div id="login-cap" class="cap"><span class="cap-bar"></span><span class="cap-num">01</span><span class="cap-word">Entrar</span></div>
+    <!--CURSOR:login-cursor-->
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const P = document.querySelector("#login-page");
+      const q = (s) => P.querySelector(s);
+      const card = q(".form-card"), forms = q(".forms"), conteudo = q(".form-conteudo");
+      const fLogin = q(".form-login"), fReg = q(".form-registro");
+      const pLogin = q(".painel-login"), pReg = q(".painel-registro");
+      const fundo = q(".fundo-animation"), marca = q(".login-marca");
+      const cur = document.querySelector("#login-cursor");
+      const cap = document.querySelector("#login-cap");
+      MH.splitLetters(cap);
+
+      // ---- measure (camera at rest) ----
+      const R = (el) => MH.rect(el, P);
+      const email = R(q("#login-email")), senha = R(q("#login-senha")), criar = R(fLogin.querySelector("[data-troca='registro']"));
+      fLogin.style.display = "none"; fReg.style.display = "block";
+      const nome = R(q("#login-nome")), email2 = R(q("#login-email-2")), criarConta = R(fReg.querySelector(".btn-primario"));
+      const regTexto = R(pReg.querySelector(".painel-texto"));
+      fLogin.style.display = ""; fReg.style.display = "";
+      const FW = R(forms).w; // the form moves by its own width (translateX(100%))
+      const PW = R(pLogin).w;
+      const shiftX = FW;
+
+      const rest = MH.cam(1, 960, 540);
+      gsap.set("#login-cam", rest);
+      const S = (r, dx = 0, c = rest) => MH.toScreen(c, r.x + Math.min(40, r.w * 0.2) + dx, r.cy);
+
+      // ---- card arrives under the intro's logo, logo hands over at 1.05 s ----
+      tl.fromTo(card, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 0.05);
+      tl.fromTo(marca, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.05);
+      MH.chapter(tl, cap, 1.6, 3.2);
+
+      // ---- sign in fields ----
+      tl.fromTo(cur, { x: 2000, y: 1180, scale: 1 }, { x: 2000, y: 1180, duration: 0.01 }, 0);
+      MH.cursorTo(tl, cur, S(email), 2.1, 0.65, "power3.out");
+      MH.click(tl, cur, 2.8);
+      MH.type(tl, q("#login-email"), "ana@musichub.com", 2.95, 16);
+      MH.cursorTo(tl, cur, S(senha), 4.05, 0.45);
+      MH.click(tl, cur, 4.55);
+      MH.type(tl, q("#login-senha"), "musichub", 4.65, 16);
+
+      // ---- "Criar conta": the page's own swap (login.js + login.css) ----
+      MH.cursorTo(tl, cur, S(criar, 240), 5.3, 0.55);
+      const t0 = 6.0;
+      MH.click(tl, cur, t0, fLogin.querySelector("[data-troca='registro']"));
+      tl.fromTo(fundo, { rotation: 0 }, { rotation: 180, duration: 1.7, ease: MH.ease.std }, t0);
+      tl.fromTo(pLogin, { x: 0 }, { x: PW, duration: 0.5, ease: MH.ease.std }, t0);
+      tl.fromTo(conteudo, { y: 0 }, { y: 1296, duration: 0.5, ease: MH.ease.sair }, t0);
+      tl.set(fLogin, { display: "none" }, t0 + 0.5);
+      tl.set(fReg, { display: "block" }, t0 + 0.5);
+      tl.fromTo(forms, { x: 0 }, { x: shiftX, duration: 0.5, ease: MH.ease.pulo }, t0 + 0.5);
+      tl.fromTo(pReg, { x: -PW }, { x: 0, duration: 0.5, ease: MH.ease.std }, t0 + 1.0);
+      tl.to(conteudo, { y: 0, duration: 0.75, ease: MH.ease.entrar }, t0 + 1.0);
+      tl.to(cur, { x: 900, y: 1000, duration: 0.6, ease: "power2.inOut" }, t0 + 0.25);
+
+      // ---- punch in on the panel while the waves pulse, then back ----
+      const punch = MH.cam(1.45, regTexto.cx + PW + 120, regTexto.cy + 10); // measured while the panel sat at translateX(-100%)
+      tl.to("#login-cam", { ...punch, duration: 0.6, ease: "power2.inOut" }, 7.85);
+      tl.to(cur, { opacity: 0, duration: 0.2 }, 7.85);
+      tl.to("#login-cam", { ...rest, duration: 0.55, ease: "power2.inOut" }, 9.7);
+      tl.to(cur, { opacity: 1, duration: 0.2 }, 10.1);
+
+      // ---- sign up ----
+      MH.cursorTo(tl, cur, S(nome, shiftX), 10.2, 0.5);
+      MH.click(tl, cur, 10.75);
+      MH.type(tl, q("#login-nome"), "Ana Souza", 10.85, 18);
+      MH.cursorTo(tl, cur, S(email2, shiftX), 11.45, 0.35);
+      MH.click(tl, cur, 11.85);
+      MH.type(tl, q("#login-email-2"), "ana@musichub.com", 11.9, 30);
+      MH.cursorTo(tl, cur, { x: criarConta.cx + shiftX, y: criarConta.cy }, 12.15, 0.35);
+      MH.click(tl, cur, 12.55, fReg.querySelector(".btn-primario"));
+
+      window.__timelines["login"] = tl;
+    })();
+  </script>
+</template>

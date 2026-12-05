@@ -1,0 +1,83 @@
+// Shared helpers for the MusicHub pitch scenes. Every helper only adds tweens at absolute times,
+// so each frame is a pure function of timeline time.
+(function () {
+  const E = (name, bez) => CustomEase.create(name, bez);
+  gsap.registerPlugin(CustomEase);
+  // The site's own CSS easings, copied from its stylesheets
+  const ease = {
+    css: E("mh-ease", "0.25,0.1,0.25,1"), // CSS "ease" (.revelar, .playlist entrar, carousel)
+    cssOut: E("mh-ease-out", "0,0,0.58,1"), // CSS "ease-out" (slide image settle)
+    std: E("mh-std", "0.4,0,0.2,1"), // painel + fundo rotation (login.css)
+    sair: E("mh-sair", "0.55,0.08,0.68,0.53"), // .form-conteudo leaving
+    entrar: E("mh-entrar", "0.16,1,0.3,1"), // .form-conteudo.entrando
+    pulo: E("mh-pulo", "0.68,-0.55,0.27,1.55"), // .forms slide with overshoot
+  };
+
+  // Layout of an element relative to its page, measured before any tween touches transforms
+  function rect(el, page) {
+    const a = el.getBoundingClientRect();
+    const p = page.getBoundingClientRect();
+    return { x: a.left - p.left, y: a.top - p.top, w: a.width, h: a.height, cx: a.left - p.left + a.width / 2, cy: a.top - p.top + a.height / 2 };
+  }
+
+  // A camera state: page scale s, page point (fx, fy) placed at screen point (sx, sy)
+  function cam(s, fx, fy, sx = 960, sy = 540) {
+    return { scale: s, x: sx - fx * s, y: sy - fy * s };
+  }
+  function toScreen(c, px, py) {
+    return { x: c.x + px * c.scale, y: c.y + py * c.scale };
+  }
+
+  // Cursor: its tip is the element's top-left corner
+  function cursorTo(tl, cur, p, t, d = 0.5, e = "power3.inOut") {
+    tl.to(cur, { x: p.x, y: p.y, duration: d, ease: e }, t);
+  }
+  function click(tl, cur, t, target) {
+    tl.to(cur, { scale: 0.82, duration: 0.07, ease: "power2.out" }, t);
+    tl.to(cur, { scale: 1, duration: 0.14, ease: "power2.out" }, t + 0.07);
+    if (target) {
+      tl.to(target, { scale: 0.96, duration: 0.07, ease: "power2.out" }, t);
+      tl.to(target, { scale: 1, duration: 0.16, ease: "power2.out" }, t + 0.07);
+    }
+  }
+  // Types text into an input at a steady rate (chars per second)
+  function type(tl, input, text, t, cps = 14) {
+    const o = { n: 0 };
+    tl.fromTo(
+      o,
+      { n: 0 },
+      {
+        n: text.length,
+        duration: text.length / cps,
+        ease: "none",
+        onUpdate: () => (input.value = text.slice(0, Math.round(o.n))),
+      },
+      t,
+    );
+  }
+
+  // Lower-left chapter tag: number then word, word blurs in letter by letter
+  function chapter(tl, el, t, hold) {
+    const num = el.querySelector(".cap-num");
+    const bar = el.querySelector(".cap-bar");
+    const letters = el.querySelectorAll(".cap-word span");
+    tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, t);
+    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "expo.out" }, t);
+    tl.fromTo(num, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, t + 0.05);
+    tl.fromTo(letters, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.035, ease: "power2.out" }, t + 0.15);
+    const out = t + hold;
+    tl.to(letters, { opacity: 0, filter: "blur(6px)", duration: 0.14, stagger: 0.015, ease: "power2.in" }, out);
+    tl.to([num, bar], { opacity: 0, duration: 0.18, ease: "power2.in" }, out + 0.08);
+  }
+  function splitLetters(el) {
+    const w = el.querySelector(".cap-word");
+    w.innerHTML = [...w.textContent].map((c) => `<span>${c === " " ? "&nbsp;" : c}</span>`).join("");
+  }
+
+  // Revelar: same values as components.css (.revelar → .visivel)
+  function revelar(tl, el, t) {
+    tl.fromTo(el, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.7, ease: ease.css }, t);
+  }
+
+  window.MH = { ease, rect, cam, toScreen, cursorTo, click, type, chapter, splitLetters, revelar };
+})();

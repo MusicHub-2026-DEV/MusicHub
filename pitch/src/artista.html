@@ -1,0 +1,106 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #artista-stage { position: absolute; inset: 0; overflow: hidden; background: #0f0f0f; }
+    /*CSS:artista*/
+  </style>
+  <div id="root" data-composition-id="artista" data-width="1920" data-height="1080">
+    <div id="artista-stage">
+      <div id="artista-cam" class="cam"><!--PAGE:artista--></div>
+    </div>
+    <div id="artista-cap" class="cap"><span class="cap-bar"></span><span class="cap-num">03</span><span class="cap-word">Artistas</span></div>
+    <!--CURSOR:artista-cursor-->
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const P = document.querySelector("#artista-page");
+      const q = (s) => P.querySelector(s);
+      const qa = (s) => [...P.querySelectorAll(s)];
+      const cur = document.querySelector("#artista-cursor");
+      const cap = document.querySelector("#artista-cap");
+      MH.splitLetters(cap);
+      const R = (el) => MH.rect(el, P);
+
+      // Seguir / Seguindo: both states written once, artistaView.js swaps text and icon on click
+      const follow = q(".btn-follow");
+      follow.innerHTML =
+        '<i class="fa-solid fa-plus st-off"></i><span class="st-off">Seguir</span>' +
+        '<i class="fa-solid fa-check st-on" style="display:none"></i><span class="st-on" style="display:none">Seguindo</span>';
+
+      // ---- measure ----
+      const rFollow = R(follow), rH1 = R(q("h1"));
+      const secoes = qa("section.revelar");
+      const [rPop, rSobre, rDisco] = secoes.map(R);
+      const tracks = qa(".top-tracks li");
+      const rT1 = R(tracks[0]);
+      const discos = qa(".card-simples");
+      const rD1 = R(discos[0]), rD3 = R(discos[2]);
+      const linkPl = qa(".menu a")[1];
+      const rPl = R(linkPl);
+
+      const c0 = MH.cam(1, 960, 540);
+      const cHero = MH.cam(1.3, 700, 360);
+      const cPop = MH.cam(1.25, 960, (rPop.y + rPop.y + rPop.h) / 2);
+      const cDisco = MH.cam(1, 960, rDisco.y + rDisco.h / 2);
+      gsap.set("#artista-cam", { ...c0, x: c0.x + 700 });
+
+      // ---- whip in ----
+      tl.fromTo("#artista-cam", { x: c0.x + 700 }, { x: c0.x, duration: 0.35, ease: "power3.out" }, 0);
+      tl.fromTo("#artista-stage", { filter: "blur(18px)" }, { filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+      MH.chapter(tl, cap, 0.6, 3.0);
+      // Populares and Sobre are on screen at load: they reveal right away
+      MH.revelar(tl, secoes[0], 0.15);
+      MH.revelar(tl, secoes[1], 0.15);
+      MH.revelar(tl, secoes[2], 6.6);
+
+      // ---- hero, then follow ----
+      tl.to("#artista-cam", { ...cHero, duration: 0.7, ease: "power2.inOut" }, 0.55);
+      tl.fromTo(cur, { x: 1500, y: 1150, scale: 1, opacity: 1 }, { x: 1500, y: 1150, duration: 0.01 }, 0);
+      const fp = MH.toScreen(cHero, rFollow.cx - 10, rFollow.cy - 4);
+      MH.cursorTo(tl, cur, fp, 1.6, 0.65, "power3.out");
+      const tf = 2.45;
+      MH.click(tl, cur, tf, follow);
+      tl.set(follow, { borderColor: "#7128CC", color: "#8B4EE0" }, tf);
+      tl.set(follow.querySelectorAll(".st-off"), { display: "none" }, tf);
+      tl.set(follow.querySelectorAll(".st-on"), { display: "inline-block" }, tf);
+      tl.to(cur, { opacity: 0, duration: 0.2 }, 3.1);
+
+      // ---- populares ----
+      tl.to("#artista-cam", { ...cPop, duration: 0.85, ease: "power2.inOut" }, 3.2);
+      tl.set(cur, { x: 1250, y: 1120 }, 4.0);
+      tl.to(cur, { opacity: 1, duration: 0.1 }, 4.05);
+      MH.cursorTo(tl, cur, MH.toScreen(cPop, rT1.x + 260, rT1.cy + 4), 4.1, 0.55);
+      tl.to(tracks[0], { backgroundColor: "#1A1A1A", duration: 0.2, ease: MH.ease.css }, 4.6);
+      tl.to(tracks[0].querySelector(".track-number"), { color: "#8B4EE0", duration: 0.01 }, 4.6);
+      tl.to(cur, { opacity: 0, duration: 0.2 }, 6.2);
+      tl.to(tracks[0], { backgroundColor: "rgba(26,26,26,0)", duration: 0.2, ease: MH.ease.css }, 6.3);
+
+      // ---- discografia ----
+      tl.to("#artista-cam", { ...cDisco, duration: 0.85, ease: "power2.inOut" }, 6.3);
+      const hoverDisco = (a, t, on) => {
+        tl.to(a, { backgroundColor: on ? "#1A1A1A" : "rgba(26,26,26,0)", duration: 0.3, ease: "power1.inOut" }, t);
+        tl.to(a.querySelector("img"), { scale: on ? 1.03 : 1, duration: 0.3, ease: MH.ease.css }, t);
+      };
+      tl.set(cur, { x: 700, y: 1120 }, 7.2);
+      tl.to(cur, { opacity: 1, duration: 0.1 }, 7.25);
+      MH.cursorTo(tl, cur, MH.toScreen(cDisco, rD1.cx + 20, rD1.cy - 40), 7.3, 0.5);
+      hoverDisco(discos[0], 7.75, true);
+      MH.cursorTo(tl, cur, MH.toScreen(cDisco, rD3.cx + 20, rD3.cy - 40), 8.7, 0.55);
+      hoverDisco(discos[0], 8.85, false);
+      hoverDisco(discos[2], 9.15, true);
+
+      // ---- back to the top, "Playlists" in the menu ----
+      tl.to("#artista-cam", { ...c0, duration: 0.7, ease: "power2.inOut" }, 9.7);
+      MH.cursorTo(tl, cur, MH.toScreen(c0, rPl.cx, rPl.cy + 2), 9.75, 0.8);
+      tl.to(linkPl, { color: "#8B4EE0", duration: 0.01 }, 10.6);
+      MH.click(tl, cur, 10.75);
+
+      // ---- blur swap out ----
+      tl.to("#artista-stage", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, 11.6);
+      tl.to(cur, { opacity: 0, duration: 0.15 }, 11.6);
+
+      window.__timelines["artista"] = tl;
+    })();
+  </script>
+</template>

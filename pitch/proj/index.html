@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>MusicHub · pitch</title>
+    <link rel="stylesheet" href="assets/fa/css/all.min.css" />
+    <link rel="stylesheet" href="assets/lib/mh.css" />
+    <script src="assets/lib/gsap.min.js"></script>
+    <script src="assets/lib/CustomEase.min.js"></script>
+    <script src="assets/lib/mh.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0f0f0f; }
+      #root { width: 100%; height: 100%; font-family: "Montserrat", sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1920" data-height="1080">
+      <!-- scenes: later ones paint above earlier ones while they overlap (transitions) -->
+      <div id="login" data-composition-id="login" data-composition-src="compositions/login.html" data-start="6.8" data-duration="13.2" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="intro" data-composition-id="intro" data-composition-src="compositions/intro.html" data-start="0" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+      <div id="home" data-composition-id="home" data-composition-src="compositions/home.html" data-start="19.4" data-duration="14.3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 3"></div>
+      <div id="artista" data-composition-id="artista" data-composition-src="compositions/artista.html" data-start="33.55" data-duration="11.95" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 4"></div>
+      <div id="playlists" data-composition-id="playlists" data-composition-src="compositions/playlists.html" data-start="45.2" data-duration="9" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 5"></div>
+      <div id="final" data-composition-id="final" data-composition-src="compositions/final.html" data-start="53.8" data-duration="6.2" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 6"></div>
+      <div id="agora" data-composition-id="agora" data-composition-src="compositions/agora.html" data-start="0" data-duration="60" data-track-index="3" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 10"></div>
+
+      <!-- music (waiting for the files): one song per section, crossfading at the scene changes
+           01 Borderline · Tame Impala ............ 0 – 20.4 s   (abertura + login)
+           02 See You Again · Tyler, The Creator ... 19.6 – 34.4 s (home)
+           03 The Less I Know the Better · Tame Impala 33.6 – 46 s (artista)
+           04 Do I Wanna Know? · Arctic Monkeys ..... 45.2 – 60 s  (playlists + final)
+           Under narration the music ducks to about 0.35; elsewhere it leads. -->
+
+      <!-- narration: only four lines, the music carries the rest -->
+      <audio id="vo1" class="clip" src="assets/vo/vo1.wav" data-duration="2.73" data-start="0.8" data-track-index="5" data-volume="1"></audio>
+      <audio id="vo2" class="clip" src="assets/vo/vo2.wav" data-duration="3.31" data-start="21" data-track-index="5" data-volume="1"></audio>
+      <audio id="vo3" class="clip" src="assets/vo/vo3.wav" data-duration="2.01" data-start="35" data-track-index="5" data-volume="1"></audio>
+      <audio id="vo4" class="clip" src="assets/vo/vo4.wav" data-duration="2.97" data-start="54.7" data-track-index="5" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

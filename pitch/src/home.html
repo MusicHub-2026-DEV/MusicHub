@@ -1,0 +1,109 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #home-iris { position: absolute; inset: 0; overflow: hidden; background: #0f0f0f; }
+    /*CSS:home*/
+    #home-page .slide img { scale: none !important; }
+  </style>
+  <div id="root" data-composition-id="home" data-width="1920" data-height="1080">
+    <div id="home-iris">
+      <div id="home-cam" class="cam"><!--PAGE:home--></div>
+    </div>
+    <div id="home-cap" class="cap"><span class="cap-bar"></span><span class="cap-num">02</span><span class="cap-word">Home</span></div>
+    <!--CURSOR:home-cursor-->
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const P = document.querySelector("#home-page");
+      const q = (s) => P.querySelector(s);
+      const qa = (s) => [...P.querySelectorAll(s)];
+      const cur = document.querySelector("#home-cursor");
+      const cap = document.querySelector("#home-cap");
+      MH.splitLetters(cap);
+      const R = (el) => MH.rect(el, P);
+
+      // ---- measure ----
+      const secoes = qa("section.secao");
+      const [sCon, sAlta, sTop] = secoes.map(R);
+      const input = q(".hero-busca input"), btnBuscar = q(".hero-busca button");
+      const rInput = R(input), rBuscar = R(btnBuscar), rBusca = R(q(".hero-busca"));
+      const rCard1 = R(q(".conexao"));
+      const rProx = R(q("#home-btn-proximo"));
+      const tops = qa(".top-item");
+      const rTop1 = R(tops[0]), rTop3 = R(tops[2]);
+
+      // ---- camera states ----
+      const c0 = MH.cam(1, 960, 540);
+      const c1 = MH.cam(1.35, rBusca.cx + 120, 440);
+      const c2 = MH.cam(1, 960, sCon.y + sCon.h / 2);
+      const c2p = MH.cam(1.7, rCard1.cx + 20, rCard1.cy);
+      const c3 = MH.cam(1, 960, sAlta.y + sAlta.h / 2);
+      const c4 = MH.cam(1, 960, sTop.y + sTop.h / 2 - 20);
+      gsap.set("#home-cam", c0);
+
+      // ---- iris from the "Criar sua conta" click (1310, 766) ----
+      tl.fromTo("#home-iris", { clipPath: "circle(0px at 1310px 766px)" }, { clipPath: "circle(2300px at 1310px 766px)", duration: 0.55, ease: "power2.in" }, 0);
+      MH.chapter(tl, cap, 0.7, 3.0);
+      // "Conexões em destaque" is on screen at load, so it reveals right away, as on the site
+      MH.revelar(tl, secoes[0], 0.3);
+      // the other sections start hidden and reveal when the camera reaches them
+      MH.revelar(tl, secoes[1], 7.3);
+      MH.revelar(tl, secoes[2], 10.2);
+      MH.revelar(tl, secoes[3], 10.6);
+
+      // ---- search ----
+      tl.to("#home-cam", { ...c1, duration: 0.9, ease: "power2.inOut" }, 0.5);
+      tl.fromTo(cur, { x: 1310, y: 766, scale: 1, opacity: 1 }, { x: 1310, y: 766, duration: 0.01 }, 0);
+      MH.cursorTo(tl, cur, MH.toScreen(c1, rInput.x + 30, rInput.cy), 1.45, 0.55);
+      MH.click(tl, cur, 2.05);
+      MH.type(tl, input, "Borderline", 2.15, 12);
+      MH.cursorTo(tl, cur, MH.toScreen(c1, rBuscar.cx, rBuscar.cy), 3.05, 0.4);
+      MH.click(tl, cur, 3.55, btnBuscar);
+      tl.to(cur, { opacity: 0, duration: 0.2 }, 3.85);
+
+      // ---- conexões: same rhythm and mood ----
+      tl.to("#home-cam", { ...c2, duration: 0.9, ease: "power2.inOut" }, 3.8);
+      tl.to("#home-cam", { ...c2p, duration: 0.6, ease: "power2.inOut" }, 5.0);
+      tl.to("#home-cam", { ...c3, duration: 0.85, ease: "power2.inOut" }, 7.05);
+
+      // ---- carousel: click "próximo", the site's crossfade + settle ----
+      const slides = qa(".slide"), pontos = qa(".ponto");
+      const s1 = slides[0], s2 = slides[1];
+      tl.set(cur, { x: MH.toScreen(c3, rProx.cx + 260, rProx.cy + 160).x, y: MH.toScreen(c3, rProx.cx + 260, rProx.cy + 160).y }, 7.9);
+      tl.to(cur, { opacity: 1, duration: 0.15 }, 7.95);
+      MH.cursorTo(tl, cur, MH.toScreen(c3, rProx.cx - 4, rProx.cy - 4), 8.0, 0.5);
+      const tc = 8.6;
+      MH.click(tl, cur, tc, q("#home-btn-proximo"));
+      tl.fromTo(s1, { opacity: 1 }, { opacity: 0, duration: 0.6, ease: MH.ease.css }, tc);
+      tl.fromTo(s2, { opacity: 0, visibility: "visible" }, { opacity: 1, duration: 0.6, ease: MH.ease.css }, tc);
+      tl.fromTo(s2.querySelector("img"), { scale: 1.08 }, { scale: 1, duration: 6, ease: MH.ease.cssOut }, tc);
+      tl.fromTo(pontos[0], { width: 40, backgroundColor: "rgb(255,255,255)" }, { width: 24, backgroundColor: "rgba(255,255,255,0.35)", duration: 0.3, ease: MH.ease.css }, tc);
+      tl.fromTo(pontos[1], { width: 24, backgroundColor: "rgba(255,255,255,0.35)" }, { width: 40, backgroundColor: "rgb(255,255,255)", duration: 0.3, ease: MH.ease.css }, tc);
+      tl.to(cur, { opacity: 0, duration: 0.2 }, 9.7);
+
+      // ---- top 10 ----
+      tl.to("#home-cam", { ...c4, duration: 0.85, ease: "power2.inOut" }, 9.95);
+      const hover = (li, t, on) => {
+        const v = on ? 1 : 0;
+        tl.to(li, { backgroundColor: on ? "#1A1A1A" : "rgba(26,26,26,0)", duration: 0.2, ease: MH.ease.css }, t);
+        tl.to(li.querySelector(".top-posicao"), { color: on ? "#8B4EE0" : "#8A8A8A", duration: 0.01 }, t);
+        tl.to(li.querySelector(".top-play"), { opacity: v, duration: 0.2, ease: MH.ease.css }, t);
+      };
+      tl.set(cur, { x: 1300, y: 1120 }, 10.6);
+      tl.to(cur, { opacity: 1, duration: 0.1 }, 10.65);
+      MH.cursorTo(tl, cur, MH.toScreen(c4, rTop1.x + 330, rTop1.cy + 6), 10.7, 0.55);
+      hover(tops[0], 11.2, true);
+      MH.cursorTo(tl, cur, MH.toScreen(c4, rTop3.x + 300, rTop3.cy + 6), 12.3, 0.45);
+      hover(tops[0], 12.45, false);
+      hover(tops[2], 12.6, true);
+
+      // ---- whip out to the artist page ----
+      tl.to("#home-cam", { x: c4.x - 700, duration: 0.3, ease: "power3.in" }, 13.9);
+      tl.to("#home-iris", { filter: "blur(18px)", opacity: 0.2, duration: 0.3, ease: "power3.in" }, 13.9);
+      tl.to(cur, { x: "-=700", opacity: 0, duration: 0.3, ease: "power3.in" }, 13.9);
+
+      window.__timelines["home"] = tl;
+    })();
+  </script>
+</template>

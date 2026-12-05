@@ -20,16 +20,29 @@ Cada música é de um artista ou álbum que aparece na tela naquele momento. Os 
 
 Narração: só 4 falas (0,8 s · 21 s · 35 s · 54,7 s). A música fica entre 0,3 e 0,4 de volume enquanto a voz fala.
 
-## Arquivos que faltam
+## Lista combinada com o grupo (próxima versão do vídeo)
 
-Mande as músicas inteiras (mp3 ou wav). Eu escolho o trecho de cada uma pela energia e pelo tempo da batida:
+Um estilo por momento, sempre ligado ao que aparece na tela. Os cards Alegre, Triste, Cansado e Fit da Home ("Uma música para cada versão sua") entram com um efeito de "pular faixa" entre eles.
 
-1. Dracula · Tame Impala & JENNIE
-2. See You Again · Tyler, The Creator
-3. Flower in a Hurricane · Justice feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard
-4. 505 · Arctic Monkeys
-5. Choosin' Texas · Ella Langley
-6. The Fate of Ophelia · Taylor Swift
-7. The Less I Know the Better · Tame Impala
-8. Do I Wanna Know? · Arctic Monkeys
-9. Come Together · The Beatles
+| # | Momento | Estilo | Música |
+|---|---|---|---|
+| 1 | Abertura + login + final | Psicodelia / synth-pop | Dracula · Tame Impala & JENNIE |
+| 2 | Card Flower Boy (e filtro Privadas) | Hip-hop | See You Again · Tyler, The Creator |
+| 3 | Capa do The Slow Rush | Eletrônica | Flower in a Hurricane · Justice feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard |
+| 4 | Carrossel (Arctic Monkeys) | Rock alternativo | 505 · Arctic Monkeys |
+| 5 | 1º do Top 10 | Country | Choosin' Texas · Ella Langley |
+| 6 | Card Alegre | Funk BR | Tá OK · Dennis & MC Kevin o Chris |
+| 7 | Card Triste | Rock melancólico | Creep · Radiohead |
+| 8 | Card Cansado | MPB / bossa | Garota de Ipanema · Tom Jobim |
+| 9 | Card Fit | Trap | SICKO MODE · Travis Scott |
+| 10 | Página do Tame Impala | Psicodelia | The Less I Know the Better · Tame Impala |
+| 11 | Filtro Públicas | Rock | Do I Wanna Know? · Arctic Monkeys |
+| 12 | Filtro Todas (Clássicos) | Rock clássico | Come Together · The Beatles |
+
+Cuidado com a letra, principalmente em português:
+- **Tá OK:** só instrumental ou o "tá ok" do refrão.
+- **Creep:** o refrão "I'm a creep".
+- **SICKO MODE:** a troca de beat instrumental.
+- **As outras:** a parte mais marcante ou a que combina com a cena.
+
+Cada trecho é transcrito (whisper) para conferir a letra antes do render final.

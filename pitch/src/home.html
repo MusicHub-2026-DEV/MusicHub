@@ -1,13 +1,13 @@
 <template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; }
-    #home-iris { position: absolute; inset: 0; overflow: hidden; background: #0f0f0f; }
+    #home-iris { position: absolute; inset: 0; overflow: hidden; }
     /*CSS:home*/
     #home-page .slide img { scale: none !important; }
   </style>
   <div id="root" data-composition-id="home" data-width="1920" data-height="1080">
     <div id="home-drift" class="drift">
-      <div id="home-iris">
+      <div id="home-iris" class="spot">
         <div id="home-cam" class="cam"><!--PAGE:home--></div>
       </div>
       <!--CURSOR:home-cursor-->
@@ -34,27 +34,35 @@
       const tops = qa(".top-item");
       const rTop1 = R(tops[0]);
 
+      // ---- the pieces shown one at a time ----
+      const h1 = q(".hero-texto h1"), heroP = q(".hero-texto p"), form = q(".hero-busca"), hits = q(".hits");
+      const titles = secoes.map((sec) => sec.querySelector("h2"));
+      const cons = qa(".conexao"), carrossel = q(".carrossel"), top10 = q(".top10"), vibesBox = q(".vibes");
+      const blocks = [h1, heroP, form, hits, titles[0], ...cons, titles[1], carrossel, titles[2], top10, titles[3], vibesBox, ...secoes.slice(4)];
+      const rHero = MH.union(R(h1), R(form));
+      const rTopBox = MH.union(R(titles[2]), R(top10));
+
       // ---- camera states ----
       const c0 = MH.cam(1, 960, 540);
-      const c1 = MH.cam(1.35, rBusca.cx + 120, 440);
-      const c2 = MH.cam(1, 960, sCon.y + sCon.h / 2);
+      const c1 = MH.cam(1.3, rHero.cx, rHero.cy);
+      const c2 = MH.cam(1.45, rCard1.cx, rCard1.cy);
       const c2p = MH.cam(1.7, rCard1.cx + 20, rCard1.cy);
       const c2s = MH.cam(2.3, rSlow.cx - 40, rSlow.cy + 40);
-      const c3 = MH.cam(1, 960, sAlta.y + sAlta.h / 2);
-      const c4 = MH.cam(1, 960, sTop.y + sTop.h / 2 - 20);
-      gsap.set("#home-cam", c0);
+      const rCar = R(carrossel);
+      const c3 = MH.cam(1.35, rCar.cx, rCar.cy);
+      const c4 = MH.cam(1.3, rTopBox.cx, rTopBox.cy);
+      gsap.set("#home-cam", c1);
 
-      // ---- iris from the "Criar sua conta" click (1310, 766) ----
-      tl.fromTo("#home-iris", { clipPath: "circle(0px at 1310px 766px)" }, { clipPath: "circle(2300px at 1310px 766px)", duration: 0.55, ease: "power2.in" }, 0);
-      // "Conexões em destaque" is on screen at load, so it reveals right away, as on the site
-      MH.revelar(tl, secoes[0], 0.3);
-      // the other sections start hidden and reveal when the camera reaches them
-      MH.revelar(tl, secoes[1], 7.3);
-      MH.revelar(tl, secoes[2], 10.2);
-      MH.revelar(tl, secoes[3], 10.6);
+      // ---- arrives from behind, out of focus, straight on the search; one piece on screen at a time ----
+      MH.enter(tl, "#home-iris", 0.05, 0.7);
+      tl.fromTo("#home-cam", { ...MH.cam(1.15, rHero.cx, rHero.cy) }, { ...c1, duration: 2.2, ease: "power2.out" }, 0);
+      MH.focusSet(tl, blocks, [h1, form]);
+      MH.focus(tl, 3.8, blocks, [cons[0]]);
+      MH.focus(tl, 7.05, blocks, [carrossel]);
+      MH.focus(tl, 9.95, blocks, [titles[2], top10]);
+      MH.focus(tl, 12.2, blocks, [titles[3], vibesBox]);
 
       // ---- search ----
-      tl.to("#home-cam", { ...c1, duration: 0.9, ease: "power2.inOut" }, 0.5);
       tl.fromTo(cur, { x: 1310, y: 766, scale: 1, opacity: 1 }, { x: 1310, y: 766, duration: 0.01 }, 0);
       MH.cursorTo(tl, cur, MH.toScreen(c1, rInput.x + 30, rInput.cy), 1.45, 0.55);
       MH.click(tl, cur, 2.05);
@@ -118,11 +126,9 @@
         vibe(vibes[i], t, true);
       });
 
-      // ---- whip out to the artist page ----
+      // ---- out past the camera, into the artist page ----
       const tw = 17.7;
-      tl.to("#home-cam", { x: cV.x - 700, duration: 0.3, ease: "power3.in" }, tw);
-      tl.to("#home-iris", { filter: "blur(18px)", opacity: 0.2, duration: 0.3, ease: "power3.in" }, tw);
-      tl.to(cur, { x: "-=700", opacity: 0, duration: 0.3, ease: "power3.in" }, tw);
+      MH.exit(tl, "#home-iris", tw, 0.4);
 
       MH.drift(tl, "#home-drift", 18.0);
       window.__timelines["home"] = tl;

@@ -1,24 +1,25 @@
 <template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; font-family: "Montserrat", sans-serif; color: #f5f5f5; }
-    #intro-bg { position: absolute; inset: 0; background: #0f0f0f; overflow: hidden; }
-    .intro-bola { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.6; }
-    #intro-b1 { background: #7128cc; left: 18%; top: 14%; width: 340px; height: 340px; }
-    #intro-b2 { background: #8b4ee0; left: 58%; top: 56%; width: 300px; height: 300px; }
-    #intro-b3 { background: #591994; left: 72%; top: 10%; width: 420px; height: 420px; }
+    /* glowing rings around the logo as it lands */
+    .intro-ring { position: absolute; left: 960px; top: 540px; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; border: 3px solid #a97ae8; box-shadow: 0 0 40px #7128cc, inset 0 0 40px #7128cc; opacity: 0; }
+    /* a lit arc orbiting the lockup */
+    #intro-orbit { position: absolute; left: 960px; top: 540px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; opacity: 0;
+      background: conic-gradient(from 0deg, rgba(169, 122, 232, 0) 0deg, rgba(169, 122, 232, 0) 250deg, #c9a6ff 330deg, rgba(169, 122, 232, 0) 360deg);
+      -webkit-mask: radial-gradient(circle, transparent 436px, #000 440px, #000 446px, transparent 450px); mask: radial-gradient(circle, transparent 436px, #000 440px, #000 446px, transparent 450px); filter: drop-shadow(0 0 14px #8b4ee0); }
     #intro-q { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 132px; font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; }
     #intro-q .w { display: inline-block; margin: 0 0.12em; }
-    #intro-q .acc { color: #8b4ee0; }
+    #intro-q .acc { color: #a97ae8; }
+    #intro-q, #intro-mark { text-shadow: 0 0 30px rgba(139, 78, 224, 0.55), 0 0 80px rgba(113, 40, 204, 0.4); }
+    #intro-logo { filter: drop-shadow(0 0 30px rgba(139, 78, 224, 0.8)); }
     #intro-logo { position: absolute; left: 0; top: 0; width: 160px; height: 160px; transform-origin: 0 0; }
     #intro-mark { position: absolute; left: 0; top: 0; font-size: 96px; font-weight: 700; line-height: 1; white-space: nowrap; transform-origin: 0 50%; }
     #intro-mark b { color: #8b4ee0; }
   </style>
   <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
-    <div id="intro-bg">
-      <span id="intro-b1" class="intro-bola"></span>
-      <span id="intro-b2" class="intro-bola"></span>
-      <span id="intro-b3" class="intro-bola"></span>
-    </div>
+    <div id="intro-orbit"></div>
+    <div id="intro-r1" class="intro-ring"></div>
+    <div id="intro-r2" class="intro-ring"></div>
     <h1 id="intro-q">
       <span class="w">Qual</span><span class="w acc">música</span><br />
       <span class="w">não</span><span class="w">sai</span><span class="w">da</span><br />
@@ -31,11 +32,6 @@
     (function () {
       const tl = gsap.timeline({ paused: true });
       const D = 8;
-
-      // Background blobs: same motion as the site's .bola (mover + tamanho, alternate, ease-in-out)
-      [["#intro-b1", 260, 120, 1.5, 4.5], ["#intro-b2", -240, -160, 1.3, 5.5], ["#intro-b3", -180, 150, 1.6, 7]].forEach(([s, x, y, sc, d]) => {
-        tl.fromTo(s, { x: 0, y: 0, scale: 1 }, { x, y, scale: sc, duration: d, ease: "sine.inOut", yoyo: true, repeat: Math.ceil(D / d) }, 0);
-      });
 
       // The question, word by word, on the narration (vo1 starts at 0.8 s)
       const words = document.querySelectorAll("#intro-q .w");
@@ -57,8 +53,14 @@
       tl.fromTo("#intro-logo", { x: lx + 80, y: ly + 80, scale: 0, rotation: -14 }, { x: lx, y: ly, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.7)" }, 4.0);
       tl.fromTo("#intro-mark", { x: mx - 30, y: my, opacity: 0, clipPath: "inset(0% 100% 0% 0%)" }, { x: mx, opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "expo.out" }, 4.45);
 
+      // rings burst out of the logo as it lands, the orbit keeps turning around the lockup
+      ["#intro-r1", "#intro-r2"].forEach((r, i) => {
+        tl.fromTo(r, { scale: 0.25, opacity: 0.9 }, { scale: 2.6 + i, opacity: 0, duration: 1.3 + i * 0.3, ease: "expo.out", immediateRender: false }, 4.0 + i * 0.12);
+      });
+      tl.fromTo("#intro-orbit", { opacity: 0, rotation: -40, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 4.05);
+      tl.fromTo("#intro-orbit", { rotation: -40 }, { rotation: 320, duration: 2.95, ease: "none" }, 4.05);
       // Carry across: the lockup lands where the login page keeps its own logo (307,243 · 36 px; text at 355,246 · 20.8 px)
-      tl.to("#intro-bg", { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 6.8);
+      tl.to("#intro-orbit", { opacity: 0, duration: 0.4, ease: "power2.in" }, 6.6);
       tl.to("#intro-logo", { x: 307, y: 243, scale: 36 / 160, duration: 0.85, ease: "power3.inOut" }, 6.85);
       tl.to("#intro-mark", { x: 355, y: 246 + 15.5 - 48, scale: 20.8 / 96, duration: 0.85, ease: "power3.inOut" }, 6.85);
       tl.set(["#intro-logo", "#intro-mark"], { opacity: 0 }, 7.9);

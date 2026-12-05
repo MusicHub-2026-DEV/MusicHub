@@ -25,10 +25,13 @@ As músicas, os trechos e os efeitos estão em [TRILHA.md](TRILHA.md).
 
 Sem narração: a trilha conduz o vídeo inteiro.
 
-Movimento contínuo:
-- Cada tela avança devagar o tempo todo (`MH.drift`).
-- O cursor desliza de um alvo para o outro sem sumir.
-- As trocas de tela levam o movimento de uma para a outra: logo que viaja, íris a partir do clique, chicote, empurrão lateral e o botão "Nova playlist" que cresce até virar o fundo final.
+Estilo de apresentação (motion design):
+- **Fundo:** um só para o filme inteiro (`src/bg.html`), preto com uma onda de luz roxa embaixo que nunca corta entre as cenas.
+- **Rastros de luz:** fazem cada troca de cena (`src/fx.html`).
+- **Componentes:** só o da vez fica na tela (`MH.focus`): a busca, um card de conexão, o carrossel, o Top 10, os cards de vibe, o topo do artista, os populares, os filtros. As bordas somem no escuro (`.spot`).
+- **Interface:** sem cursor, sem cabeçalho e sem rodapé do site. Os cliques aparecem pelo próprio botão.
+- **Profundidade:** cada cena chega de trás, desfocada, e sai passando pela câmera (`MH.enter` / `MH.exit`).
+- **Final:** "Music Hub" com uma palavra que troca (Busca, Artistas, Playlists, Vibes), depois "Músicas que fazem sentido juntas."
 
 ## Como gerar de novo
 

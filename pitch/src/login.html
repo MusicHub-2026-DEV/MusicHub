@@ -1,6 +1,6 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; overflow: hidden; background: #0f0f0f; }
+    #root { position: absolute; inset: 0; overflow: hidden; }
     /*CSS:login*/
     #login-page { height: 1080px; }
   </style>
@@ -81,6 +81,8 @@
       MH.click(tl, cur, 12.55, fReg.querySelector(".btn-primario"));
 
       MH.drift(tl, "#login-drift", 13.2);
+      // the card leaves past the camera once the account is created; a light streak carries into the home
+      tl.to("#login-drift", { opacity: 0, filter: "blur(16px)", duration: 0.5, ease: "power2.in" }, 12.7);
       window.__timelines["login"] = tl;
     })();
   </script>

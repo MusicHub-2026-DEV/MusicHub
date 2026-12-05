@@ -1,18 +1,18 @@
 <template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; }
-    #playlists-stage { position: absolute; inset: 0; overflow: hidden; background: #0f0f0f; }
-    #playlists-flood { position: absolute; left: 0; top: 0; background: #7128cc; z-index: 45; transform-origin: 0 0; }
+    #playlists-stage { position: absolute; inset: 0; overflow: hidden; }
+    #playlists-flood { position: absolute; left: 0; top: 0; background: radial-gradient(circle at 50% 62%, #a97ae8 0%, #7128cc 45%, #3a0e7a 100%); z-index: 45; transform-origin: 0 0; }
     /*CSS:playlists*/
   </style>
   <div id="root" data-composition-id="playlists" data-width="1920" data-height="1080">
     <div id="playlists-drift" class="drift">
-      <div id="playlists-stage">
+      <div id="playlists-stage" class="spot">
         <div id="playlists-cam" class="cam"><!--PAGE:playlists--></div>
       </div>
       <!--CURSOR:playlists-cursor-->
-      <div id="playlists-flood"></div>
     </div>
+    <div id="playlists-flood"></div>
   </div>
   <script>
     (function () {
@@ -39,13 +39,19 @@
       const btnNova = q(".btn-nova");
       const rNova = R(btnNova);
 
-      const c0 = MH.cam(1, 960, 540);
-      const c1 = MH.cam(1, 960, 1030);
+      const heroTexto = q(".hero-texto"), destaque = q(".destaque"), barra = q(".barra-ferramentas");
+      const blocks = [heroTexto, destaque, barra, grade];
+      const rTop = MH.union(R(heroTexto), R(destaque)), rHT = R(heroTexto), rGrid = MH.union(R(barra), R(grade));
+      const c0 = MH.cam(1.25, rTop.cx, rTop.cy);
+      const c1 = MH.cam(1.2, rGrid.cx, rGrid.y + 330);
+      const cN = MH.cam(1.5, rHT.cx, rHT.cy); // close on the header text for "Nova playlist"
       gsap.set("#playlists-cam", c0);
 
-      // ---- push in from the right, carrying the artist page's exit speed ----
-      tl.fromTo("#playlists-stage", { x: 760, opacity: 0, filter: "blur(10px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 0);
-      MH.revelar(tl, q("section.revelar"), 0.15);
+      // ---- arrives from behind, out of focus ----
+      MH.enter(tl, "#playlists-stage", 0.05, 0.6);
+      MH.focusSet(tl, blocks, [heroTexto, destaque]);
+      MH.focus(tl, 1.15, blocks, [barra, grade]);
+      MH.focus(tl, 7.0, blocks, [heroTexto]);
 
       // .playlist { animation: entrar 0.5s ease backwards } restarts every time a card is shown again,
       // so each card keeps a list of the moments it (re)appears and one driver computes its state from time
@@ -107,12 +113,13 @@
       tl.fromTo(c.querySelector(".playlist-play"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, ease: MH.ease.css }, 6.45);
 
       // ---- "+ Nova playlist" grows into the closing frame ----
-      tl.to("#playlists-cam", { ...c0, duration: 0.65, ease: "power2.inOut" }, 7.0);
-      const np = MH.toScreen(c0, rNova.cx, rNova.cy);
+      tl.to("#playlists-cam", { ...cN, duration: 0.65, ease: "power2.inOut" }, 7.0);
+      const np = MH.toScreen(cN, rNova.cx, rNova.cy);
       MH.cursorTo(tl, cur, { x: np.x + 10, y: np.y + 4 }, 7.15, 0.6);
       const tn = 7.95;
       MH.click(tl, cur, tn, btnNova);
-      tl.set("#playlists-flood", { x: rNova.x, y: rNova.y, width: rNova.w, height: rNova.h, borderRadius: 999, opacity: 0 }, 0);
+      const fl = MH.toScreen(cN, rNova.x, rNova.y);
+      tl.set("#playlists-flood", { x: fl.x, y: fl.y, width: rNova.w * cN.scale, height: rNova.h * cN.scale, borderRadius: 999, opacity: 0 }, 0);
       tl.set("#playlists-flood", { opacity: 1 }, tn + 0.1);
       tl.to("#playlists-flood", { x: 0, y: 0, width: 1920, height: 1080, borderRadius: 0, duration: 0.65, ease: "power2.inOut" }, tn + 0.1);
       tl.to("#playlists-stage", { filter: "blur(15px)", opacity: 0.4, duration: 0.3, ease: "power2.in" }, tn + 0.1);

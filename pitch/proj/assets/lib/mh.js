@@ -80,10 +80,31 @@
     tl.fromTo(el, { scale: 1 }, { scale: 1 + amount, duration: dur, ease: "sine.inOut" }, 0);
   }
 
+  // Only the pieces in `keep` stay on screen; the rest of `all` fades away (one UI piece at a time)
+  function focus(tl, t, all, keep, d = 0.45) {
+    all.forEach((el) => tl.to(el, { opacity: keep.includes(el) ? 1 : 0, duration: d, ease: "power2.inOut" }, t));
+  }
+  function focusSet(tl, all, keep) {
+    all.forEach((el) => tl.set(el, { opacity: keep.includes(el) ? 1 : 0 }, 0));
+  }
+  // Depth transitions: a scene arrives from slightly behind, out of focus, and leaves past the camera
+  function enter(tl, el, t = 0, d = 0.6) {
+    tl.fromTo(el, { opacity: 0, scale: 0.9, filter: "blur(16px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: d, ease: "power3.out" }, t);
+  }
+  function exit(tl, el, t, d = 0.45) {
+    tl.to(el, { opacity: 0, scale: 1.08, filter: "blur(16px)", duration: d, ease: "power2.in" }, t);
+  }
+  // union of rects
+  function union(...rs) {
+    const x = Math.min(...rs.map((r) => r.x)), y = Math.min(...rs.map((r) => r.y));
+    const x2 = Math.max(...rs.map((r) => r.x + r.w)), y2 = Math.max(...rs.map((r) => r.y + r.h));
+    return { x, y, w: x2 - x, h: y2 - y, cx: (x + x2) / 2, cy: (y + y2) / 2 };
+  }
+
   // Revelar: same values as components.css (.revelar → .visivel)
   function revelar(tl, el, t) {
     tl.fromTo(el, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.7, ease: ease.css }, t);
   }
 
-  window.MH = { drift, ease, rect, cam, toScreen, cursorTo, click, type, chapter, splitLetters, revelar };
+  window.MH = { focus, focusSet, enter, exit, union, drift, ease, rect, cam, toScreen, cursorTo, click, type, chapter, splitLetters, revelar };
 })();

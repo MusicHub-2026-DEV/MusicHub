@@ -1,0 +1,58 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    #fx-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+    .fx-burst { opacity: 0; transform-origin: 960px 540px; }
+    .fx-glow { fill: none; stroke: #7128cc; stroke-width: 22; stroke-linecap: round; filter: blur(10px); }
+    .fx-core { fill: none; stroke: #e6d6ff; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 8px #a97ae8); }
+  </style>
+  <div id="root" data-composition-id="fx" data-width="1920" data-height="1080">
+    <svg id="fx-svg" viewBox="0 0 1920 1080"></svg>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const svg = document.querySelector("#fx-svg");
+      const NS = "http://www.w3.org/2000/svg";
+      // light streaks: comets that sweep around the frame on every scene change.
+      // Four curved paths, each drawn twice (a wide blurred glow and a thin bright core).
+      const arcs = [
+        "M -150 820 C 300 1050, 900 300, 1500 420 S 2100 700, 2100 700",
+        "M 2080 160 C 1500 -40, 700 700, 300 560 S -200 300, -200 300",
+        "M 200 -120 C 500 400, 1100 900, 1700 700 S 2050 400, 2050 400",
+        "M 1750 1220 C 1400 700, 800 200, 250 380 S -150 620, -150 620",
+      ];
+      // when each burst happens and how it is turned, so no two look alike
+      const bursts = [
+        [3.45, 0, 1.0], // the question gathers into the logo
+        [6.5, 18, 0.8], // logo to login
+        [19.05, -12, 0.85], // login to home
+        [36.95, 160, 0.85], // home to artist
+        [44.95, 200, 0.85], // artist to playlists
+        [53.05, -25, 0.9], // "Nova playlist" to the close
+      ];
+      bursts.forEach(([t, rot, d], b) => {
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "fx-burst");
+        svg.appendChild(g);
+        gsap.set(g, { rotation: rot });
+        tl.set(g, { opacity: 1 }, t - 0.01);
+        tl.set(g, { opacity: 0 }, t + d + 0.25);
+        arcs.forEach((dPath, i) => {
+          ["fx-glow", "fx-core"].forEach((cls) => {
+            const p = document.createElementNS(NS, "path");
+            p.setAttribute("d", dPath);
+            p.setAttribute("class", cls);
+            g.appendChild(p);
+            const L = p.getTotalLength();
+            const tail = 340 + i * 60;
+            p.style.strokeDasharray = `${tail} ${L + tail + 50}`;
+            // the head runs from before the start of the path to past its end
+            tl.fromTo(p, { strokeDashoffset: tail }, { strokeDashoffset: -L, duration: d, ease: "power2.inOut" }, t + i * 0.06);
+          });
+        });
+      });
+      window.__timelines["fx"] = tl;
+    })();
+  </script>
+</template>

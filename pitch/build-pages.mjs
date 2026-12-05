@@ -70,11 +70,13 @@ for (const [key, rel] of Object.entries(pages)) {
 
   // the video drives every state change itself, so CSS transitions must never smooth a seek
   const overrides = `
-${scope} { position: absolute; left: 0; top: 0; width: 1920px; background-color: var(--fundo); color: var(--texto); font-family: var(--fonte); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+${scope} { position: absolute; left: 0; top: 0; width: 1920px; background-color: transparent; color: var(--texto); font-family: var(--fonte); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 ${scope} .revelar { opacity: 1; translate: none; }
 ${scope} .bola { animation-iteration-count: 12; animation-fill-mode: both; }
 ${scope} .onda { animation-iteration-count: 40; animation-fill-mode: both; }
 ${scope} .playlist { animation: none; }
+/* presentation look: the video's own glowing ground shows through; the site's chrome stays laid out but unseen */
+${scope} header.cabecalho, ${scope} footer.rodape, ${scope} .hero > .fundo { visibility: hidden; }
 `;
   fs.writeFileSync(path.join(OUT, `${key}.css`), out + overrides);
   fs.writeFileSync(path.join(OUT, `${key}.html`), `<div id="${key}-page" class="page">${body}</div>`);

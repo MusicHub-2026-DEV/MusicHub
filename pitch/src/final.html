@@ -1,54 +1,60 @@
 <template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; font-family: "Montserrat", sans-serif; color: #f5f5f5; }
-    #final-ground { position: absolute; inset: 0; background: #7128cc; overflow: hidden; }
-    .final-bola { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0; }
-    #final-b1 { background: #7128cc; left: 12%; top: 18%; width: 380px; height: 380px; }
-    #final-b2 { background: #8b4ee0; left: 64%; top: 52%; width: 320px; height: 320px; }
-    #final-b3 { background: #591994; left: 70%; top: 6%; width: 440px; height: 440px; }
-    #final-lock { position: absolute; left: 0; right: 0; top: 360px; display: flex; justify-content: center; align-items: center; gap: 40px; }
-    #final-logo { width: 190px; height: 190px; }
-    #final-mark { font-size: 118px; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
-    #final-mark b { color: #a97ae8; }
-    #final-tag { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 54px; font-weight: 600; letter-spacing: -0.01em; }
-    #final-tag span { display: inline-block; margin: 0 0.13em; }
-    #final-tag .acc { color: #a97ae8; }
-    #final-repo { position: absolute; left: 0; right: 0; top: 820px; text-align: center; font-size: 26px; font-weight: 500; color: #8a8a8a; letter-spacing: 0.08em; }
+    /* the purple of "Nova playlist" fills the frame, then thins out into the video's own glowing ground */
+    #final-ground { position: absolute; inset: 0; background: radial-gradient(circle at 50% 62%, #a97ae8 0%, #7128cc 45%, #3a0e7a 100%); }
+    .gl { text-shadow: 0 0 30px rgba(139, 78, 224, 0.6), 0 0 90px rgba(113, 40, 204, 0.45); }
+    /* brand + one word that keeps changing, on one line, centred as a whole */
+    #final-line { position: absolute; left: 0; right: 0; top: 380px; height: 160px; display: flex; justify-content: center; align-items: center; gap: 34px; }
+    #final-logo { width: 150px; height: 150px; filter: drop-shadow(0 0 30px rgba(139, 78, 224, 0.85)); }
+    #final-mark { font-size: 120px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+    #final-slot { position: relative; height: 140px; font-size: 120px; font-weight: 300; line-height: 140px; color: #c9a6ff; letter-spacing: -0.02em; overflow: visible; }
+    #final-slot span { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; }
+    #final-tag { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 58px; font-weight: 600; letter-spacing: -0.01em; }
+    #final-tag span { display: inline-block; margin: 0 0.13em; opacity: 0; }
+    #final-tag .acc { color: #c9a6ff; }
+    #final-repo { position: absolute; left: 0; right: 0; top: 820px; text-align: center; font-size: 28px; font-weight: 600; color: #b9a6d6; letter-spacing: 0.18em; opacity: 0; }
   </style>
   <div id="root" data-composition-id="final" data-width="1920" data-height="1080">
-    <div id="final-ground">
-      <span id="final-b1" class="final-bola"></span>
-      <span id="final-b2" class="final-bola"></span>
-      <span id="final-b3" class="final-bola"></span>
-    </div>
-    <div id="final-lock">
+    <div id="final-ground"></div>
+    <div id="final-line">
       <img id="final-logo" src="assets/site/Images/logo.png" alt="Music Hub" />
-      <div id="final-mark">MUSIC HUB<b>.</b></div>
+      <div id="final-mark" class="gl">Music Hub</div>
+      <div id="final-slot" class="gl"><span>Busca</span><span>Artistas</span><span>Playlists</span><span>Vibes</span></div>
     </div>
-    <div id="final-tag"><span>Músicas</span><span>que</span><span>fazem</span><span class="acc">sentido</span><span class="acc">juntas.</span></div>
+    <div id="final-tag" class="gl"><span>Músicas</span><span>que</span><span>fazem</span><span class="acc">sentido</span><span class="acc">juntas.</span></div>
     <div id="final-repo">MUSICHUB · 2026</div>
   </div>
   <script>
     (function () {
       const tl = gsap.timeline({ paused: true });
-      // the purple of "Nova playlist" drains to the site's ground while its blobs come up
-      tl.fromTo("#final-ground", { backgroundColor: "#7128CC" }, { backgroundColor: "#0F0F0F", duration: 0.5, ease: "power2.inOut" }, 0.25);
-      tl.fromTo(".final-bola", { opacity: 0 }, { opacity: 0.6, duration: 0.6, ease: "power2.out" }, 0.45);
-      [["#final-b1", 220, 110, 1.5, 4.5], ["#final-b2", -200, -150, 1.3, 5.5], ["#final-b3", -160, 140, 1.6, 7]].forEach(([s, x, y, sc, d]) => {
-        tl.fromTo(s, { x: 0, y: 0, scale: 1 }, { x, y, scale: sc, duration: d, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      tl.fromTo("#final-ground", { opacity: 1 }, { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 0.25);
+
+      // the slot holds the widest word, so the line is measured once and stays centred
+      const slot = document.querySelector("#final-slot");
+      const words = [...slot.children];
+      const wMax = Math.max(...words.map((w) => w.getBoundingClientRect().width));
+      slot.style.width = wMax + "px";
+      // with no word yet, the brand sits in the middle; it slides left as the first word arrives
+      const half = (wMax + 34) / 2;
+      tl.fromTo("#final-line", { x: half }, { x: half, duration: 0.01 }, 0);
+      tl.fromTo("#final-logo", { scale: 0, rotation: -14 }, { scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.7)" }, 0.45);
+      tl.fromTo("#final-mark", { opacity: 0, filter: "blur(14px)", x: -20 }, { opacity: 1, filter: "blur(0px)", x: 0, duration: 0.55, ease: "power3.out" }, 0.7);
+      tl.to("#final-line", { x: 0, duration: 0.6, ease: "power3.inOut" }, 1.25);
+
+      // Music Hub Busca → Artistas → Playlists → Vibes: each word blurs in, holds, blurs out
+      const at = [1.4, 2.0, 2.6, 3.2];
+      words.forEach((w, i) => {
+        tl.fromTo(w, { opacity: 0, y: 26, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, at[i]);
+        if (i < words.length - 1) tl.to(w, { opacity: 0, y: -22, filter: "blur(12px)", duration: 0.22, ease: "power2.in" }, at[i] + 0.42);
       });
 
-      // mark: logo springs in, wordmark wipes in beside it (narration "Music Hub" at 0.9 s)
-      tl.fromTo("#final-logo", { scale: 0, rotation: -14 }, { scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.7)" }, 0.55);
-      tl.fromTo("#final-mark", { opacity: 0, x: -30, clipPath: "inset(0% 100% 0% 0%)" }, { opacity: 1, x: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "expo.out" }, 0.9);
-
-      // tagline word by word on "Músicas que fazem sentido juntas" (from about 1.9 s)
-      const at = [1.85, 2.2, 2.38, 2.7, 3.05];
+      // the promise, word by word
+      const tw = [3.85, 4.05, 4.2, 4.45, 4.7];
       document.querySelectorAll("#final-tag span").forEach((w, i) =>
-        tl.fromTo(w, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power2.out" }, at[i]),
+        tl.fromTo(w, { opacity: 0, filter: "blur(10px)", y: 12 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.28, ease: "power3.out" }, tw[i]),
       );
-      tl.fromTo("#final-repo", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 3.8);
-
+      tl.fromTo("#final-repo", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 5.1);
       window.__timelines["final"] = tl;
     })();
   </script>

@@ -83,3 +83,11 @@
   inset: 0;
   transform-origin: 50% 50%;
 }
+
+/* Presentation look: no pointer on screen, UI pieces float on the global glow */
+.cursor { display: none; }
+.spot {
+  -webkit-mask-image: radial-gradient(ellipse 62% 66% at 50% 47%, #000 58%, rgba(0, 0, 0, 0) 100%);
+  mask-image: radial-gradient(ellipse 62% 66% at 50% 47%, #000 58%, rgba(0, 0, 0, 0) 100%);
+}
+.glow { text-shadow: 0 0 28px rgba(139, 78, 224, 0.55), 0 0 70px rgba(113, 40, 204, 0.35); }

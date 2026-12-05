@@ -1,12 +1,12 @@
 <template>
   <style>
     #root { position: absolute; inset: 0; overflow: hidden; }
-    #artista-stage { position: absolute; inset: 0; overflow: hidden; background: #0f0f0f; }
+    #artista-stage { position: absolute; inset: 0; overflow: hidden; }
     /*CSS:artista*/
   </style>
   <div id="root" data-composition-id="artista" data-width="1920" data-height="1080">
     <div id="artista-drift" class="drift">
-      <div id="artista-stage">
+      <div id="artista-stage" class="spot">
         <div id="artista-cam" class="cam"><!--PAGE:artista--></div>
       </div>
       <!--CURSOR:artista-cursor-->
@@ -38,18 +38,19 @@
 
       const c0 = MH.cam(1, 960, 540);
       const cHero = MH.cam(1.3, 700, 360);
-      const cPop = MH.cam(1.25, 960, (rPop.y + rPop.y + rPop.h) / 2);
-      gsap.set("#artista-cam", { ...c0, x: c0.x + 700 });
+      const cPop = MH.cam(1.6, rPop.cx, rPop.cy);
+      gsap.set("#artista-cam", cHero);
+      const hero = q(".artist-hero"), title = q(".artist-title"), intro = q(".artist-intro");
+      const [pop, about, disco] = secoes;
+      const blocks = [hero, title, intro, pop, about, disco];
 
-      // ---- whip in ----
-      tl.fromTo("#artista-cam", { x: c0.x + 700 }, { x: c0.x, duration: 0.35, ease: "power3.out" }, 0);
-      tl.fromTo("#artista-stage", { filter: "blur(18px)" }, { filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
-      // Populares and Sobre are on screen at load: they reveal right away
-      MH.revelar(tl, secoes[0], 0.15);
-      MH.revelar(tl, secoes[1], 0.15);
+      // ---- arrives from behind, out of focus, on the artist's header ----
+      MH.enter(tl, "#artista-stage", 0.05, 0.65);
+      MH.focusSet(tl, blocks, [hero, title, intro]);
+      MH.focus(tl, 3.2, blocks, [pop]);
 
       // ---- hero, then follow ----
-      tl.to("#artista-cam", { ...cHero, duration: 0.7, ease: "power2.inOut" }, 0.55);
+      tl.fromTo("#artista-cam", { ...MH.cam(1.15, 700, 360) }, { ...cHero, duration: 2.0, ease: "power2.out" }, 0);
       tl.fromTo(cur, { x: 1500, y: 1150, scale: 1, opacity: 1 }, { x: 1500, y: 1150, duration: 0.01 }, 0);
       const fp = MH.toScreen(cHero, rFollow.cx - 10, rFollow.cy - 4);
       MH.cursorTo(tl, cur, fp, 1.6, 0.65, "power3.out");
@@ -67,15 +68,13 @@
       tl.to(tracks[0], { backgroundColor: "rgba(26,26,26,0)", duration: 0.2, ease: MH.ease.css }, 6.0);
       tl.to(tracks[0].querySelector(".track-number"), { color: "#8A8A8A", duration: 0.01 }, 6.0);
 
-      // ---- back to the top, "Playlists" in the menu ----
-      tl.to("#artista-cam", { ...c0, duration: 0.7, ease: "power2.inOut" }, 6.0);
-      MH.cursorTo(tl, cur, MH.toScreen(c0, rPl.cx, rPl.cy + 2), 6.05, 0.8);
-      tl.to(linkPl, { color: "#8B4EE0", duration: 0.01 }, 6.9);
-      MH.click(tl, cur, 7.05);
+      // a second track lights up while the camera keeps drifting down the list
+      tl.to(tracks[1], { backgroundColor: "#1A1A1A", duration: 0.2, ease: MH.ease.css }, 6.05);
+      tl.to(tracks[1].querySelector(".track-number"), { color: "#8B4EE0", duration: 0.01 }, 6.05);
+      tl.to("#artista-cam", { y: "-=40", duration: 1.8, ease: "sine.inOut" }, 6.0);
 
-      // ---- blur swap out ----
-      // ---- push out to the left: Minhas Playlists slides in from the right at the same speed ----
-      tl.to("#artista-drift", { x: -760, filter: "blur(10px)", opacity: 0, duration: 0.42, ease: "power2.in" }, 7.8);
+      // ---- out past the camera, into Minhas Playlists ----
+      MH.exit(tl, "#artista-stage", 7.8, 0.45);
 
       MH.drift(tl, "#artista-drift", 8.3);
       window.__timelines["artista"] = tl;

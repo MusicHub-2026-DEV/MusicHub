@@ -1,0 +1,46 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #050407; }
+    /* the glowing ground: wide blurred purple shapes rolling along the bottom edge, like a slow wave */
+    #bg-ground { position: absolute; inset: 0; }
+    .bg-wave { position: absolute; border-radius: 50%; filter: blur(90px); }
+    #bg-w1 { left: -260px; top: 760px; width: 1300px; height: 560px; background: #7128cc; }
+    #bg-w2 { left: 620px; top: 820px; width: 1200px; height: 520px; background: #8b4ee0; }
+    #bg-w3 { left: 1180px; top: 740px; width: 1100px; height: 600px; background: #4a1496; }
+    #bg-hot { left: 560px; top: 900px; width: 800px; height: 300px; background: #c9a6ff; filter: blur(110px); opacity: 0.35; }
+    /* the edge of the wave: a thin bright crest that catches the light */
+    #bg-crest { position: absolute; left: -200px; right: -200px; top: 820px; height: 220px; border-radius: 50%; border-top: 3px solid rgba(201, 166, 255, 0.55); filter: blur(6px); }
+  </style>
+  <div id="root" data-composition-id="bg" data-width="1920" data-height="1080">
+    <div id="bg-ground">
+      <span id="bg-w1" class="bg-wave"></span>
+      <span id="bg-w2" class="bg-wave"></span>
+      <span id="bg-w3" class="bg-wave"></span>
+      <span id="bg-hot" class="bg-wave"></span>
+      <div id="bg-crest"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const D = 60;
+      // the wave never stops: each shape rolls and breathes on its own period
+      [["#bg-w1", 220, -40, 1.12, 7], ["#bg-w2", -260, -70, 1.18, 9], ["#bg-w3", -180, -30, 1.1, 6], ["#bg-hot", 240, -50, 1.25, 5]].forEach(([s, x, y, sc, p]) => {
+        tl.fromTo(s, { x: 0, y: 0, scaleY: 1 }, { x, y, scaleY: sc, duration: p, ease: "sine.inOut", yoyo: true, repeat: Math.ceil(D / p) }, 0);
+      });
+      tl.fromTo("#bg-crest", { x: -120, y: 0, rotation: -1.5 }, { x: 120, y: -40, rotation: 1.5, duration: 8, ease: "sine.inOut", yoyo: true, repeat: Math.ceil(D / 8) }, 0);
+      // brightness of the ground across the film: dark under the opening question, it rises with the logo,
+      // swells at every scene change and at the close
+      const g = "#bg-ground";
+      tl.fromTo(g, { opacity: 0.12, y: 120 }, { opacity: 0.12, y: 120, duration: 3.8 }, 0);
+      tl.to(g, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 3.9);
+      tl.to(g, { opacity: 0.7, duration: 1.4, ease: "power2.inOut" }, 4.8);
+      [6.7, 19.2, 37.0, 45.0].forEach((t) => {
+        tl.to(g, { opacity: 1, duration: 0.3, ease: "power2.out" }, t);
+        tl.to(g, { opacity: 0.7, duration: 1.0, ease: "power2.inOut" }, t + 0.5);
+      });
+      tl.to(g, { opacity: 1, y: -60, duration: 1.2, ease: "power2.out" }, 53.9);
+      window.__timelines["bg"] = tl;
+    })();
+  </script>
+</template>

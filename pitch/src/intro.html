@@ -65,7 +65,7 @@
       tl.to("#intro-mark", { x: 355, y: 246 + 15.5 - 48, scale: 20.8 / 96, duration: 0.85, ease: "power3.inOut" }, 6.85);
       tl.set(["#intro-logo", "#intro-mark"], { opacity: 0 }, 7.9);
 
-      window.__timelines["intro"] = MH.stretch(tl);
+      window.__timelines["intro"] = MH.stretch(tl, "intro");
     })();
   </script>
 </template>

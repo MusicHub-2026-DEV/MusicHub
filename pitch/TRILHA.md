@@ -2,26 +2,27 @@
 
 Cada música é de um artista ou álbum que aparece na tela naquele momento. Os efeitos são aplicados pelo HyperFrames (`data-fx-chain` + `data-automation`) e seguem o que acontece no vídeo: um clique, um zoom, uma troca de tela.
 
-| # | Tempo | Música · Artista | Arquivo · trecho | Na tela | Efeito |
+| # | Tempo | Música · Artista | Trecho | Na tela | Efeito |
 |---|---|---|---|---|---|
-| 1 | 0 – 29,5 s | Dracula · Tame Impala & JENNIE | `dracula.mp3` a partir de 1:30 (refrão "Run from the sunlight") | Abertura e login | Abafada e distante sob a pergunta. O filtro abre quando o logo entra. Eco e filtro fechando na troca login → cadastro. Reverb no zoom do painel. O filtro fecha no clique em "Criar sua conta". |
-| 2 | 29,1 – 37,1 s | Dracula (rádio) | 1:36 | Busca "Dracula" | Som de **alto-falante** (faixa de frequência estreita, sem distorção). |
-| 3 | 36,4 – 39,3 s | See You Again · Tyler, The Creator | 0:51 "Can I get a kiss" | Card Flower Boy | Filtro fecha enquanto a câmera corre. |
-| 4 | 38,7 – 42,9 s | Flower in a Hurricane · Justice feat. Tame Impala, SZA, King Gizzard | 1:00 refrão | Capa do The Slow Rush | Entra cheia no frame em que a câmera chega. Fica distante rumo ao carrossel. |
-| 5 | 41,9 – 46,7 s | 505 · Arctic Monkeys | 2:28 "But I crumble completely" | Carrossel | Entra limpa no clique. |
-| 6 | 45,7 – 48,4 s | Choosin' Texas · Ella Langley | 0:42 "She's from Texas" | 1º do Top 10 | Prévia que abre. |
-| 7 | 48,4 – 50,5 s | Tá OK · Dennis & MC Kevin o Chris | 0:40, **só o beat** | Card Alegre | **Sintonia** (faixa estreita que abre rápido), como trocar de estação. |
-| 8 | 49,9 – 53,3 s | Creep · Radiohead | 0:59,5 "But I'm a creep" | Card Triste | Igual. |
-| 9 | 52,7 – 54,7 s | Garota de Ipanema · Tom Jobim | 1:31, instrumental | Card Cansado | Igual. |
-| 10 | 54,1 – 56,7 s | SICKO MODE · Travis Scott | 1:00,7, troca de beat sem voz | Card Fit | Igual. |
-| 11 | 55,6 – 69 s | The Less I Know the Better · Tame Impala | 0:09,4, intro de baixo (sem voz) | Página do Tame Impala | Varredura de filtro. Grave no "Seguir". Distante na volta ao topo. Eco no clique em "Playlists". |
-| 12 | 67,4 – 72,3 s | Do I Wanna Know? · Arctic Monkeys | 0:00,3, riff | Minhas playlists | Do distante para o limpo. |
-| 13 | 71,6 – 74,1 s | See You Again | 1:03 | Filtro Privadas | Troca de estação. |
-| 14 | 73,5 – 76 s | Do I Wanna Know? | 1:12 "Do I wanna know" | Filtro Públicas | Troca de estação. |
-| 15 | 75,4 – 80,6 s | Come Together · The Beatles | 1:09,5 "Come together, right now" | Filtro Todas (Clássicos) e hover | Troca de estação. |
-| 16 | 79 – 90 s | This I Love · Guns N' Roses | 2:32,4, **solo** (a 1ª nota cai no clique em "Nova playlist") | Nova playlist → final | Reverb no clique. Some até 90 s. |
+| 1 | 0 – 13 s | Seven Nation Army · The White Stripes | 0:00,5, o riff | Pergunta e logo | A bateria entra junto com o logo. Sai antes da voz. |
+| 2 | 13 – 29 s | This I Love · Guns N' Roses | 2:33, **solo** | Login e cadastro | Sozinha até "Criar sua conta". |
+| 3 | 28 – 39 s | Dracula · Tame Impala & JENNIE | 1:26, "Run from the sunlight" no clique em Buscar | Busca "Dracula" | Pequena, como alto-falante de celular, enquanto digita. Abre inteira no "Buscar". |
+| 4 | 38 – 46 s | See You Again · Tyler, The Creator | 0:51 "Can I get a kiss" | Card Flower Boy | Limpa. |
+| 5 | 45 – 54 s | Flower in a Hurricane · Justice feat. Tame Impala, SZA, King Gizzard | 1:00, refrão | Capa do The Slow Rush | Limpa. |
+| 6 | 54 – 63 s | 505 · Arctic Monkeys | 2:28 "But I crumble completely" | Carrossel | Limpa. |
+| 7 | 63 – 71 s | Choosin' Texas · Ella Langley | 0:41 "I got a spark, she's from Texas" | 1º do Top 10 | Sintonia (faixa estreita que abre). |
+| 8 | 71 – 78 s | Tá OK · Dennis & MC Kevin o Chris | 0:36,5 a 0:44,3, **só o beat** | Card Alegre | Sintonia. |
+| 9 | 78 – 87 s | Creep · Radiohead | 0:59 "But I'm a creep, I'm a weirdo" | Card Triste | Sintonia. |
+| 10 | 86 – 94 s | Garota de Ipanema · Tom Jobim | 1:30, instrumental | Card Cansado | Sintonia. |
+| 11 | 94 – 100 s | SICKO MODE · Travis Scott | 0:58, a troca de beat (sai antes da voz em 1:04,7) | Card Fit | Sintonia. |
+| 12 | 99 – 111 s | The Less I Know the Better · Tame Impala | 0:09,4, intro de baixo (sem voz) | Página do Tame Impala | Filtro abre. Grave no "Seguir". |
+| 13 | 111 – 119 s | Do I Wanna Know? · Arctic Monkeys | 0:00,5, o riff | Minhas playlists | Limpa. |
+| 14 | 118 – 127 s | See You Again *(trocar por música nova)* | 1:02 | Filtro Privadas | Sintonia. |
+| 15 | 126 – 135 s | Do I Wanna Know? *(trocar por música nova)* | 1:11 | Filtro Públicas | Sintonia. |
+| 16 | 134 – 142 s | Come Together · The Beatles | 1:09 "Come together, right now" | Filtro Todas (Clássicos) | Sintonia. |
+| 17 | 142 – 156 s | This I Love · Guns N' Roses | 3:36, o alto do **solo** (sai antes da voz em 3:51) | Nova playlist → final | Reverb no clique. Some no fim. |
 
-Sem narração. O vídeo tem 1:30. Entre uma música e a próxima há sempre uma sobreposição de 0,2 a 0,8 s: a que sai some com o próprio efeito (filtro, eco, reverb) enquanto a próxima entra.
+Sem narração. Uma música por vez: a tela segura parada no elemento da música enquanto ela toca sozinha. Entre uma e a próxima há só 0,25 s de sobreposição.
 
 Qualidade do som:
 - Nenhum trecho passa de volume 1, então o limitador de cada cadeia quase não age e não distorce. O nível final (−14 LUFS) é acertado depois do render, só no áudio.
@@ -34,8 +35,8 @@ Trechos conferidos com transcrição (Whisper) para não pegar palavrão:
 - **Creep:** começa 2,8 s depois do "so f\*\*\*ing special".
 - **SICKO MODE:** termina antes da voz voltar (1:04,7).
 - **The Less I Know the Better:** de 0:09 a 0:23, só o baixo.
-- **Tá OK:** só o beat.
-- **This I Love:** só o solo.
+- **Tá OK:** só o beat (a voz entra em 0:44,6).
+- **This I Love:** só o solo (2:33 a 3:50; a voz volta em 3:51).
 
 ## Lista combinada com o grupo (próxima versão do vídeo)
 

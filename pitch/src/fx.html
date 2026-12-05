@@ -32,10 +32,12 @@
         [53.05, -25, 0.9], // "Nova playlist" to the close
       ];
       bursts.forEach(([t, rot, d], b) => {
+        // script time -> film time; the sweep itself keeps its real speed
         const g = document.createElementNS(NS, "g");
         g.setAttribute("class", "fx-burst");
         svg.appendChild(g);
         gsap.set(g, { rotation: rot });
+        t = MH.W(t);
         tl.set(g, { opacity: 1 }, t - 0.01);
         tl.set(g, { opacity: 0 }, t + d + 0.25);
         arcs.forEach((dPath, i) => {
@@ -52,7 +54,7 @@
           });
         });
       });
-      window.__timelines["fx"] = MH.stretch(tl);
+      window.__timelines["fx"] = tl;
     })();
   </script>
 </template>

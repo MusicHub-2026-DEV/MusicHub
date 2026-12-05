@@ -109,14 +109,51 @@
     tl.fromTo(el, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.7, ease: ease.css }, t);
   }
 
-  // The whole film runs F times slower than the scene scripts are written: more time for every song.
-  // Each scene's timeline is played inside a wrapper at 1/F speed, so its own times stay as written.
-  const F = 1.5;
-  function stretch(tl) {
+  // ---- Film time ----
+  // The scene scripts are written on a 60 s "script" clock. The film plays that clock at a different speed
+  // per stretch (REGIONS: script from, to, film seconds per script second) and holds still at some instants
+  // (HOLDS: script time, film seconds) so each song plays on its own with its element on screen.
+  // music.py and timing.py read the same block.
+  const WARP = /*WARP*/{
+    "regions": [[0, 6.5, 2.0], [6.5, 12.8, 1.4], [12.8, 19.45, 1.0], [19.45, 37.25, 1.3], [37.25, 45.2, 1.4], [45.2, 53.15, 1.3], [53.15, 60, 2.0]],
+    "holds": [[22.35, 3.5], [25.3, 5.5], [26.3, 5.5], [29.1, 5.5], [31.3, 5.5], [32.85, 6.0], [33.85, 6.0], [35.75, 6.0], [36.65, 4.6], [47.22, 4.0], [48.6, 6.5], [49.85, 6.5], [51.85, 4.0]],
+    "scenes": {"intro": [0, 8], "login": [6.8, 13.2], "home": [19.4, 18], "artista": [37.25, 8.3], "playlists": [45.2, 9], "final": [53.8, 6.2]}
+  }/*/WARP*/;
+  // knots: [script, film] pairs; a hold is two knots with the same script time
+  const KN = (() => {
+    const pts = new Set([0]);
+    WARP.regions.forEach(([a, b]) => { pts.add(a); pts.add(b); });
+    WARP.holds.forEach(([t]) => pts.add(t));
+    const xs = [...pts].sort((a, b) => a - b), rate = (t) => WARP.regions.find(([a, b]) => t >= a && t < b)[2];
+    const k = [[0, 0]];
+    for (let i = 0; i < xs.length; i++) {
+      const h = WARP.holds.find(([t]) => t === xs[i]);
+      if (h) k.push([xs[i], k[k.length - 1][1] + h[1]]);
+      if (i + 1 < xs.length) k.push([xs[i + 1], k[k.length - 1][1] + (xs[i + 1] - xs[i]) * rate(xs[i])]);
+    }
+    return k;
+  })();
+  // script time -> film time (at a hold, the moment the hold starts)
+  function W(t) {
+    for (let i = 1; i < KN.length; i++) if (t <= KN[i][0] && KN[i][0] > KN[i - 1][0]) return KN[i - 1][1] + ((t - KN[i - 1][0]) / (KN[i][0] - KN[i - 1][0])) * (KN[i][1] - KN[i - 1][1]);
+    return KN[KN.length - 1][1];
+  }
+  const FILM = KN[KN.length - 1][1];
+  // Plays a scene's timeline (written in script time) on the film clock: each stretch of the warp
+  // becomes a linear tween of the scene's own time; holds keep it still.
+  function stretch(tl, id) {
+    const [s0, d] = WARP.scenes[id], s1 = s0 + d, f0 = W(s0);
     const o = gsap.timeline({ paused: true });
-    tl.paused(false).timeScale(1 / F);
-    o.add(tl, 0);
+    for (let i = 1; i < KN.length; i++) {
+      const [sa, fa] = KN[i - 1], [sb, fb] = KN[i];
+      const a = Math.max(sa, s0), b = Math.min(sb, s1);
+      if (b < a || (sb > sa && b === a) || fb === fa) continue;
+      const ta = sb > sa ? fa + ((a - sa) / (sb - sa)) * (fb - fa) : fa, tb = sb > sa ? fa + ((b - sa) / (sb - sa)) * (fb - fa) : fb;
+      if (tb <= ta) continue;
+      o.fromTo(tl, { totalTime: a - s0 }, { totalTime: b - s0, duration: tb - ta, ease: "none", immediateRender: false }, ta - f0);
+    }
+    o.set(tl, { totalTime: 0 }, 0);
     return o;
   }
-  window.MH = { F, stretch, focus, focusSet, enter, exit, union, drift, ease, rect, cam, toScreen, cursorTo, click, type, chapter, splitLetters, revelar };
+  window.MH = { WARP, W, FILM, stretch, focus, focusSet, enter, exit, union, drift, ease, rect, cam, toScreen, cursorTo, click, type, chapter, splitLetters, revelar };
 })();

@@ -1,6 +1,6 @@
 # Vídeo pitch do MusicHub (HyperFrames)
 
-Vídeo de 1:30 em motion graphics, feito com [HyperFrames](https://github.com/heygen-com/hyperframes) a partir das telas reais do site: login, home, artista e minhas playlists. As animações são as mesmas do CSS e do JS de cada tela, com as mesmas durações e curvas:
+Vídeo de cerca de 2:36 em motion graphics, feito com [HyperFrames](https://github.com/heygen-com/hyperframes) a partir das telas reais do site: login, home, artista e minhas playlists. As animações são as mesmas do CSS e do JS de cada tela, com as mesmas durações e curvas:
 
 - bolas de fundo
 - `.revelar`
@@ -14,14 +14,17 @@ Vídeo de 1:30 em motion graphics, feito com [HyperFrames](https://github.com/he
 
 | Tempo | Cena |
 | --- | --- |
-| 0–12 s | Abertura: "Qual música não sai da sua cabeça?" + logo |
-| 10–30 s | 01 Entrar: login, troca para o cadastro |
-| 29–56 s | 02 Home: busca, conexões, carrossel, top 10, cards de vibe |
-| 56–68 s | 03 Artistas: Tame Impala, seguir, populares |
-| 68–81 s | 04 Playlists: filtros, hover, nova playlist |
-| 81–90 s | Final: logo + "Músicas que fazem sentido juntas." |
+| 0–13 s | Abertura: "Qual música não sai da sua cabeça?" + logo |
+| 13–29 s | 01 Entrar: login, troca para o cadastro (mais rápido) |
+| 28–101 s | 02 Home: busca, conexões, carrossel, top 10, cards de vibe |
+| 101–112 s | 03 Artistas: Tame Impala, seguir, populares |
+| 112–145 s | 04 Playlists: filtros, hover, nova playlist |
+| 144–156 s | Final: logo + "Músicas que fazem sentido juntas." |
 
-Os roteiros das cenas (`src/*.html`) e o `music.py` estão escritos em tempos de 60 s. O filme inteiro roda 1,5× mais devagar: `MH.F` em `mh.js` (cada cena toca dentro de `MH.stretch`) e `F` em `music.py`. Com isso, cada música ganha mais tempo.
+Tempo do filme:
+- **Relógio de roteiro:** as cenas (`src/*.html`) e a trilha (`music.py`) são escritas num relógio de 60 s.
+- **Velocidade por trecho:** o bloco `WARP` em `proj/assets/lib/mh.js` diz quanto cada trecho dura no filme (`regions`) e em que instantes a tela segura parada (`holds`) para a música da vez tocar sozinha.
+- **Mesmos números em todo lugar:** `MH.stretch` toca cada cena nesse relógio. `warp.py` lê o mesmo bloco para `music.py` e para `timing.py`, que escreve o início e a duração de cada cena no `proj/index.html`.
 
 As músicas, os trechos e os efeitos estão em [TRILHA.md](TRILHA.md).
 
@@ -43,6 +46,7 @@ cd pitch
 ./fetch-site.sh        # copia as telas das branches para pitch/site
 ./prepare.sh           # instala, copia imagens/fontes e monta as cenas
 # coloque as músicas em proj/assets/music/ (nomes em TRILHA.md); elas não vão para o git
+python3 timing.py      # tempos das cenas no proj/index.html (a partir do WARP em mh.js)
 python3 music.py       # escreve os clipes de música e os efeitos no proj/index.html
 cd proj
 npx hyperframes preview   # pré-visualização

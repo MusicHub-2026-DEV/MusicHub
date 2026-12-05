@@ -6,12 +6,14 @@
     /*CSS:playlists*/
   </style>
   <div id="root" data-composition-id="playlists" data-width="1920" data-height="1080">
-    <div id="playlists-stage">
-      <div id="playlists-cam" class="cam"><!--PAGE:playlists--></div>
+    <div id="playlists-drift" class="drift">
+      <div id="playlists-stage">
+        <div id="playlists-cam" class="cam"><!--PAGE:playlists--></div>
+      </div>
+      <!--CURSOR:playlists-cursor-->
+      <div id="playlists-flood"></div>
     </div>
-    <div id="playlists-flood"></div>
     <div id="playlists-cap" class="cap"><span class="cap-bar"></span><span class="cap-num">04</span><span class="cap-word">Playlists</span></div>
-    <!--CURSOR:playlists-cursor-->
   </div>
   <script>
     (function () {
@@ -44,8 +46,8 @@
       const c1 = MH.cam(1, 960, 1030);
       gsap.set("#playlists-cam", c0);
 
-      // ---- blur swap in (the ground never cuts) ----
-      tl.fromTo("#playlists-stage", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 0);
+      // ---- push in from the right, carrying the artist page's exit speed ----
+      tl.fromTo("#playlists-stage", { x: 760, opacity: 0, filter: "blur(10px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 0);
       MH.chapter(tl, cap, 1.7, 2.6);
       MH.revelar(tl, q("section.revelar"), 0.15);
 
@@ -120,6 +122,7 @@
       tl.to("#playlists-stage", { filter: "blur(15px)", opacity: 0.4, duration: 0.3, ease: "power2.in" }, tn + 0.1);
       tl.to(cur, { opacity: 0, duration: 0.15 }, tn + 0.15);
 
+      MH.drift(tl, "#playlists-drift", 9.0);
       window.__timelines["playlists"] = tl;
     })();
   </script>

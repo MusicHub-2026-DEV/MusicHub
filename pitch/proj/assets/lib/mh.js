@@ -74,10 +74,16 @@
     w.innerHTML = [...w.textContent].map((c) => `<span>${c === " " ? "&nbsp;" : c}</span>`).join("");
   }
 
+  // A slow push on the whole stage, so no frame of a scene is ever still. The cursor lives inside
+  // the same wrapper, so it stays on the elements it points at.
+  function drift(tl, el, dur, amount = 0.025) {
+    tl.fromTo(el, { scale: 1 }, { scale: 1 + amount, duration: dur, ease: "sine.inOut" }, 0);
+  }
+
   // Revelar: same values as components.css (.revelar → .visivel)
   function revelar(tl, el, t) {
     tl.fromTo(el, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.7, ease: ease.css }, t);
   }
 
-  window.MH = { ease, rect, cam, toScreen, cursorTo, click, type, chapter, splitLetters, revelar };
+  window.MH = { drift, ease, rect, cam, toScreen, cursorTo, click, type, chapter, splitLetters, revelar };
 })();

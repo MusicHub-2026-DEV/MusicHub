@@ -76,3 +76,10 @@
 .cap-word span {
   display: inline-block;
 }
+
+/* Stage + cursor wrapper that slowly pushes in (MH.drift) */
+.drift {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}

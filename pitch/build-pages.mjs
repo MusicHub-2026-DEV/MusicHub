@@ -18,6 +18,15 @@ const pages = {
 
 const shared = ["Assets/css/base.css", "Assets/css/components.css"];
 
+// images the site loads from the web are saved locally, so a render never waits on the network
+const REMOTE = path.join(PROJ, "assets", "site", "remote");
+fs.mkdirSync(REMOTE, { recursive: true });
+const remote = new Map();
+const localize = (url) => {
+  if (!remote.has(url)) remote.set(url, `remote-${remote.size + 1}.jpg`);
+  return `assets/site/remote/${remote.get(url)}`;
+};
+
 for (const [key, rel] of Object.entries(pages)) {
   const scope = `#${key}-page`;
   const html = fs.readFileSync(path.join(SITE, rel + ".html"), "utf8");
@@ -31,7 +40,8 @@ for (const [key, rel] of Object.entries(pages)) {
     .replace(/href="#([^"]+)"/g, `href="#${key}-$1"`)
     .replace(/href="[^"#][^"]*"/g, 'href="#"')
     .replace(/\.\.\/\.\.\/Assets\/Images\//g, "assets/site/Images/")
-    .replace(/<!--[\s\S]*?-->/g, "");
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/https:\/\/images\.unsplash\.com\/[^"]+/g, (u) => localize(u.replace(/&amp;/g, "&")));
 
   let css = [...shared, rel + ".css"]
     .map((f) => fs.readFileSync(path.join(SITE, f), "utf8"))
@@ -69,4 +79,13 @@ ${scope} .playlist { animation: none; }
   fs.writeFileSync(path.join(OUT, `${key}.css`), out + overrides);
   fs.writeFileSync(path.join(OUT, `${key}.html`), `<div id="${key}-page" class="page">${body}</div>`);
   console.log(key, "ids:", ids.join(","));
+}
+
+for (const [url, file] of remote) {
+  const dest = path.join(REMOTE, file);
+  if (fs.existsSync(dest)) continue;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`download failed ${res.status}: ${url}`);
+  fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
+  console.log("saved", file);
 }

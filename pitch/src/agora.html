@@ -2,6 +2,8 @@
   <style>
     #root { position: absolute; inset: 0; pointer-events: none; font-family: "Montserrat", sans-serif; }
     .np { position: absolute; right: 96px; bottom: 78px; display: flex; align-items: center; gap: 22px; padding: 18px 30px 18px 22px; border-radius: 22px; background: rgba(18, 18, 18, 0.82); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); opacity: 0; }
+    /* over the artist hero, where the bottom corner holds the "Sobre" text */
+    .np.np-top { top: 150px; bottom: auto; }
     .np-eq { display: flex; align-items: flex-end; gap: 5px; width: 54px; height: 44px; padding: 6px; border-radius: 12px; background: #7128cc; }
     .np-eq i { display: block; flex: 1; height: 100%; border-radius: 3px; background: #fff; transform-origin: 50% 100%; }
     .np-txt { display: flex; flex-direction: column; gap: 3px; }
@@ -15,7 +17,7 @@
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Dracula</span><span class="np-a">Tame Impala &amp; JENNIE</span></div>
     </div>
-    <div id="agora-2" class="np" data-in="24.5" data-out="25.75">
+    <div id="agora-2" class="np" data-in="24.45" data-out="25.75">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">See You Again</span><span class="np-a">Tyler, The Creator</span></div>
     </div>
@@ -27,37 +29,49 @@
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">505</span><span class="np-a">Arctic Monkeys</span></div>
     </div>
-    <div id="agora-5" class="np" data-in="30.65" data-out="32.0">
+    <div id="agora-5" class="np" data-in="30.65" data-out="31.55">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Choosin' Texas</span><span class="np-a">Ella Langley</span></div>
     </div>
-    <div id="agora-6" class="np" data-in="32.05" data-out="33.3">
+    <div id="agora-6" class="np" data-in="32.45" data-out="33.35">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
-      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">The Fate of Ophelia</span><span class="np-a">Taylor Swift</span></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Tá OK</span><span class="np-a">Dennis &amp; MC Kevin o Chris</span></div>
     </div>
-    <div id="agora-7" class="np" data-in="33.9" data-out="36.8">
+    <div id="agora-7" class="np" data-in="33.45" data-out="35.25">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Creep</span><span class="np-a">Radiohead</span></div>
+    </div>
+    <div id="agora-8" class="np" data-in="35.35" data-out="36.15">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Garota de Ipanema</span><span class="np-a">Tom Jobim</span></div>
+    </div>
+    <div id="agora-9" class="np" data-in="36.25" data-out="37.1">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">SICKO MODE</span><span class="np-a">Travis Scott</span></div>
+    </div>
+    <div id="agora-10" class="np np-top" data-in="37.6" data-out="40.4">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">The Less I Know the Better</span><span class="np-a">Tame Impala</span></div>
     </div>
-    <div id="agora-8" class="np" data-in="45.5" data-out="47.85">
+    <div id="agora-11" class="np" data-in="45.5" data-out="47.85">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Do I Wanna Know?</span><span class="np-a">Arctic Monkeys</span></div>
     </div>
-    <div id="agora-9" class="np" data-in="47.95" data-out="49.1">
+    <div id="agora-12" class="np" data-in="47.95" data-out="49.1">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">See You Again</span><span class="np-a">Tyler, The Creator</span></div>
     </div>
-    <div id="agora-10" class="np" data-in="49.2" data-out="50.4">
+    <div id="agora-13" class="np" data-in="49.2" data-out="50.35">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Do I Wanna Know?</span><span class="np-a">Arctic Monkeys</span></div>
     </div>
-    <div id="agora-11" class="np" data-in="50.45" data-out="51.6">
+    <div id="agora-14" class="np" data-in="50.45" data-out="51.9">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Come Together</span><span class="np-a">The Beatles</span></div>
     </div>
-    <div id="agora-12" class="np" data-in="51.7" data-out="53.2">
+    <div id="agora-15" class="np" data-in="53.25" data-out="55.6">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
-      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Dracula</span><span class="np-a">Tame Impala &amp; JENNIE</span></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">This I Love</span><span class="np-a">Guns N' Roses</span></div>
     </div>
   </div>
   <script>

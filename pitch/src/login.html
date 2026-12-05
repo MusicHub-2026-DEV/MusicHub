@@ -5,9 +5,11 @@
     #login-page { height: 1080px; }
   </style>
   <div id="root" data-composition-id="login" data-width="1920" data-height="1080">
-    <div id="login-cam" class="cam"><!--PAGE:login--></div>
+    <div id="login-drift" class="drift">
+      <div id="login-cam" class="cam"><!--PAGE:login--></div>
+      <!--CURSOR:login-cursor-->
+    </div>
     <div id="login-cap" class="cap"><span class="cap-bar"></span><span class="cap-num">01</span><span class="cap-word">Entrar</span></div>
-    <!--CURSOR:login-cursor-->
   </div>
   <script>
     (function () {
@@ -68,12 +70,12 @@
       // ---- punch in on the panel while the waves pulse, then back ----
       const punch = MH.cam(1.45, regTexto.cx + PW + 120, regTexto.cy + 10); // measured while the panel sat at translateX(-100%)
       tl.to("#login-cam", { ...punch, duration: 0.6, ease: "power2.inOut" }, 7.85);
-      tl.to(cur, { opacity: 0, duration: 0.2 }, 7.85);
+      // the cursor stays on screen and drifts toward the name field while the camera punches in and back
+      tl.to(cur, { x: 1010, y: 930, duration: 1.8, ease: "sine.inOut" }, 7.9);
       tl.to("#login-cam", { ...rest, duration: 0.55, ease: "power2.inOut" }, 9.7);
-      tl.to(cur, { opacity: 1, duration: 0.2 }, 10.1);
 
       // ---- sign up ----
-      MH.cursorTo(tl, cur, S(nome, shiftX), 10.2, 0.5);
+      MH.cursorTo(tl, cur, S(nome, shiftX), 9.75, 0.95);
       MH.click(tl, cur, 10.75);
       MH.type(tl, q("#login-nome"), "Ana Souza", 10.85, 18);
       MH.cursorTo(tl, cur, S(email2, shiftX), 11.45, 0.35);
@@ -82,6 +84,7 @@
       MH.cursorTo(tl, cur, { x: criarConta.cx + shiftX, y: criarConta.cy }, 12.15, 0.35);
       MH.click(tl, cur, 12.55, fReg.querySelector(".btn-primario"));
 
+      MH.drift(tl, "#login-drift", 13.2);
       window.__timelines["login"] = tl;
     })();
   </script>

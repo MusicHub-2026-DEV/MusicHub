@@ -12,16 +12,23 @@ Vídeo de 60 s em motion graphics, feito com [HyperFrames](https://github.com/he
 
 ## Roteiro
 
-| Tempo | Cena | Música | Narração |
-| --- | --- | --- | --- |
-| 0–8 s | Abertura: "Qual música não sai da sua cabeça?" + logo | Borderline (Tame Impala) | "Sabe aquela música que não sai da sua cabeça?" |
-| 7–20 s | 01 Entrar: login, troca para o cadastro | Borderline | — |
-| 19–34 s | 02 Home: busca, conexões, carrossel, top 10 | See You Again (Tyler, The Creator) | "No Music Hub, ela é o começo da sua próxima playlist." |
-| 34–46 s | 03 Artistas: Tame Impala, seguir, populares, discografia | The Less I Know the Better (Tame Impala) | "Cada artista, com a sua página." |
-| 45–54 s | 04 Playlists: filtros, hover, nova playlist | Do I Wanna Know? (Arctic Monkeys) | — |
-| 54–60 s | Final: logo + "Músicas que fazem sentido juntas." | Do I Wanna Know? | "Music Hub. Músicas que fazem sentido juntas." |
+| Tempo | Cena | Narração |
+| --- | --- | --- |
+| 0–8 s | Abertura: "Qual música não sai da sua cabeça?" + logo | "Sabe aquela música que não sai da sua cabeça?" |
+| 7–20 s | 01 Entrar: login, troca para o cadastro | — |
+| 19–37 s | 02 Home: busca, conexões, carrossel, top 10, cards de vibe | "No Music Hub, ela é o começo da sua próxima playlist." |
+| 37–45 s | 03 Artistas: Tame Impala, seguir, populares | "Cada artista, com a sua página." |
+| 45–54 s | 04 Playlists: filtros, hover, nova playlist | — |
+| 54–60 s | Final: logo + "Músicas que fazem sentido juntas." | "Music Hub. Músicas que fazem sentido juntas." |
+
+As músicas, os trechos e os efeitos estão em [TRILHA.md](TRILHA.md).
 
 A voz é gerada localmente com o Kokoro (voz `pm_alex`, pt-BR).
+
+Movimento contínuo:
+- Cada tela avança devagar o tempo todo (`MH.drift`).
+- O cursor desliza de um alvo para o outro sem sumir.
+- As trocas de tela levam o movimento de uma para a outra: logo que viaja, íris a partir do clique, chicote, empurrão lateral e o botão "Nova playlist" que cresce até virar o fundo final.
 
 ## Como gerar de novo
 
@@ -29,6 +36,8 @@ A voz é gerada localmente com o Kokoro (voz `pm_alex`, pt-BR).
 cd pitch
 ./fetch-site.sh        # copia as telas das branches para pitch/site
 ./prepare.sh           # instala, copia imagens/fontes e monta as cenas
+# coloque as músicas em proj/assets/music/ (nomes em TRILHA.md); elas não vão para o git
+python3 music.py       # escreve os clipes de música e os efeitos no proj/index.html
 cd proj
 npx hyperframes preview   # pré-visualização
 npx hyperframes render -o ../musichub-pitch.mp4

@@ -29,6 +29,7 @@
       const input = q(".hero-busca input"), btnBuscar = q(".hero-busca button");
       const rInput = R(input), rBuscar = R(btnBuscar), rBusca = R(q(".hero-busca"));
       const rCard1 = R(q(".conexao"));
+      const rCard3 = R(P.querySelectorAll(".conexao")[2]); // The College Dropout (Kanye West)
       const rProx = R(q("#home-btn-anterior")); // "anterior" from slide 1 wraps to slide 4 (home.js: (index + length) % length)
       const tops = qa(".top-item");
       const rTop1 = R(tops[0]), rTop3 = R(tops[2]);
@@ -38,6 +39,7 @@
       const c1 = MH.cam(1.35, rBusca.cx + 120, 440);
       const c2 = MH.cam(1, 960, sCon.y + sCon.h / 2);
       const c2p = MH.cam(1.7, rCard1.cx + 20, rCard1.cy);
+      const c2k = MH.cam(1.7, rCard3.cx - 20, rCard3.cy);
       const c3 = MH.cam(1, 960, sAlta.y + sAlta.h / 2);
       const c4 = MH.cam(1, 960, sTop.y + sTop.h / 2 - 20);
       gsap.set("#home-cam", c0);
@@ -65,6 +67,8 @@
       // ---- conexões: same rhythm and mood ----
       tl.to("#home-cam", { ...c2, duration: 0.9, ease: "power2.inOut" }, 3.8);
       tl.to("#home-cam", { ...c2p, duration: 0.6, ease: "power2.inOut" }, 5.0);
+      // whip to the Kanye card: Hurricane drops as it lands
+      tl.to("#home-cam", { ...c2k, duration: 0.42, ease: "power3.inOut" }, 5.95);
       tl.to("#home-cam", { ...c3, duration: 0.85, ease: "power2.inOut" }, 7.05);
 
       // ---- carousel: click "anterior", wraps to the last slide, the site's crossfade + settle ----

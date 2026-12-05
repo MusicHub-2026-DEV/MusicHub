@@ -11,7 +11,6 @@
       </div>
       <!--CURSOR:artista-cursor-->
     </div>
-    <div id="artista-cap" class="cap"><span class="cap-bar"></span><span class="cap-num">03</span><span class="cap-word">Artistas</span></div>
   </div>
   <script>
     (function () {
@@ -20,8 +19,6 @@
       const q = (s) => P.querySelector(s);
       const qa = (s) => [...P.querySelectorAll(s)];
       const cur = document.querySelector("#artista-cursor");
-      const cap = document.querySelector("#artista-cap");
-      MH.splitLetters(cap);
       const R = (el) => MH.rect(el, P);
 
       // Seguir / Seguindo: both states written once, artistaView.js swaps text and icon on click
@@ -47,7 +44,6 @@
       // ---- whip in ----
       tl.fromTo("#artista-cam", { x: c0.x + 700 }, { x: c0.x, duration: 0.35, ease: "power3.out" }, 0);
       tl.fromTo("#artista-stage", { filter: "blur(18px)" }, { filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
-      MH.chapter(tl, cap, 0.6, 3.0);
       // Populares and Sobre are on screen at load: they reveal right away
       MH.revelar(tl, secoes[0], 0.15);
       MH.revelar(tl, secoes[1], 0.15);

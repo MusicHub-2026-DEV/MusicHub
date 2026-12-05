@@ -12,7 +12,6 @@
       </div>
       <!--CURSOR:home-cursor-->
     </div>
-    <div id="home-cap" class="cap"><span class="cap-bar"></span><span class="cap-num">02</span><span class="cap-word">Home</span></div>
   </div>
   <script>
     (function () {
@@ -21,8 +20,6 @@
       const q = (s) => P.querySelector(s);
       const qa = (s) => [...P.querySelectorAll(s)];
       const cur = document.querySelector("#home-cursor");
-      const cap = document.querySelector("#home-cap");
-      MH.splitLetters(cap);
       const R = (el) => MH.rect(el, P);
 
       // ---- measure ----
@@ -49,7 +46,6 @@
 
       // ---- iris from the "Criar sua conta" click (1310, 766) ----
       tl.fromTo("#home-iris", { clipPath: "circle(0px at 1310px 766px)" }, { clipPath: "circle(2300px at 1310px 766px)", duration: 0.55, ease: "power2.in" }, 0);
-      MH.chapter(tl, cap, 0.7, 3.0);
       // "Conexões em destaque" is on screen at load, so it reveals right away, as on the site
       MH.revelar(tl, secoes[0], 0.3);
       // the other sections start hidden and reveal when the camera reaches them

@@ -9,7 +9,6 @@
       <div id="login-cam" class="cam"><!--PAGE:login--></div>
       <!--CURSOR:login-cursor-->
     </div>
-    <div id="login-cap" class="cap"><span class="cap-bar"></span><span class="cap-num">01</span><span class="cap-word">Entrar</span></div>
   </div>
   <script>
     (function () {
@@ -21,8 +20,6 @@
       const pLogin = q(".painel-login"), pReg = q(".painel-registro");
       const fundo = q(".fundo-animation"), marca = q(".login-marca");
       const cur = document.querySelector("#login-cursor");
-      const cap = document.querySelector("#login-cap");
-      MH.splitLetters(cap);
 
       // ---- measure (camera at rest) ----
       const R = (el) => MH.rect(el, P);
@@ -42,7 +39,6 @@
       // ---- card arrives under the intro's logo, logo hands over at 1.05 s ----
       tl.fromTo(card, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 0.05);
       tl.fromTo(marca, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.05);
-      MH.chapter(tl, cap, 1.6, 3.2);
 
       // ---- sign in fields ----
       tl.fromTo(cur, { x: 2000, y: 1180, scale: 1 }, { x: 2000, y: 1180, duration: 0.01 }, 0);

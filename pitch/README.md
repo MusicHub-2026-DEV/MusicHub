@@ -12,18 +12,18 @@ Vídeo de 60 s em motion graphics, feito com [HyperFrames](https://github.com/he
 
 ## Roteiro
 
-| Tempo | Cena | Narração |
-| --- | --- | --- |
-| 0–8 s | Abertura: "Qual música não sai da sua cabeça?" + logo | "Sabe aquela música que não sai da sua cabeça?" |
-| 7–20 s | 01 Entrar: login, troca para o cadastro | — |
-| 19–37 s | 02 Home: busca, conexões, carrossel, top 10, cards de vibe | "No Music Hub, ela é o começo da sua próxima playlist." |
-| 37–45 s | 03 Artistas: Tame Impala, seguir, populares | "Cada artista, com a sua página." |
-| 45–54 s | 04 Playlists: filtros, hover, nova playlist | — |
-| 54–60 s | Final: logo + "Músicas que fazem sentido juntas." | "Music Hub. Músicas que fazem sentido juntas." |
+| Tempo | Cena |
+| --- | --- |
+| 0–8 s | Abertura: "Qual música não sai da sua cabeça?" + logo |
+| 7–20 s | 01 Entrar: login, troca para o cadastro |
+| 19–37 s | 02 Home: busca, conexões, carrossel, top 10, cards de vibe |
+| 37–45 s | 03 Artistas: Tame Impala, seguir, populares |
+| 45–54 s | 04 Playlists: filtros, hover, nova playlist |
+| 54–60 s | Final: logo + "Músicas que fazem sentido juntas." |
 
 As músicas, os trechos e os efeitos estão em [TRILHA.md](TRILHA.md).
 
-A voz é gerada localmente com o Kokoro (voz `pm_alex`, pt-BR).
+Sem narração: a trilha conduz o vídeo inteiro.
 
 Movimento contínuo:
 - Cada tela avança devagar o tempo todo (`MH.drift`).

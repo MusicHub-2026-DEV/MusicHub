@@ -26,7 +26,7 @@ Um estilo por momento, sempre ligado ao que aparece na tela. Os cards Alegre, Tr
 
 | # | Momento | Estilo | Música |
 |---|---|---|---|
-| 1 | Abertura + login + final | Psicodelia / synth-pop | Dracula · Tame Impala & JENNIE |
+| 1 | Abertura + login | Psicodelia / synth-pop | Dracula · Tame Impala & JENNIE |
 | 2 | Card Flower Boy (e filtro Privadas) | Hip-hop | See You Again · Tyler, The Creator |
 | 3 | Capa do The Slow Rush | Eletrônica | Flower in a Hurricane · Justice feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard |
 | 4 | Carrossel (Arctic Monkeys) | Rock alternativo | 505 · Arctic Monkeys |
@@ -38,11 +38,13 @@ Um estilo por momento, sempre ligado ao que aparece na tela. Os cards Alegre, Tr
 | 10 | Página do Tame Impala | Psicodelia | The Less I Know the Better · Tame Impala |
 | 11 | Filtro Públicas | Rock | Do I Wanna Know? · Arctic Monkeys |
 | 12 | Filtro Todas (Clássicos) | Rock clássico | Come Together · The Beatles |
+| 13 | "Nova playlist" + final (logo e frase) | Hard rock / balada | This I Love · Guns N' Roses (o solo de guitarra) |
 
 Cuidado com a letra, principalmente em português:
 - **Tá OK:** só instrumental ou o "tá ok" do refrão.
 - **Creep:** o refrão "I'm a creep".
 - **SICKO MODE:** a troca de beat instrumental.
+- **This I Love:** só o solo, sem voz. A nota mais forte cai quando o logo entra.
 - **As outras:** a parte mais marcante ou a que combina com a cena.
 
 Cada trecho é transcrito (whisper) para conferir a letra antes do render final.

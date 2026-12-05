@@ -29,7 +29,7 @@
       const input = q(".hero-busca input"), btnBuscar = q(".hero-busca button");
       const rInput = R(input), rBuscar = R(btnBuscar), rBusca = R(q(".hero-busca"));
       const rCard1 = R(q(".conexao"));
-      const rProx = R(q("#home-btn-proximo"));
+      const rProx = R(q("#home-btn-anterior")); // "anterior" from slide 1 wraps to slide 4 (home.js: (index + length) % length)
       const tops = qa(".top-item");
       const rTop1 = R(tops[0]), rTop3 = R(tops[2]);
 
@@ -67,19 +67,19 @@
       tl.to("#home-cam", { ...c2p, duration: 0.6, ease: "power2.inOut" }, 5.0);
       tl.to("#home-cam", { ...c3, duration: 0.85, ease: "power2.inOut" }, 7.05);
 
-      // ---- carousel: click "próximo", the site's crossfade + settle ----
+      // ---- carousel: click "anterior", wraps to the last slide, the site's crossfade + settle ----
       const slides = qa(".slide"), pontos = qa(".ponto");
-      const s1 = slides[0], s2 = slides[1];
-      tl.set(cur, { x: MH.toScreen(c3, rProx.cx + 260, rProx.cy + 160).x, y: MH.toScreen(c3, rProx.cx + 260, rProx.cy + 160).y }, 7.9);
+      const s1 = slides[0], s2 = slides[3];
+      tl.set(cur, { x: MH.toScreen(c3, rProx.cx + 300, rProx.cy + 160).x, y: MH.toScreen(c3, rProx.cx + 300, rProx.cy + 160).y }, 7.9);
       tl.to(cur, { opacity: 1, duration: 0.15 }, 7.95);
       MH.cursorTo(tl, cur, MH.toScreen(c3, rProx.cx - 4, rProx.cy - 4), 8.0, 0.5);
       const tc = 8.6;
-      MH.click(tl, cur, tc, q("#home-btn-proximo"));
+      MH.click(tl, cur, tc, q("#home-btn-anterior"));
       tl.fromTo(s1, { opacity: 1 }, { opacity: 0, duration: 0.6, ease: MH.ease.css }, tc);
       tl.fromTo(s2, { opacity: 0, visibility: "visible" }, { opacity: 1, duration: 0.6, ease: MH.ease.css }, tc);
       tl.fromTo(s2.querySelector("img"), { scale: 1.08 }, { scale: 1, duration: 6, ease: MH.ease.cssOut }, tc);
       tl.fromTo(pontos[0], { width: 40, backgroundColor: "rgb(255,255,255)" }, { width: 24, backgroundColor: "rgba(255,255,255,0.35)", duration: 0.3, ease: MH.ease.css }, tc);
-      tl.fromTo(pontos[1], { width: 24, backgroundColor: "rgba(255,255,255,0.35)" }, { width: 40, backgroundColor: "rgb(255,255,255)", duration: 0.3, ease: MH.ease.css }, tc);
+      tl.fromTo(pontos[3], { width: 24, backgroundColor: "rgba(255,255,255,0.35)" }, { width: 40, backgroundColor: "rgb(255,255,255)", duration: 0.3, ease: MH.ease.css }, tc);
       tl.to(cur, { opacity: 0, duration: 0.2 }, 9.7);
 
       // ---- top 10 ----

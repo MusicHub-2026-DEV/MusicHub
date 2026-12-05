@@ -11,32 +11,64 @@
   </style>
   <div id="root" data-composition-id="agora" data-width="1920" data-height="1080">
     <!-- one tag per song, shown only as it starts playing; data-in / data-out are film seconds -->
-    <div id="agora-1" class="np" data-in="1.4" data-out="5.0">
+    <div id="agora-1" class="np" data-in="1.0" data-out="4.4">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Borderline</span><span class="np-a">Tame Impala</span></div>
     </div>
-    <div id="agora-2" class="np" data-in="20.4" data-out="24.0">
+    <div id="agora-2" class="np" data-in="24.5" data-out="25.45">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">See You Again</span><span class="np-a">Tyler, The Creator</span></div>
     </div>
-    <div id="agora-3" class="np" data-in="34.2" data-out="37.8">
+    <div id="agora-3" class="np" data-in="25.5" data-out="27.6">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Lost in Yesterday</span><span class="np-a">Tame Impala</span></div>
+    </div>
+    <div id="agora-4" class="np" data-in="28.1" data-out="30.55">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">505</span><span class="np-a">Arctic Monkeys</span></div>
+    </div>
+    <div id="agora-5" class="np" data-in="30.65" data-out="32.0">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Choosin' Texas</span><span class="np-a">Ella Langley</span></div>
+    </div>
+    <div id="agora-6" class="np" data-in="32.05" data-out="33.3">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">I Just Might</span><span class="np-a">Bruno Mars</span></div>
+    </div>
+    <div id="agora-7" class="np" data-in="33.9" data-out="36.8">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">The Less I Know the Better</span><span class="np-a">Tame Impala</span></div>
     </div>
-    <div id="agora-4" class="np" data-in="45.8" data-out="49.4">
+    <div id="agora-8" class="np" data-in="45.5" data-out="47.85">
       <div class="np-eq"><i></i><i></i><i></i><i></i></div>
       <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Do I Wanna Know?</span><span class="np-a">Arctic Monkeys</span></div>
+    </div>
+    <div id="agora-9" class="np" data-in="47.95" data-out="49.1">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">See You Again</span><span class="np-a">Tyler, The Creator</span></div>
+    </div>
+    <div id="agora-10" class="np" data-in="49.2" data-out="50.4">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Do I Wanna Know?</span><span class="np-a">Arctic Monkeys</span></div>
+    </div>
+    <div id="agora-11" class="np" data-in="50.45" data-out="51.6">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Come Together</span><span class="np-a">The Beatles</span></div>
+    </div>
+    <div id="agora-12" class="np" data-in="51.7" data-out="53.2">
+      <div class="np-eq"><i></i><i></i><i></i><i></i></div>
+      <div class="np-txt"><span class="np-k">TOCANDO AGORA</span><span class="np-m">Borderline</span><span class="np-a">Tame Impala</span></div>
     </div>
   </div>
   <script>
     (function () {
       const tl = gsap.timeline({ paused: true });
       const D = 60;
-      const tags = [...document.querySelectorAll("#agora-1, #agora-2, #agora-3, #agora-4")];
+      const tags = [...document.querySelectorAll("[id^='agora-']")].filter((e) => e.classList.contains("np"));
       tags.forEach((np) => {
         const a = Number(np.dataset.in), b = Number(np.dataset.out);
-        tl.fromTo(np, { opacity: 0, x: 60, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, a);
-        tl.to(np, { opacity: 0, x: 40, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, b - 0.3);
+        tl.fromTo(np, { opacity: 0, x: 60, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, a);
+        tl.to(np, { opacity: 0, x: 40, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, b - 0.2);
       });
       // equaliser bars: a fixed sum of sines per bar, a pure function of time
       const bars = tags.map((np) => [...np.querySelectorAll(".np-eq i")]);

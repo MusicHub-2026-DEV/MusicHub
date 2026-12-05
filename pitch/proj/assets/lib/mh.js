@@ -17,7 +17,10 @@
   function rect(el, page) {
     const a = el.getBoundingClientRect();
     const p = page.getBoundingClientRect();
-    return { x: a.left - p.left, y: a.top - p.top, w: a.width, h: a.height, cx: a.left - p.left + a.width / 2, cy: a.top - p.top + a.height / 2 };
+    // in page pixels: the renderer can mount the stage scaled, so undo whatever scale the page is drawn at
+    const k = page.offsetWidth ? p.width / page.offsetWidth : 1;
+    const x = (a.left - p.left) / k, y = (a.top - p.top) / k, w = a.width / k, h = a.height / k;
+    return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
   }
 
   // A camera state: page scale s, page point (fx, fy) placed at screen point (sx, sy)

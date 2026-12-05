@@ -1,6 +1,6 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Montserrat", sans-serif; color: #f5f5f5; }
+    #root { position: absolute; inset: 0; overflow: clip; font-family: "Montserrat", sans-serif; color: #f5f5f5; }
     /* the purple of "Nova playlist" fills the frame, then thins out into the video's own glowing ground */
     #final-ground { position: absolute; inset: 0; background: radial-gradient(circle at 50% 62%, #a97ae8 0%, #7128cc 45%, #3a0e7a 100%); }
     .gl { text-shadow: 0 0 30px rgba(139, 78, 224, 0.6), 0 0 90px rgba(113, 40, 204, 0.45); }
@@ -33,7 +33,7 @@
       // the slot holds the widest word, so the line is measured once and stays centred
       const slot = document.querySelector("#final-slot");
       const words = [...slot.children];
-      const wMax = Math.max(...words.map((w) => w.getBoundingClientRect().width));
+      const wMax = Math.max(...words.map((w) => w.offsetWidth));
       slot.style.width = wMax + "px";
       // with no word yet, the brand sits in the middle; it slides left as the first word arrives
       const half = (wMax + 34) / 2;

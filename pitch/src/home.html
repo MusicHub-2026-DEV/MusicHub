@@ -1,9 +1,12 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; overflow: hidden; }
-    #home-iris { position: absolute; inset: 0; overflow: hidden; }
+    #root { position: absolute; inset: 0; overflow: clip; }
+    #home-iris { position: absolute; inset: 0; overflow: clip; }
     /*CSS:home*/
     #home-page .slide img { scale: none !important; }
+    /* flex items default to min-width:auto, so the photos' own widths decided the card sizes (and changed once they decoded) */
+    #home-page .vibe { min-width: 0; }
+    #home-page .vibe img { display: block; min-width: 0; }
   </style>
   <div id="root" data-composition-id="home" data-width="1920" data-height="1080">
     <div id="home-drift" class="drift">

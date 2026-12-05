@@ -52,8 +52,19 @@ for (const [key, rel] of Object.entries(pages)) {
   // drop the reduced-motion block: in a render every frame is seeked, nothing should be shortened
   // transitions run on the browser clock; the scenes recreate them as tweens instead
   root.walkDecls(/^transition/, (d) => d.remove());
+  // viewport units would follow the renderer's window, which starts small in each render worker:
+  // pin them to the film's 1920 x 1080 frame
+  root.walkDecls((d) => {
+    d.value = d.value.replace(/(-?[\d.]+)(?:d|s|l)?(vh|vw|vmin|vmax)\b/g, (m, n, u) => {
+      const base = { vh: 1080, vw: 1920, vmin: 1080, vmax: 1920 }[u];
+      return `${+(n * base / 100).toFixed(2)}px`;
+    });
+  });
   root.walkAtRules("media", (r) => {
     if (r.params.includes("prefers-reduced-motion")) r.remove();
+    // the film is always 1920 wide: drop the responsive rules, so a page measured before the
+    // renderer sets its viewport (it starts small) lays out exactly as it is drawn
+    else if (/(max|min)-width/.test(r.params)) r.remove();
   });
   const out = postcss([
     prefixer({

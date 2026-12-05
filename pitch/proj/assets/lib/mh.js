@@ -109,5 +109,14 @@
     tl.fromTo(el, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.7, ease: ease.css }, t);
   }
 
-  window.MH = { focus, focusSet, enter, exit, union, drift, ease, rect, cam, toScreen, cursorTo, click, type, chapter, splitLetters, revelar };
+  // The whole film runs F times slower than the scene scripts are written: more time for every song.
+  // Each scene's timeline is played inside a wrapper at 1/F speed, so its own times stay as written.
+  const F = 1.5;
+  function stretch(tl) {
+    const o = gsap.timeline({ paused: true });
+    tl.paused(false).timeScale(1 / F);
+    o.add(tl, 0);
+    return o;
+  }
+  window.MH = { F, stretch, focus, focusSet, enter, exit, union, drift, ease, rect, cam, toScreen, cursorTo, click, type, chapter, splitLetters, revelar };
 })();

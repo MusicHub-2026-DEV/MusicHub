@@ -126,7 +126,7 @@
       tl.to(cur, { opacity: 0, duration: 0.15 }, tn + 0.15);
 
       MH.drift(tl, "#playlists-drift", 9.0);
-      window.__timelines["playlists"] = tl;
+      window.__timelines["playlists"] = MH.stretch(tl);
     })();
   </script>
 </template>

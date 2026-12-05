@@ -55,7 +55,7 @@
         tl.fromTo(w, { opacity: 0, filter: "blur(10px)", y: 12 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.28, ease: "power3.out" }, tw[i]),
       );
       tl.fromTo("#final-repo", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 5.1);
-      window.__timelines["final"] = tl;
+      window.__timelines["final"] = MH.stretch(tl);
     })();
   </script>
 </template>

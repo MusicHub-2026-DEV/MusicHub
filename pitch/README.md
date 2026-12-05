@@ -1,6 +1,6 @@
 # Vídeo pitch do MusicHub (HyperFrames)
 
-Vídeo de 60 s em motion graphics, feito com [HyperFrames](https://github.com/heygen-com/hyperframes) a partir das telas reais do site: login, home, artista e minhas playlists. As animações são as mesmas do CSS e do JS de cada tela, com as mesmas durações e curvas:
+Vídeo de 1:30 em motion graphics, feito com [HyperFrames](https://github.com/heygen-com/hyperframes) a partir das telas reais do site: login, home, artista e minhas playlists. As animações são as mesmas do CSS e do JS de cada tela, com as mesmas durações e curvas:
 
 - bolas de fundo
 - `.revelar`
@@ -14,18 +14,21 @@ Vídeo de 60 s em motion graphics, feito com [HyperFrames](https://github.com/he
 
 | Tempo | Cena |
 | --- | --- |
-| 0–8 s | Abertura: "Qual música não sai da sua cabeça?" + logo |
-| 7–20 s | 01 Entrar: login, troca para o cadastro |
-| 19–37 s | 02 Home: busca, conexões, carrossel, top 10, cards de vibe |
-| 37–45 s | 03 Artistas: Tame Impala, seguir, populares |
-| 45–54 s | 04 Playlists: filtros, hover, nova playlist |
-| 54–60 s | Final: logo + "Músicas que fazem sentido juntas." |
+| 0–12 s | Abertura: "Qual música não sai da sua cabeça?" + logo |
+| 10–30 s | 01 Entrar: login, troca para o cadastro |
+| 29–56 s | 02 Home: busca, conexões, carrossel, top 10, cards de vibe |
+| 56–68 s | 03 Artistas: Tame Impala, seguir, populares |
+| 68–81 s | 04 Playlists: filtros, hover, nova playlist |
+| 81–90 s | Final: logo + "Músicas que fazem sentido juntas." |
+
+Os roteiros das cenas (`src/*.html`) e o `music.py` estão escritos em tempos de 60 s. O filme inteiro roda 1,5× mais devagar: `MH.F` em `mh.js` (cada cena toca dentro de `MH.stretch`) e `F` em `music.py`. Com isso, cada música ganha mais tempo.
 
 As músicas, os trechos e os efeitos estão em [TRILHA.md](TRILHA.md).
 
 Sem narração: a trilha conduz o vídeo inteiro.
 
 Estilo de apresentação (motion design):
+- **Ondas do login:** a pulsação do site (`pulsar`) agora roda na timeline, mais lenta. Assim não treme no render quadro a quadro.
 - **Fundo:** um só para o filme inteiro (`src/bg.html`), preto com uma onda de luz roxa embaixo que nunca corta entre as cenas.
 - **Rastros de luz:** fazem cada troca de cena (`src/fx.html`).
 - **Componentes:** só o da vez fica na tela (`MH.focus`): a busca, um card de conexão, o carrossel, o Top 10, os cards de vibe, o topo do artista, os populares, os filtros. As bordas somem no escuro (`.spot`).

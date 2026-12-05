@@ -3,6 +3,8 @@
     #root { position: absolute; inset: 0; overflow: clip; }
     /*CSS:login*/
     #login-page { height: 1080px; }
+    /* the panel waves: the site's CSS pulse is replaced by the timeline below (smooth, frame-exact) */
+    #login-page .onda { animation: none !important; }
   </style>
   <div id="root" data-composition-id="login" data-width="1920" data-height="1080">
     <div id="login-drift" class="drift">
@@ -83,7 +85,19 @@
       MH.drift(tl, "#login-drift", 13.2);
       // the card leaves past the camera once the account is created; a light streak carries into the home
       tl.to("#login-drift", { opacity: 0, filter: "blur(16px)", duration: 0.5, ease: "power2.in" }, 12.7);
-      window.__timelines["login"] = tl;
+      // ---- panel waves: the site's "pulsar" (scaleX 0.8 <-> 1.5), slower and a little softer, on the timeline ----
+      const per = [2.6, 2.1, 1.7, 2.3, 1.4], lag = [0, 0.7, 1.4, 2.1, 2.8];
+      P.querySelectorAll(".painel-ondas").forEach((svg) =>
+        svg.querySelectorAll(".onda").forEach((o, i) => {
+          const d = per[i % 5] * 1.3;
+          gsap.set(o, { transformOrigin: "0% 50%" });
+          const w = gsap.fromTo(o, { scaleX: 0.85 }, { scaleX: 1.35, duration: d, ease: "sine.inOut", yoyo: true, repeat: Math.ceil(20 / d) + 2, paused: true });
+          // driven by the scene timeline, starting part-way through like the CSS negative delays
+          tl.fromTo(w, { totalTime: lag[i % 5] * 1.3 }, { totalTime: lag[i % 5] * 1.3 + 13.2, duration: 13.2, ease: "none" }, 0);
+        }),
+      );
+
+      window.__timelines["login"] = MH.stretch(tl);
     })();
   </script>
 </template>

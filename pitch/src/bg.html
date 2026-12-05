@@ -40,7 +40,7 @@
         tl.to(g, { opacity: 0.7, duration: 1.0, ease: "power2.inOut" }, t + 0.5);
       });
       tl.to(g, { opacity: 1, y: -60, duration: 1.2, ease: "power2.out" }, 53.9);
-      window.__timelines["bg"] = tl;
+      window.__timelines["bg"] = MH.stretch(tl);
     })();
   </script>
 </template>

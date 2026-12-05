@@ -32,7 +32,7 @@
       const rSlow = R(q(".conexao").querySelectorAll("img")[1]); // The Slow Rush cover, right side of the Flower Boy card
       const rProx = R(q("#home-btn-anterior")); // "anterior" from slide 1 wraps to slide 4 (home.js: (index + length) % length)
       const tops = qa(".top-item");
-      const rTop1 = R(tops[0]), rTop3 = R(tops[2]);
+      const rTop1 = R(tops[0]), rTop2 = R(tops[1]);
 
       // ---- camera states ----
       const c0 = MH.cam(1, 960, 540);
@@ -59,7 +59,7 @@
       tl.fromTo(cur, { x: 1310, y: 766, scale: 1, opacity: 1 }, { x: 1310, y: 766, duration: 0.01 }, 0);
       MH.cursorTo(tl, cur, MH.toScreen(c1, rInput.x + 30, rInput.cy), 1.45, 0.55);
       MH.click(tl, cur, 2.05);
-      MH.type(tl, input, "Borderline", 2.15, 12);
+      MH.type(tl, input, "Dracula", 2.15, 10);
       MH.cursorTo(tl, cur, MH.toScreen(c1, rBuscar.cx, rBuscar.cy), 3.05, 0.4);
       MH.click(tl, cur, 3.55, btnBuscar);
       tl.to(cur, { opacity: 0, duration: 0.2 }, 3.85);
@@ -98,9 +98,9 @@
       tl.to(cur, { opacity: 1, duration: 0.1 }, 10.65);
       MH.cursorTo(tl, cur, MH.toScreen(c4, rTop1.x + 330, rTop1.cy + 6), 10.7, 0.55);
       hover(tops[0], 11.2, true);
-      MH.cursorTo(tl, cur, MH.toScreen(c4, rTop3.x + 300, rTop3.cy + 6), 12.3, 0.45);
+      MH.cursorTo(tl, cur, MH.toScreen(c4, rTop2.x + 300, rTop2.cy + 6), 12.3, 0.45);
       hover(tops[0], 12.45, false);
-      hover(tops[2], 12.6, true);
+      hover(tops[1], 12.6, true);
 
       // ---- whip out to the artist page ----
       tl.to("#home-cam", { x: c4.x - 700, duration: 0.3, ease: "power3.in" }, 13.9);

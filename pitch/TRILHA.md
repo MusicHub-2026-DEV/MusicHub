@@ -7,7 +7,7 @@ Cada música é de um artista ou álbum que aparece na tela naquele momento. Os 
 | 1 | 0 – 19,4 s | **Borderline** · Tame Impala | Abertura e login | Começa **abafada e distante** (passa-baixa + reverb) sob a pergunta. Em **4 s** o filtro abre de uma vez quando o logo entra. Na troca login → cadastro, **eco** e filtro fechando, que reabre quando o cadastro chega. No zoom do painel, o **reverb cresce**. No clique em "Criar sua conta", **tape stop** (a música desacelera até parar). |
 | 1b | 19,8 – 24,4 s | **Borderline** (volta) | Home, digitando "Borderline" na busca | Som de **rádio / celular** (passa-alta + passa-baixa + bitcrush), como uma prévia da busca. Fica baixa sob a narração. |
 | 2 | 24,4 – 25,5 s | **See You Again** · Tyler, The Creator | Card "Se você curte Flower Boy…" | Entra limpa. |
-| 3 | 25,5 – 27,6 s | **Lost in Yesterday** · Tame Impala | "…experimente The Slow Rush" | **Transforma** a anterior, com troca por filtro (uma fecha enquanto a outra abre). Fica distante durante o movimento da câmera. |
+| 3 | 25,5 – 27,6 s | **Breathe Deeper** · Tame Impala | "…experimente The Slow Rush" | **Transforma** a anterior, com troca por filtro (uma fecha enquanto a outra abre). Fica distante durante o movimento da câmera. |
 | 4 | 28,0 – 30,6 s | **505** · Arctic Monkeys | Carrossel volta para *Favourite Worst Nightmare* | **Arranca acelerando** (velocidade 0,5 → 1), como um disco pegando rotação. |
 | 5 | 30,6 – 32,0 s | **Choosin' Texas** · Ella Langley | Hover no 1º do Top 10 | Prévia do hover: começa abafada e **abre**. |
 | 6 | 32,0 – 33,3 s | **I Just Might** · Bruno Mars | Hover no 3º do Top 10 | Igual à anterior. Termina com **tape stop** no corte rápido para a página do artista. |
@@ -26,7 +26,7 @@ Mande as músicas inteiras (mp3 ou wav). Eu escolho o trecho de cada uma pela en
 
 1. Borderline · Tame Impala
 2. See You Again · Tyler, The Creator
-3. Lost in Yesterday · Tame Impala
+3. Breathe Deeper · Tame Impala
 4. 505 · Arctic Monkeys
 5. Choosin' Texas · Ella Langley
 6. I Just Might · Bruno Mars

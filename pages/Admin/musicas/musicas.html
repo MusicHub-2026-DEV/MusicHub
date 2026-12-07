@@ -1,243 +1,553 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MusicHub - Músicas</title>
-    <link rel="stylesheet" href="/Assets/css/base.css">
-    <link rel="stylesheet" href="/Assets/css/components.css">
-    <link rel="stylesheet" href="/pages/Admin/musicas/musicas.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link rel="shortcut icon" href="../../Assets/Images/logo.png" type="image/x-icon">
+    <!-- MVC: Título dinâmico vindo do Controller -->
+    <title>Music Hub - Admin | Músicas</title>
+
+    <link rel="shortcut icon" href="../../../Assets/Images/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="../../../Assets/css/base.css">
+    <link rel="stylesheet" href="../../../Assets/css/components.css">
+    <link rel="stylesheet" href="../admin.css">
+    <link rel="stylesheet" href="musicas.css">
 </head>
-<body>
 
-    <aside class="menu-lateral">
-        <a href="../../home/home.html" class="login-marca">
-            <img src="../../../Assets/Images/logo.png" alt="" class="login-logo">
-            <span>MUSIC HUB<b>.</b></span>
-        </a>
-        <nav class="menu-navegacao">
-            <a href="../dashboard/dashboard.html" class="item-menu">
-                <svg width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M7.95455 19.0909H1.59091C0.636364 19.0909 0 19.7273 0 20.6818V33.4091C0 34.3636 0.636364 35 1.59091 35H7.95455C8.90909 35 9.54545 34.3636 9.54545 33.4091V20.6818C9.54545 19.7273 8.90909 19.0909 7.95455 19.0909ZM33.4091 12.7273H27.0455C26.0909 12.7273 25.4545 13.3636 25.4545 14.3182V33.4091C25.4545 34.3636 26.0909 35 27.0455 35H33.4091C34.3636 35 35 34.3636 35 33.4091V14.3182C35 13.3636 34.3636 12.7273 33.4091 12.7273ZM20.6818 0H14.3182C13.3636 0 12.7273 0.636364 12.7273 1.59091V33.4091C12.7273 34.3636 13.3636 35 14.3182 35H20.6818C21.6364 35 22.2727 34.3636 22.2727 33.4091V1.59091C22.2727 0.636364 21.6364 0 20.6818 0Z" />
-                </svg>
-                <span>Dashboard</span>
-            </a>
-            <a href="../artistas/artistas.html" class="item-menu">
-                <svg width="35" height="36" viewBox="0 0 35 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path fill-rule="evenodd" clip-rule="evenodd"
-                        d="M8.0333 8.1637C8.0333 6.36383 8.52079 5.18106 9.23326 4.44825C9.94574 3.71545 11.0932 3.21406 12.8457 3.21406C14.5981 3.21406 15.7456 3.71545 16.4606 4.44825C17.173 5.18106 17.6605 6.36126 17.6605 8.1637C17.6605 9.96615 17.173 11.1489 16.4606 11.8817C15.7481 12.6145 14.5981 13.1159 12.8457 13.1159C11.0957 13.1159 9.94574 12.6145 9.23326 11.8817C8.52079 11.1489 8.0333 9.96872 8.0333 8.1637ZM12.8457 0C10.5207 0 8.47829 0.678809 7.02333 2.17527C5.56837 3.67431 4.90839 5.76987 4.90839 8.16627C4.90839 10.5575 5.56837 12.6557 7.02333 14.1547C8.47829 15.6512 10.5182 16.33 12.8482 16.33C15.1731 16.33 17.213 15.6512 18.6705 14.1547C20.1254 12.6557 20.7854 10.5601 20.7854 8.1637C20.7854 5.77244 20.1254 3.67431 18.6705 2.17527C17.213 0.678809 15.1731 0 12.8457 0ZM12.7532 18.3844C16.3881 18.3844 19.788 19.4232 22.6904 21.2256V23.7712C21.1864 23.9878 19.7902 24.6963 18.708 25.7922C17.388 27.1498 16.8205 28.8365 16.678 30.4281H5.57587C3.22094 30.4281 1.271 29.1271 0.431026 27.3272C-0.0151169 26.4006 -0.119051 25.3389 0.138535 24.3394C0.413527 23.3006 1.08601 22.3853 2.09598 21.6936C5.25067 19.5299 8.96139 18.3782 12.7532 18.3844ZM25.5003 20.5185C25.5003 19.6315 26.2003 18.9115 27.0627 18.9115L27.3877 18.9141C31.4576 18.9784 35 22.5035 35 26.7564C35 27.1826 34.8354 27.5913 34.5424 27.8927C34.2494 28.1941 33.8519 28.3634 33.4375 28.3634C33.0232 28.3634 32.6257 28.1941 32.3327 27.8927C32.0397 27.5913 31.8751 27.1826 31.8751 26.7564C31.8751 24.7688 30.4676 22.9638 28.6277 22.3493V31.1121L28.6302 31.2792C28.6302 32.5725 28.2727 33.8093 27.3852 34.7195C26.5003 35.6323 25.2978 36 24.0428 36C22.7854 36 21.5854 35.6323 20.6979 34.7195C19.8105 33.8093 19.453 32.5725 19.453 31.2792C19.453 29.9884 19.8105 28.7517 20.6979 27.8414C21.5854 26.9286 22.7854 26.561 24.0428 26.561C24.5461 26.5592 25.0328 26.6218 25.5028 26.7487L25.5003 20.5185Z" />
-                </svg>
-                <span>Artistas</span>
-            </a>
-            <a href="../album/album.html" class="item-menu">
-                <svg width="35" height="34" viewBox="0 0 35 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path fill-rule="evenodd" clip-rule="evenodd"
-                        d="M12.9575 0.00107288C13.8107 -0.0194104 14.6454 0.253928 15.3236 0.775933C16.0018 1.29794 16.4829 2.03738 16.6875 2.87209L17.225 5.03795H31.25C32.2446 5.03795 33.1984 5.43595 33.9016 6.1444C34.6049 6.85285 35 7.81371 35 8.81561V30.2223C35 31.2242 34.6049 32.1851 33.9016 32.8936C33.1984 33.602 32.2446 34 31.25 34H3.75C2.75544 34 1.80161 33.602 1.09835 32.8936C0.395088 32.1851 0 31.2242 0 30.2223L0 3.77873C0 2.77683 0.395088 1.81597 1.09835 1.10752C1.80161 0.399075 2.75544 0.00107288 3.75 0.00107288H12.9575ZM23.7 10.6541C23.3367 10.5849 22.9627 10.5978 22.605 10.6918L22.5925 10.6969L13.9125 13.1221C13.4042 13.2634 12.9554 13.5677 12.6342 13.989C12.313 14.4103 12.1369 14.9256 12.1325 15.4567V21.4078C11.3701 21.3908 10.62 21.603 9.97784 22.0173C9.33569 22.4316 8.83062 23.0292 8.52709 23.7339C8.22356 24.4387 8.13534 25.2185 8.27367 25.9739C8.412 26.7294 8.77062 27.4262 9.30376 27.9754C9.8369 28.5247 10.5204 28.9014 11.267 29.0577C12.0137 29.2139 12.7896 29.1425 13.4957 28.8526C14.2019 28.5627 14.8063 28.0674 15.2319 27.43C15.6574 26.7925 15.8848 26.0418 15.885 25.2736V16.9779L21.9025 15.293V18.5746H21.8175C21.0524 18.5735 20.3043 18.8027 19.6694 19.2328C19.0345 19.6629 18.5415 20.2743 18.2539 20.9885C17.9662 21.7027 17.8969 22.4872 18.0548 23.2414C18.2128 23.9956 18.5908 24.6851 19.1404 25.2213C19.6899 25.7576 20.386 26.1163 21.1393 26.2514C21.8926 26.3864 22.6688 26.2917 23.3683 25.9793C24.0678 25.667 24.6587 25.1512 25.0652 24.4982C25.4718 23.8452 25.6754 23.0848 25.65 22.3144L25.6475 13.039V13.029C25.6447 12.4672 25.4489 11.9237 25.0934 11.4908C24.738 11.0579 24.2473 10.7622 23.7 10.6541Z" />
-                </svg>
-                <span>Albuns</span>
-            </a>
-            <a href="../PlaylistAdmin/playlistAdmin.html" class="item-menu">
-                <svg width="35" height="35" viewBox="0 0 35 35" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M11.3906 0H23.6055C24.0115 0 24.323 1.84165e-07 24.5959 0.0262496C26.5349 0.216996 28.1221 1.38247 28.7959 2.95219H6.2002C6.87394 1.38247 8.46117 0.216996 10.4001 0.0262496C10.6696 1.84165e-07 10.9811 0 11.3906 0ZM7.54068 4.76515C5.10821 4.76515 3.11324 6.23512 2.44825 8.18458L2.40625 8.30708C3.10274 8.09708 3.82898 7.95708 4.56222 7.86434C6.45219 7.62109 8.84266 7.62109 11.6181 7.62109H23.679C26.4544 7.62109 28.8431 7.62109 30.7349 7.86434C31.4699 7.95883 32.1943 8.09533 32.8908 8.30708L32.8506 8.18458C32.1856 6.23512 30.1906 4.76515 27.7564 4.76515H7.54068Z" />
-                    <path fill-rule="evenodd" clip-rule="evenodd"
-                        d="M11.6764 9.69824H23.3243C29.2287 9.69824 32.1826 9.69824 33.8416 11.4255C35.5006 13.1527 35.1086 15.8196 34.3281 21.1553L33.5896 26.2161C32.9771 30.4003 32.6709 32.4933 31.1011 33.7462C29.5314 34.9992 27.2162 34.9992 22.584 34.9992H12.4167C7.78622 34.9992 5.46925 34.9992 3.89952 33.7462C2.32979 32.4933 2.02355 30.4003 1.41106 26.2161L0.672567 21.157C-0.109672 15.8196 -0.499917 13.1527 1.15906 11.4255C2.81804 9.69824 5.772 9.69824 11.6764 9.69824ZM10.5004 27.9994C10.5004 27.2749 11.1532 26.6869 11.9582 26.6869H23.0425C23.8475 26.6869 24.5002 27.2749 24.5002 27.9994C24.5002 28.7238 23.8475 29.3118 23.0425 29.3118H11.9582C11.1532 29.3118 10.5004 28.7238 10.5004 27.9994Z" />
-                </svg>
-                <span>Playlists</span>
-            </a>
-            <a href="../usuario/usuario.html" class="item-menu">
-                <svg width="35" height="25" viewBox="0 0 35 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M17.5 0C20.6391 0 23.1875 2.51078 23.1875 5.60345C23.1875 8.69612 20.6391 11.2069 17.5 11.2069C14.3609 11.2069 11.8125 8.69612 11.8125 5.60345C11.8125 2.51078 14.3609 0 17.5 0ZM5.25 3.87931C7.42656 3.87931 9.1875 5.61422 9.1875 7.75862C9.1875 9.90302 7.42656 11.6379 5.25 11.6379C3.07344 11.6379 1.3125 9.90302 1.3125 7.75862C1.3125 5.61422 3.07344 3.87931 5.25 3.87931ZM0 21.5517C0 17.7425 3.13359 14.6552 7 14.6552C7.7 14.6552 8.37812 14.7575 9.01797 14.9461C7.21875 16.9289 6.125 19.5474 6.125 22.4138V23.2759C6.125 23.8901 6.25625 24.472 6.49141 25H1.75C0.782031 25 0 24.2295 0 23.2759V21.5517ZM28.5086 25C28.7437 24.472 28.875 23.8901 28.875 23.2759V22.4138C28.875 19.5474 27.7812 16.9289 25.982 14.9461C26.6219 14.7575 27.3 14.6552 28 14.6552C31.8664 14.6552 35 17.7425 35 21.5517V23.2759C35 24.2295 34.218 25 33.25 25H28.5086ZM25.8125 7.75862C25.8125 5.61422 27.5734 3.87931 29.75 3.87931C31.9266 3.87931 33.6875 5.61422 33.6875 7.75862C33.6875 9.90302 31.9266 11.6379 29.75 11.6379C27.5734 11.6379 25.8125 9.90302 25.8125 7.75862ZM8.75 22.4138C8.75 17.6509 12.6656 13.7931 17.5 13.7931C22.3344 13.7931 26.25 17.6509 26.25 22.4138V23.2759C26.25 24.2295 25.468 25 24.5 25H10.5C9.53203 25 8.75 24.2295 8.75 23.2759Z" />
-                </svg>
-                <span>Usuarios</span>
-            </a>
-            <a href="../musicas/musicas.html" class="item-menu ativo">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                <path d="M532 71C539.6 77.1 544 86.3 544 96L544 400C544 444.2 501 480 448 480C395 480 352 444.2 352 400C352 355.8 395 320 448 320C459.2 320 470 321.6 480 324.6L480 207.9L256 257.7L256 464C256 508.2 213 544 160 544C107 544 64 508.2 64 464C64 419.8 107 384 160 384C171.2 384 182 385.6 192 388.6L192 160C192 145 202.4 132 217.1 128.8L505.1 64.8C514.6 62.7 524.5 65 532.1 71.1z"/>
-            </svg>
-            <span>Musicas</span>
-        </a>
-        </nav>
-        <div class="baixo-menu">
-            <span></span>
-            <details class="menu-usuario">
-                <summary class="user-admin">
-                    <div class="foto-perfil">
-                        <img src="../../../Assets/Images/flowerBoyAlbumImage.jpg" alt="So_teste">
-                        <h4>A</h4>
-                    </div>
-                    <div class="texto-user">
-                        <h5>Administrador</h5>
-                        <p>Administrador</p>
-                    </div>
-                </summary>
+<body class="admin" data-page="musicas">
+    <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
 
-                <div class="tooltip-user">
-                    <a href="#" class="opcao-tooltip">
-                        <i class="fa-solid fa-gear"></i>
-                        Configurações
+    <!-- ==================== PARTIAL: SIDEBAR ==================== -->
+    <aside class="sidebar" data-component="sidebar">
+        <a href="../dashboard/dashboard.html" class="sidebar-marca">
+            <img src="../../../Assets/Images/logo.png" alt="Logo Music Hub" class="sidebar-logo">
+            <div class="sidebar-marca-texto">
+                <span>MUSIC HUB<b>.</b></span>
+                <small>Painel Admin</small>
+            </div>
+        </a>
+
+        <div class="sidebar-nav-scroll">
+            <div class="sidebar-grupo">
+                <p class="sidebar-titulo">Geral</p>
+                <nav class="sidebar-menu" aria-label="Menu geral">
+                    <a href="../dashboard/dashboard.html" data-route="dashboard">
+                        <span class="nav-icone"><i class="fa-solid fa-table-columns"></i></span>
+                        <span class="nav-texto">Dashboard</span>
                     </a>
-                    <a href="../../home/home.html" class="opcao-tooltip sair">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                        voltar ao site
+                </nav>
+            </div>
+
+            <div class="sidebar-grupo">
+                <p class="sidebar-titulo">Biblioteca</p>
+                <nav class="sidebar-menu" aria-label="Menu biblioteca">
+                    <!-- MVC: Aplicar classe "ativo" dinamicamente conforme a rota atual -->
+                    <a href="../musicas/musicas.html" class="ativo" data-route="musicas">
+                        <span class="nav-icone"><i class="fa-solid fa-music"></i></span>
+                        <span class="nav-texto">Músicas</span>
+                        <em class="nav-badge" data-badge="musicas">12,5 mil</em>
                     </a>
+                    <a href="../artistas/artistas.html" data-route="artistas">
+                        <span class="nav-icone"><i class="fa-solid fa-microphone-lines"></i></span>
+                        <span class="nav-texto">Artistas</span>
+                        <em class="nav-badge" data-badge="artistas">1,2 mil</em>
+                    </a>
+                    <a href="../albuns/albuns.html" data-route="albuns">
+                        <span class="nav-icone"><i class="fa-solid fa-compact-disc"></i></span>
+                        <span class="nav-texto">Álbuns</span>
+                        <em class="nav-badge" data-badge="albuns">2 mil</em>
+                    </a>
+                    <a href="../playlists/playlists.html" data-route="playlists">
+                        <span class="nav-icone"><i class="fa-solid fa-list-music"></i></span>
+                        <span class="nav-texto">Playlists</span>
+                        <em class="nav-badge" data-badge="playlists">348</em>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-grupo">
+                <p class="sidebar-titulo">Comunidade</p>
+                <nav class="sidebar-menu" aria-label="Menu comunidade">
+                    <a href="../usuarios/usuarios.html" data-route="usuarios">
+                        <span class="nav-icone"><i class="fa-solid fa-users"></i></span>
+                        <span class="nav-texto">Usuários</span>
+                        <em class="nav-badge" data-badge="usuarios">8,9 mil</em>
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="sidebar-base">
+            <!-- MVC: Dados do usuário autenticado -->
+            <div class="sidebar-rodape" data-user-panel>
+                <div class="sidebar-perfil">
+                    <div class="admin-perfil" data-user="iniciais">GA</div>
+                    <div class="perfil-textos">
+                        <strong data-user="nome">Gael</strong>
+                        <span data-user="cargo">Administrador</span>
+                    </div>
                 </div>
-            </details>
+                <a href="../../login/login.html" class="sidebar-sair" aria-label="Sair" title="Sair" data-action="logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </a>
+            </div>
         </div>
     </aside>
 
+    <label for="menu-toggle" class="sidebar-fundo" aria-hidden="true"></label>
+    <!-- ==================== /PARTIAL: SIDEBAR ==================== -->
 
-    <main class="conteudo-principal">
+    <div class="admin-conteudo">
 
-        <div class="cabecalho-pagina">
-            <div>
-                <h1>Músicas</h1>
-                <p>Gerencie todas as músicas da sua biblioteca.</p>
-            </div>
-
-        </div>
-        
-        <div class="barra-ferramentas">
-            <label class="campo-busca">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" placeholder="Pesquisar músicas">
+        <!-- ==================== PARTIAL: TOPBAR ==================== -->
+        <header class="topbar" data-component="topbar">
+            <label for="menu-toggle" class="btn-menu" aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
             </label>
-            
-            <button type="button" class="btn-filtro">
-                Filtros
-                <i class="fa-solid fa-chevron-down"></i>
-            </button>
-            
-            <button type="button" class="btn btn-primario">
-                + Adicionar música
-            </button>
-        </div>
 
-        <div class="card-tabela">
-            <table class="tabela-musicas">
-                <thead>
-                    <tr>
-                        <th>Capa</th>
-                        <th>Título</th>
-                        <th>Artista</th>
-                        <th>Álbum</th>
-                        <th>Gênero</th>
-                        <th>Duração</th>
-                        <th>Status</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td><div class="capa-musica avatar-1">N</div></td>
-                        <td><strong>Noite Adentro</strong></td>
-                        <td>Helena Vaz</td>
-                        <td>Interior</td>
-                        <td>MPB</td>
-                        <td>3:41</td>
-                        <td><span class="badge-status ativa">Ativa</span></td>
-                        <td><button type="button" class="btn-acoes"><i class="fa-solid fa-ellipsis"></i></button></td>
-                    </tr>
-
-                    <tr>
-                        <td><div class="capa-musica avatar-2">S</div></td>
-                        <td><strong>Sereno</strong></td>
-                        <td>Cais</td>
-                        <td>Pausa Longa</td>
-                        <td>MPB</td>
-                        <td>2:52</td>
-                        <td><span class="badge-status ativa">Ativa</span></td>
-                        <td><button type="button" class="btn-acoes"><i class="fa-solid fa-ellipsis"></i></button></td>
-                    </tr>
-
-                    <tr>
-                        <td><div class="capa-musica avatar-3">J</div></td>
-                        <td><strong>Janela Aberta</strong></td>
-                        <td>Marta Lins</td>
-                        <td>Segunda Chance</td>
-                        <td>MPB</td>
-                        <td>3:18</td>
-                        <td><span class="badge-status ativa">Ativa</span></td>
-                        <td><button type="button" class="btn-acoes"><i class="fa-solid fa-ellipsis"></i></button></td>
-                    </tr>
-
-                    <tr>
-                        <td><div class="capa-musica avatar-4">P</div></td>
-                        <td><strong>Ponte Nova</strong></td>
-                        <td>Rio Baixo</td>
-                        <td>Margens</td>
-                        <td>Indie</td>
-                        <td>4:01</td>
-                        <td><span class="badge-status ativa">Ativa</span></td>
-                        <td><button type="button" class="btn-acoes"><i class="fa-solid fa-ellipsis"></i></button></td>
-                    </tr>
-
-                    <tr>
-                        <td><div class="capa-musica avatar-5">E</div></td>
-                        <td><strong>Estrada de Chão</strong></td>
-                        <td>Vela Norte</td>
-                        <td>Horizonte</td>
-                        <td>Rock</td>
-                        <td>3:44</td>
-                        <td><span class="badge-status revisao">Revisão</span></td>
-                        <td><button type="button" class="btn-acoes"><i class="fa-solid fa-ellipsis"></i></button></td>
-                    </tr>
-
-                    <tr>
-                        <td><div class="capa-musica avatar-6">V</div></td>
-                        <td><strong>Voltas</strong></td>
-                        <td>Ponto Cego</td>
-                        <td>Contramão</td>
-                        <td>Eletrônica</td>
-                        <td>3:29</td>
-                        <td><span class="badge-status ativa">Ativa</span></td>
-                        <td><button type="button" class="btn-acoes"><i class="fa-solid fa-ellipsis"></i></button></td>
-                    </tr>
-
-                    <tr>
-                        <td><div class="capa-musica avatar-7">M</div></td>
-                        <td><strong>Maré Cheia</strong></td>
-                        <td>Duas Marés</td>
-                        <td>Litoral</td>
-                        <td>MPB</td>
-                        <td>3:12</td>
-                        <td><span class="badge-status inativa">Inativa</span></td>
-                        <td><button type="button" class="btn-acoes"><i class="fa-solid fa-ellipsis"></i></button></td>
-                    </tr>
-
-                    <tr>
-                        <td><div class="capa-musica avatar-8">Q</div></td>
-                        <td><strong>Quintal</strong></td>
-                        <td>Helena Vaz</td>
-                        <td>Interior</td>
-                        <td>MPB</td>
-                        <td>3:47</td>
-                        <td><span class="badge-status ativa">Ativa</span></td>
-                        <td><button type="button" class="btn-acoes"><i class="fa-solid fa-ellipsis"></i></button></td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <div class="rodape-tabela">
-                <span>Mostrando 1–8 de 12.458 músicas</span>
-
-                <div class="paginacao">
-                    <button type="button" class="ativo">1</button>
-                    <button type="button">2</button>
-                    <button type="button">3</button>
-                    <button type="button">4</button>
-                    <span>...</span>
-                    <button type="button">1.234</button>
-                </div>
+            <div class="topbar-titulo">
+                <h1 data-page-title>Músicas</h1>
+                <p data-page-subtitle>Gerencie as músicas da biblioteca</p>
             </div>
+
+            <!-- Reutiliza .busca do components.css -->
+            <form class="busca topbar-busca" action="/admin/buscar" method="GET" role="search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" name="q" placeholder="Buscar no painel..." aria-label="Buscar no painel">
+            </form>
+        </header>
+        <!-- ==================== /PARTIAL: TOPBAR ==================== -->
+
+        <!-- ==================== VIEW: MÚSICAS (LISTAGEM) ==================== -->
+        <main class="admin-main" id="view-musicas">
+
+            <!-- Bloco 1: Abas de status + botão de cadastro -->
+            <section class="pagina-topo" data-section="topo">
+                <!-- MVC: contagens vindas de model.contagemPorStatus; aba ativa conforme query string ?status= -->
+                <nav class="abas-status" aria-label="Filtrar por status">
+                    <a href="musicas.html" class="ativo">Todas <em>12.480</em></a>
+                    <a href="musicas.html?status=publicado">Publicadas <em>12.311</em></a>
+                    <a href="musicas.html?status=revisao">Em revisão <em>126</em></a>
+                    <a href="musicas.html?status=rascunho">Rascunhos <em>43</em></a>
+                </nav>
+
+                <a href="Cadastrar_musica/cadastro_musica.html" class="btn btn-primario">
+                    <i class="fa-solid fa-plus"></i> Adicionar música
+                </a>
+            </section>
+
+            <!-- Bloco 2: Filtros + tabela + paginação -->
+            <section class="painel-card" data-section="listagem">
+
+                <!-- MVC: GET /admin/musicas?q=&genero=&ordem= -->
+                <form class="filtros-barra" action="/admin/musicas" method="GET" role="search">
+                    <label class="filtro-busca">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" name="q" placeholder="Buscar por título ou artista..." aria-label="Buscar música">
+                    </label>
+
+                    <select class="filtro-select" name="genero" aria-label="Filtrar por gênero">
+                        <option value="">Todos os gêneros</option>
+                        <option value="rock">Rock</option>
+                        <option value="pop">Pop</option>
+                        <option value="hip-hop">Hip-hop</option>
+                        <option value="eletronica">Eletrônica</option>
+                        <option value="latina">Latina</option>
+                    </select>
+
+                    <select class="filtro-select" name="ordem" aria-label="Ordenar por">
+                        <option value="recentes">Mais recentes</option>
+                        <option value="antigas">Mais antigas</option>
+                        <option value="titulo">Título (A–Z)</option>
+                        <option value="reproducoes">Mais reproduzidas</option>
+                    </select>
+
+                    <div class="filtros-acoes">
+                        <button type="submit" class="btn btn-primario">Filtrar</button>
+                        <a href="musicas.html" class="btn btn-secundario">Limpar</a>
+                    </div>
+                </form>
+
+                <div class="tabela-wrap">
+                    <table class="tabela-musicas" data-table="musicas">
+                        <thead>
+                            <tr>
+                                <th class="col-num">#</th>
+                                <th>Música</th>
+                                <th class="col-album">Álbum</th>
+                                <th class="col-genero">Gênero</th>
+                                <th class="col-duracao">Duração</th>
+                                <th class="col-plays">Reproduções</th>
+                                <th class="col-data">Adicionada em</th>
+                                <th>Status</th>
+                                <th class="col-acoes"><span class="so-leitor">Ações</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- MVC: loop sobre model.musicas -->
+                            <tr data-id="1">
+                                <td class="col-num" data-label="#">1</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/top1.jpg" alt="Capa de Choosin' Texas">
+                                        <div><strong>Choosin' Texas</strong><span>Ella Langley</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">Single</td>
+                                <td class="col-genero" data-label="Gênero">Country</td>
+                                <td class="col-duracao" data-label="Duração">3:24</td>
+                                <td class="col-plays" data-label="Reproduções">4,1 mi</td>
+                                <td class="col-data" data-label="Adicionada em">28/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=1" class="acao-icone" aria-label="Editar Choosin' Texas" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-1" class="acao-icone perigo" aria-label="Excluir Choosin' Texas" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr data-id="2">
+                                <td class="col-num" data-label="#">2</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/top2.jpg" alt="Capa de The Fate of Ophelia">
+                                        <div><strong>The Fate of Ophelia</strong><span>Taylor Swift</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">The Life of a Showgirl</td>
+                                <td class="col-genero" data-label="Gênero">Pop</td>
+                                <td class="col-duracao" data-label="Duração">3:46</td>
+                                <td class="col-plays" data-label="Reproduções">9,8 mi</td>
+                                <td class="col-data" data-label="Adicionada em">27/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=2" class="acao-icone" aria-label="Editar The Fate of Ophelia" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-2" class="acao-icone perigo" aria-label="Excluir The Fate of Ophelia" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr data-id="3">
+                                <td class="col-num" data-label="#">3</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/Top3.jpg" alt="Capa de I Just Might">
+                                        <div><strong>I Just Might</strong><span>Bruno Mars</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">Single</td>
+                                <td class="col-genero" data-label="Gênero">Pop</td>
+                                <td class="col-duracao" data-label="Duração">3:02</td>
+                                <td class="col-plays" data-label="Reproduções">2,7 mi</td>
+                                <td class="col-data" data-label="Adicionada em">25/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=3" class="acao-icone" aria-label="Editar I Just Might" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-3" class="acao-icone perigo" aria-label="Excluir I Just Might" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr data-id="4">
+                                <td class="col-num" data-label="#">4</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/top4.jpg" alt="Capa de I Knew It, I Knew You">
+                                        <div><strong>I Knew It, I Knew You</strong><span>Taylor Swift</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">The Life of a Showgirl</td>
+                                <td class="col-genero" data-label="Gênero">Pop</td>
+                                <td class="col-duracao" data-label="Duração">3:31</td>
+                                <td class="col-plays" data-label="Reproduções">6,3 mi</td>
+                                <td class="col-data" data-label="Adicionada em">24/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status revisao">Em revisão</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=4" class="acao-icone" aria-label="Editar I Knew It, I Knew You" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-4" class="acao-icone perigo" aria-label="Excluir I Knew It, I Knew You" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr data-id="5">
+                                <td class="col-num" data-label="#">5</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/top5.jpg" alt="Capa de I Hate That I Made You Love Me">
+                                        <div><strong>I Hate That I Made You Love Me</strong><span>Ariana Grande</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">Single</td>
+                                <td class="col-genero" data-label="Gênero">Pop</td>
+                                <td class="col-duracao" data-label="Duração">3:18</td>
+                                <td class="col-plays" data-label="Reproduções">3,9 mi</td>
+                                <td class="col-data" data-label="Adicionada em">22/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=5" class="acao-icone" aria-label="Editar I Hate That I Made You Love Me" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-5" class="acao-icone perigo" aria-label="Excluir I Hate That I Made You Love Me" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr data-id="6">
+                                <td class="col-num" data-label="#">6</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/top6.jpg" alt="Capa de Janice STFU">
+                                        <div><strong>Janice STFU</strong><span>Drake</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">Single</td>
+                                <td class="col-genero" data-label="Gênero">Hip-hop</td>
+                                <td class="col-duracao" data-label="Duração">4:05</td>
+                                <td class="col-plays" data-label="Reproduções">5,2 mi</td>
+                                <td class="col-data" data-label="Adicionada em">21/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status rascunho">Rascunho</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=6" class="acao-icone" aria-label="Editar Janice STFU" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-6" class="acao-icone perigo" aria-label="Excluir Janice STFU" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr data-id="7">
+                                <td class="col-num" data-label="#">7</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/top7.jpg" alt="Capa de SWIM">
+                                        <div><strong>SWIM</strong><span>BTS</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">Arirang</td>
+                                <td class="col-genero" data-label="Gênero">Pop</td>
+                                <td class="col-duracao" data-label="Duração">3:22</td>
+                                <td class="col-plays" data-label="Reproduções">7,4 mi</td>
+                                <td class="col-data" data-label="Adicionada em">19/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=7" class="acao-icone" aria-label="Editar SWIM" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-7" class="acao-icone perigo" aria-label="Excluir SWIM" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr data-id="8">
+                                <td class="col-num" data-label="#">8</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/top8.jpg" alt="Capa de Drop Dead">
+                                        <div><strong>Drop Dead</strong><span>Olivia Rodrigo</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">Single</td>
+                                <td class="col-genero" data-label="Gênero">Pop rock</td>
+                                <td class="col-duracao" data-label="Duração">3:11</td>
+                                <td class="col-plays" data-label="Reproduções">2,1 mi</td>
+                                <td class="col-data" data-label="Adicionada em">18/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status revisao">Em revisão</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=8" class="acao-icone" aria-label="Editar Drop Dead" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-8" class="acao-icone perigo" aria-label="Excluir Drop Dead" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr data-id="9">
+                                <td class="col-num" data-label="#">9</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/top9.jpg" alt="Capa de DtMF">
+                                        <div><strong>DtMF</strong><span>Bad Bunny</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">DeBÍ TiRAR MáS FOToS</td>
+                                <td class="col-genero" data-label="Gênero">Latina</td>
+                                <td class="col-duracao" data-label="Duração">3:57</td>
+                                <td class="col-plays" data-label="Reproduções">8,6 mi</td>
+                                <td class="col-data" data-label="Adicionada em">15/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=9" class="acao-icone" aria-label="Editar DtMF" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-9" class="acao-icone perigo" aria-label="Excluir DtMF" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr data-id="10">
+                                <td class="col-num" data-label="#">10</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="../../../Assets/Images/Imgs para home/top10.jpg" alt="Capa de Aperture">
+                                        <div><strong>Aperture</strong><span>Harry Styles</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">Single</td>
+                                <td class="col-genero" data-label="Gênero">Pop</td>
+                                <td class="col-duracao" data-label="Duração">3:27</td>
+                                <td class="col-plays" data-label="Reproduções">3,3 mi</td>
+                                <td class="col-data" data-label="Adicionada em">12/11/2026</td>
+                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-acoes">
+                                    <a href="../adicionar-musica/adicionar-musica.html?id=10" class="acao-icone" aria-label="Editar Aperture" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-10" class="acao-icone perigo" aria-label="Excluir Aperture" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- MVC: se model.musicas estiver vazio, renderizar este bloco no lugar da tabela
+                <div class="estado-vazio">
+                    <i class="fa-solid fa-music"></i>
+                    <h3>Nenhuma música encontrada</h3>
+                    <p>Tente mudar os filtros ou cadastre uma nova música.</p>
+                </div>
+                -->
+
+                <footer class="listagem-rodape">
+                    <p class="listagem-info">Mostrando <b>1–10</b> de <b>12.480</b> músicas</p>
+
+                    <!-- MVC: paginação vinda de model.paginaAtual / model.totalPaginas -->
+                    <nav class="paginacao" aria-label="Paginação">
+                        <a class="desabilitado" href="#" aria-label="Página anterior"><i class="fa-solid fa-chevron-left"></i></a>
+                        <a class="ativo" href="musicas.html?pagina=1" aria-current="page">1</a>
+                        <a href="musicas.html?pagina=2">2</a>
+                        <a href="musicas.html?pagina=3">3</a>
+                        <span>…</span>
+                        <a href="musicas.html?pagina=1248">1248</a>
+                        <a href="musicas.html?pagina=2" aria-label="Próxima página"><i class="fa-solid fa-chevron-right"></i></a>
+                    </nav>
+                </footer>
+            </section>
+
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-1" role="dialog" aria-modal="true" aria-labelledby="excluir-1-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/1/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-1-titulo">Excluir esta música?</h3>
+                <p><strong>Choosin' Texas</strong> de Ella Langley será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
         </div>
 
-    </main>
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-2" role="dialog" aria-modal="true" aria-labelledby="excluir-2-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/2/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-2-titulo">Excluir esta música?</h3>
+                <p><strong>The Fate of Ophelia</strong> de Taylor Swift será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
 
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-3" role="dialog" aria-modal="true" aria-labelledby="excluir-3-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/3/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-3-titulo">Excluir esta música?</h3>
+                <p><strong>I Just Might</strong> de Bruno Mars será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-4" role="dialog" aria-modal="true" aria-labelledby="excluir-4-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/4/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-4-titulo">Excluir esta música?</h3>
+                <p><strong>I Knew It, I Knew You</strong> de Taylor Swift será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-5" role="dialog" aria-modal="true" aria-labelledby="excluir-5-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/5/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-5-titulo">Excluir esta música?</h3>
+                <p><strong>I Hate That I Made You Love Me</strong> de Ariana Grande será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-6" role="dialog" aria-modal="true" aria-labelledby="excluir-6-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/6/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-6-titulo">Excluir esta música?</h3>
+                <p><strong>Janice STFU</strong> de Drake será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-7" role="dialog" aria-modal="true" aria-labelledby="excluir-7-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/7/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-7-titulo">Excluir esta música?</h3>
+                <p><strong>SWIM</strong> de BTS será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-8" role="dialog" aria-modal="true" aria-labelledby="excluir-8-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/8/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-8-titulo">Excluir esta música?</h3>
+                <p><strong>Drop Dead</strong> de Olivia Rodrigo será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-9" role="dialog" aria-modal="true" aria-labelledby="excluir-9-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/9/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-9-titulo">Excluir esta música?</h3>
+                <p><strong>DtMF</strong> de Bad Bunny será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-10" role="dialog" aria-modal="true" aria-labelledby="excluir-10-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" action="/admin/musicas/10/excluir">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-10-titulo">Excluir esta música?</h3>
+                <p><strong>Aperture</strong> de Harry Styles será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+
+        </main>
+        <!-- ==================== /VIEW: MÚSICAS ==================== -->
+
+    </div>
 </body>
+
 </html>

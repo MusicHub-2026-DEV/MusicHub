@@ -435,6 +435,16 @@
     color: var(--texto-suave);
 }
 
+.player-textos strong:hover {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.player-textos span:hover {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .player-centro {
     display: flex;
     flex-direction: column;
@@ -476,7 +486,7 @@
 
     background-color: #FFF;
     color: #000;
-    border-radius: 10px;
+    border-radius: 35%;
     font-size: 18px;
 }
 

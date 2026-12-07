@@ -7,21 +7,19 @@ public partial class Usuario
 {
     public int IdUsuario { get; set; }
 
-    public string Email { get; set; } = null!;
-
     public string Nome { get; set; } = null!;
+
+    public string Email { get; set; } = null!;
 
     public string Senha { get; set; } = null!;
 
-    public DateTime? DataCadastro { get; set; }
-
     public string? CaminhoFoto { get; set; }
 
-    public bool? Excluido { get; set; }
+    public DateTime DataCadastro { get; set; }
+
+    public bool Excluido { get; set; }
 
     public virtual Administrador? Administrador { get; set; }
-
-    public virtual ICollection<Pasta> Pasta { get; set; } = new List<Pasta>();
 
     public virtual ICollection<Playlist> Playlist { get; set; } = new List<Playlist>();
 

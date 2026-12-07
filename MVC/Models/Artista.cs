@@ -7,13 +7,19 @@ public partial class Artista
 {
     public int IdArtista { get; set; }
 
-    public string? Urlspotify { get; set; }
+    public string Nome { get; set; } = null!;
 
-    public string? Nome { get; set; }
+    public string? Biografia { get; set; }
+
+    public string? CaminhoFoto { get; set; }
+
+    public string? SpotifyId { get; set; }
+
+    public DateTime DataCadastro { get; set; }
+
+    public bool Excluido { get; set; }
 
     public virtual ICollection<Album> Album { get; set; } = new List<Album>();
-
-    public virtual ICollection<Musica> IdMusica { get; set; } = new List<Musica>();
 
     public virtual ICollection<Usuario> IdUsuario { get; set; } = new List<Usuario>();
 }

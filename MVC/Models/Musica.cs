@@ -7,17 +7,27 @@ public partial class Musica
 {
     public int IdMusica { get; set; }
 
-    public int? IdAlbum { get; set; }
+    public int IdAlbum { get; set; }
 
-    public string? Urlspotify { get; set; }
+    public string Nome { get; set; } = null!;
 
-    public string? Nome { get; set; }
+    public int NumeroFaixa { get; set; }
 
-    public virtual Album? IdAlbumNavigation { get; set; }
+    public int Duracao { get; set; }
 
-    public virtual ICollection<Artista> IdArtista { get; set; } = new List<Artista>();
+    public bool Explicito { get; set; }
 
-    public virtual ICollection<Playlist> IdPlaylist { get; set; } = new List<Playlist>();
+    public string? SpotifyId { get; set; }
+
+    public string? CaminhoAudio { get; set; }
+
+    public DateTime DataCadastro { get; set; }
+
+    public bool Excluido { get; set; }
+
+    public virtual Album IdAlbumNavigation { get; set; } = null!;
+
+    public virtual ICollection<PlaylistMusica> PlaylistMusica { get; set; } = new List<PlaylistMusica>();
 
     public virtual ICollection<Usuario> IdUsuario { get; set; } = new List<Usuario>();
 }

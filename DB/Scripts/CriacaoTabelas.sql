@@ -1,152 +1,177 @@
+DROP DATABASE IF EXISTS MusicHub;
+GO
+
+CREATE DATABASE IF NOT EXISTS MusicHub;
+GO
+
+CREATE DATABASE MusicHub;
+GO
+
+USE MusicHub;
+GO
+
 CREATE TABLE Usuario (
-    IdUsuario INT IDENTITY(1,1) PRIMARY KEY,
-    Email VARCHAR(150) NOT NULL UNIQUE,
-    Nome VARCHAR(50) NOT NULL,
-    Senha VARCHAR(255) NOT NULL,
-    DataCadastro DATETIME,
-    CaminhoFoto VARCHAR(255),
-    Excluido BIT
-    
+    IdUsuario     INT IDENTITY(1,1) NOT NULL,
+    Nome          VARCHAR(50)  NOT NULL,
+    Email         VARCHAR(150) NOT NULL,
+    Senha         VARCHAR(255) NOT NULL,
+    CaminhoFoto   VARCHAR(255) NULL,
+    DataCadastro  DATETIME2(0) NOT NULL CONSTRAINT DF_Usuario_DataCadastro DEFAULT SYSDATETIME(),
+    Excluido      BIT          NOT NULL CONSTRAINT DF_Usuario_Excluido DEFAULT 0,
+
+    CONSTRAINT PK_Usuario PRIMARY KEY (IdUsuario),
+    CONSTRAINT UQ_Usuario_Email UNIQUE (Email)
 );
- GO
+GO
 
 CREATE TABLE Administrador (
-    IdAdmin INT IDENTITY(1,1) PRIMARY KEY,
-    NivelAcesso INT NOT NULL,
-    DataPromocao DATE NOT NULL
+    IdAdmin       INT IDENTITY(1,1) NOT NULL,
+    IdUsuario     INT  NOT NULL,
+    NivelAcesso   INT  NOT NULL CONSTRAINT DF_Administrador_NivelAcesso DEFAULT 1,
+    DataPromocao  DATE NOT NULL CONSTRAINT DF_Administrador_DataPromocao DEFAULT CAST(SYSDATETIME() AS DATE),
+
+    CONSTRAINT PK_Administrador PRIMARY KEY (IdAdmin),
+    CONSTRAINT UQ_Administrador_IdUsuario UNIQUE (IdUsuario),
+    CONSTRAINT FK_Administrador_Usuario FOREIGN KEY (IdUsuario) REFERENCES Usuario (IdUsuario)
 );
- 
- GO
+GO
 
- CREATE TABLE Pasta(
-    IdPasta INT IDENTITY(1,1) PRIMARY KEY,
-      IdUsuario INT,
-    NomePasta VARCHAR(100),
-    DataCriacao DATETIME,
-    Excluido BIT
+CREATE TABLE Genero (
+    IdGenero  INT IDENTITY(1,1) NOT NULL,
+    Nome      VARCHAR(50) NOT NULL,
 
-    CONSTRAINT FK_Pasta_Usuario
-    FOREIGN KEY (IdUsuario)
-    REFERENCES Usuario (IdUsuario)
- );
+    CONSTRAINT PK_Genero PRIMARY KEY (IdGenero),
+    CONSTRAINT UQ_Genero_Nome UNIQUE (Nome)
+);
+GO
 
- GO
- CREATE TABLE Playlist(
-    IdPlaylist INT IDENTITY(1,1) PRIMARY KEY,
-    IdUsuario INT,
-    Nome VARCHAR(100),
-    Descricao VARCHAR(255),
-    DataCriacao DATETIME,
-    CaminhoFoto VARCHAR(255),
-    Publico BIT,
-    Excluido BIT
+CREATE TABLE Artista (
+    IdArtista     INT IDENTITY(1,1) NOT NULL,
+    Nome          VARCHAR(100)  NOT NULL,
+    Biografia     VARCHAR(1000) NULL,
+    CaminhoFoto   VARCHAR(255)  NULL,
+    SpotifyId     VARCHAR(30)   NULL,
+    DataCadastro  DATETIME2(0)  NOT NULL CONSTRAINT DF_Artista_DataCadastro DEFAULT SYSDATETIME(),
+    Excluido      BIT           NOT NULL CONSTRAINT DF_Artista_Excluido DEFAULT 0,
 
+    CONSTRAINT PK_Artista PRIMARY KEY (IdArtista)
+);
+GO
+CREATE UNIQUE INDEX UX_Artista_SpotifyId ON Artista (SpotifyId) WHERE SpotifyId IS NOT NULL;
+GO
+CREATE TABLE Album (
+    IdAlbum         INT IDENTITY(1,1) NOT NULL,
+    IdArtista       INT          NOT NULL,
+    IdGenero        INT          NOT NULL,
+    Nome            VARCHAR(120) NOT NULL,
+    Tipo            VARCHAR(20)  NOT NULL CONSTRAINT DF_Album_Tipo DEFAULT 'Album',
+    DataLancamento  DATE         NULL,
+    CaminhoCapa     VARCHAR(255) NULL,
+    SpotifyId       VARCHAR(30)  NULL,
+    Lancado         BIT          NOT NULL CONSTRAINT DF_Album_Lancado DEFAULT 0,
+    DataCadastro    DATETIME2(0) NOT NULL CONSTRAINT DF_Album_DataCadastro DEFAULT SYSDATETIME(),
+    Excluido        BIT          NOT NULL CONSTRAINT DF_Album_Excluido DEFAULT 0,
 
-    CONSTRAINT FK_Playlist_Usuario
-    FOREIGN KEY (IdUsuario)
-    REFERENCES Usuario (IdUsuario)
- );
+    CONSTRAINT PK_Album PRIMARY KEY (IdAlbum),
+    CONSTRAINT FK_Album_Artista FOREIGN KEY (IdArtista) REFERENCES Artista (IdArtista),
+    CONSTRAINT FK_Album_Genero  FOREIGN KEY (IdGenero)  REFERENCES Genero (IdGenero),
+    CONSTRAINT CK_Album_Tipo CHECK (Tipo IN ('Album', 'EP', 'Single', 'Coletanea'))
+);
+GO
 
+CREATE UNIQUE INDEX UX_Album_SpotifyId ON Album (SpotifyId) WHERE SpotifyId IS NOT NULL;
+GO
+CREATE TABLE Musica (
+    IdMusica      INT IDENTITY(1,1) NOT NULL,
+    IdAlbum       INT          NOT NULL,
+    Nome          VARCHAR(120) NOT NULL,
+    NumeroFaixa   INT          NOT NULL CONSTRAINT DF_Musica_NumeroFaixa DEFAULT 1,
+    Duracao       INT          NOT NULL,
+    Explicito     BIT          NOT NULL CONSTRAINT DF_Musica_Explicito DEFAULT 0,
+    SpotifyId     VARCHAR(30)  NULL,
+    CaminhoAudio  VARCHAR(255) NULL,
+    DataCadastro  DATETIME2(0) NOT NULL CONSTRAINT DF_Musica_DataCadastro DEFAULT SYSDATETIME(),
+    Excluido      BIT          NOT NULL CONSTRAINT DF_Musica_Excluido DEFAULT 0,
 
- GO
- CREATE TABLE Artista(
-    IdArtista INT IDENTITY(1,1) PRIMARY KEY,
-  
-    URLSpotify VARCHAR(255),
-    Nome VARCHAR(50),
-   
- );
+    CONSTRAINT PK_Musica PRIMARY KEY (IdMusica),
+    CONSTRAINT FK_Musica_Album FOREIGN KEY (IdAlbum) REFERENCES Album (IdAlbum),
+    CONSTRAINT CK_Musica_NumeroFaixa CHECK (NumeroFaixa > 0),
+    CONSTRAINT CK_Musica_Duracao CHECK (Duracao > 0),
+    CONSTRAINT CK_Musica_Fonte CHECK (
+        (SpotifyId IS NOT NULL AND CaminhoAudio IS NULL) OR
+        (SpotifyId IS NULL AND CaminhoAudio IS NOT NULL)
+    )
+);
+GO
 
- CREATE TABLE Album(
-    IdAlbum INT IDENTITY(1,1) PRIMARY KEY,
-    IdArtista INT,
-  
-    URLSpotify VARCHAR(255),
-    Nome VARCHAR(50),
+CREATE UNIQUE INDEX UX_Musica_SpotifyId ON Musica (SpotifyId) WHERE SpotifyId IS NOT NULL;
+GO
 
-    
-    CONSTRAINT FK_Album_Artista
-    FOREIGN KEY (IdArtista)
-    REFERENCES Artista (IdArtista)
-   
- );
+CREATE TABLE Playlist (
+    IdPlaylist   INT IDENTITY(1,1) NOT NULL,
+    IdUsuario    INT          NOT NULL,
+    Nome         VARCHAR(60)  NOT NULL,
+    Descricao    VARCHAR(150) NULL,
+    CaminhoFoto  VARCHAR(255) NULL,
+    Publico      BIT          NOT NULL CONSTRAINT DF_Playlist_Publico DEFAULT 0,
+    DataCriacao  DATETIME2(0) NOT NULL CONSTRAINT DF_Playlist_DataCriacao DEFAULT SYSDATETIME(),
+    Excluido     BIT          NOT NULL CONSTRAINT DF_Playlist_Excluido DEFAULT 0,
 
- GO
- CREATE TABLE Musica(
-    IdMusica INT IDENTITY(1,1) PRIMARY KEY,
-    IdAlbum INT,
-  
-    URLSpotify VARCHAR(255),
-    Nome VARCHAR(50),
+    CONSTRAINT PK_Playlist PRIMARY KEY (IdPlaylist),
+    CONSTRAINT FK_Playlist_Usuario FOREIGN KEY (IdUsuario) REFERENCES Usuario (IdUsuario)
+);
+GO
 
-    
-    CONSTRAINT FK_Musica_Album
-    FOREIGN KEY (IdAlbum)
-    REFERENCES Album (IdAlbum)
-   
- );
+CREATE TABLE PlaylistMusica (
+    IdPlaylist  INT          NOT NULL,
+    IdMusica    INT          NOT NULL,
+    DataAdicao  DATETIME2(0) NOT NULL CONSTRAINT DF_PlaylistMusica_DataAdicao DEFAULT SYSDATETIME(),
 
- GO
+    CONSTRAINT PK_PlaylistMusica PRIMARY KEY (IdPlaylist, IdMusica),
+    CONSTRAINT FK_PlaylistMusica_Playlist FOREIGN KEY (IdPlaylist) REFERENCES Playlist (IdPlaylist),
+    CONSTRAINT FK_PlaylistMusica_Musica   FOREIGN KEY (IdMusica)   REFERENCES Musica (IdMusica)
+);
+GO
 
-CREATE TABLE FavoritoAlbum(
-    IdUsuario INT,
-    IdAlbum INT,
-    PRIMARY KEY (IdUsuario, IdAlbum),
-    FOREIGN KEY (IdUsuario) REFERENCES Usuario(IdUsuario),
-    FOREIGN KEY (IdAlbum) REFERENCES Album(IdAlbum)
-)
-GO;
+CREATE TABLE FavoritoMusica (
+    IdUsuario  INT NOT NULL,
+    IdMusica   INT NOT NULL,
 
-CREATE TABLE FavoritoArtista(
-    IdUsuario INT,
-    IdArtista INT,
-    PRIMARY KEY (IdUsuario, IdArtista),
-    FOREIGN KEY (IdUsuario) REFERENCES Usuario(IdUsuario),
-    FOREIGN KEY (IdArtista) REFERENCES Artista(IdArtista)
-)
-GO;
+    CONSTRAINT PK_FavoritoMusica PRIMARY KEY (IdUsuario, IdMusica),
+    CONSTRAINT FK_FavoritoMusica_Usuario FOREIGN KEY (IdUsuario) REFERENCES Usuario (IdUsuario),
+    CONSTRAINT FK_FavoritoMusica_Musica  FOREIGN KEY (IdMusica)  REFERENCES Musica (IdMusica)
+);
+GO
 
-CREATE TABLE FavoritoMusica(
-    IdUsuario INT,
-    IdMusica INT,
-    PRIMARY KEY (IdUsuario, IdMusica),
-    FOREIGN KEY (IdUsuario) REFERENCES Usuario(IdUsuario),
-    FOREIGN KEY (IdMusica) REFERENCES Musica(IdMusica)
-)
-GO;
+CREATE TABLE FavoritoAlbum (
+    IdUsuario  INT NOT NULL,
+    IdAlbum    INT NOT NULL,
 
-CREATE TABLE FavoritoPlaylist(
-    IdUsuario INT,
-    IdPlaylist INT,
-    PRIMARY KEY (IdUsuario, IdPlaylist),
-    FOREIGN KEY (IdUsuario) REFERENCES Usuario(IdUsuario),
-    FOREIGN KEY (IdPlaylist) REFERENCES Playlist(IdPlaylist)
-)
-GO;
+    CONSTRAINT PK_FavoritoAlbum PRIMARY KEY (IdUsuario, IdAlbum),
+    CONSTRAINT FK_FavoritoAlbum_Usuario FOREIGN KEY (IdUsuario) REFERENCES Usuario (IdUsuario),
+    CONSTRAINT FK_FavoritoAlbum_Album   FOREIGN KEY (IdAlbum)   REFERENCES Album (IdAlbum)
+);
+GO
+CREATE TABLE FavoritoArtista (
+    IdUsuario  INT NOT NULL,
+    IdArtista  INT NOT NULL,
 
-CREATE TABLE PastaPlaylist(
-    IdPasta INT,
-    IdPlaylist INT,
-    PRIMARY KEY (IdPasta, IdPlaylist),
-    FOREIGN KEY (IdPasta) REFERENCES Pasta(IdPasta),
-    FOREIGN KEY (IdPlaylist) REFERENCES Playlist(IdPlaylist)
-)
-GO;
+    CONSTRAINT PK_FavoritoArtista PRIMARY KEY (IdUsuario, IdArtista),
+    CONSTRAINT FK_FavoritoArtista_Usuario FOREIGN KEY (IdUsuario) REFERENCES Usuario (IdUsuario),
+    CONSTRAINT FK_FavoritoArtista_Artista FOREIGN KEY (IdArtista) REFERENCES Artista (IdArtista)
+);
+GO
 
-CREATE TABLE PlaylistMusica(
-    IdPlaylist INT,
-    IdMusica INT,
-    PRIMARY KEY (IdMusica, IdPlaylist),
-    FOREIGN KEY (IdMusica) REFERENCES Musica(IdMusica),
-    FOREIGN KEY (IdPlaylist) REFERENCES Playlist(IdPlaylist)
-)
-GO;
+CREATE TABLE FavoritoPlaylist (
+    IdUsuario   INT NOT NULL,
+    IdPlaylist  INT NOT NULL,
 
-CREATE TABLE ArtistaMusica(
-    IdArtista INT,
-    IdMusica INT,
-    PRIMARY KEY (IdArtista, IdMusica),
-    FOREIGN KEY (IdArtista) REFERENCES Artista(IdArtista),
-    FOREIGN KEY (IdMusica) REFERENCES Musica(IdMusica)
-)
-GO;
+    CONSTRAINT PK_FavoritoPlaylist PRIMARY KEY (IdUsuario, IdPlaylist),
+    CONSTRAINT FK_FavoritoPlaylist_Usuario  FOREIGN KEY (IdUsuario)  REFERENCES Usuario (IdUsuario),
+    CONSTRAINT FK_FavoritoPlaylist_Playlist FOREIGN KEY (IdPlaylist) REFERENCES Playlist (IdPlaylist)
+);
+GO
+
+INSERT INTO Genero (Nome) VALUES
+    ('Rock'), ('Pop'), ('Hip-hop'), ('Eletrônica'), ('Latina'), ('Country'), ('Outros');
+GO

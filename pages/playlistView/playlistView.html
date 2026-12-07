@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noites de Synth - Music Hub</title>
+
+    <link rel="shortcut icon" href="../../Assets/Images/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="../../Assets/css/base.css">
+    <link rel="stylesheet" href="../../Assets/css/components.css">
+    <link rel="stylesheet" href="playlistView.css">
+</head>
+
+<body>
+    <header class="cabecalho">
+        <a href="../home/home.html">
+            <img src="../../Assets/Images/logo.png" alt="Music Hub" class="logo">
+        </a>
+
+        <nav class="menu">
+            <a href="../home/home.html">Home</a>
+            <a href="../playlists/playlists.html" class="ativo">Playlists</a>
+            <a href="../descobrir/descobrir.html">Descobrir</a>
+            <a href="../artistas/artistas.html">Artistas</a>
+        </nav>
+
+        <div class="busca">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21 21-4.34-4.34" />
+                <circle cx="11" cy="11" r="8" />
+            </svg>
+            <input type="text" placeholder="Buscar músicas, artistas...">
+        </div>
+
+        <span></span>
+
+        <a href="../login/login.html" class="btn-entrar">Entrar</a>
+    </header>
+
+    <section class="hero">
+        <!-- fundo: a própria capa desfocada + bolas roxas -->
+        <div class="fundo" aria-hidden="true">
+            <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="" class="fundo-capa">
+            <span class="bola b1"></span>
+            <span class="bola b2"></span>
+        </div>
+
+        <div class="container hero-conteudo">
+            <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="Capa da playlist Noites de Synth" class="capa">
+
+            <div class="hero-texto">
+                <a href="../playlists/playlists.html" class="voltar">
+                    <i class="fa-solid fa-arrow-left"></i> Minhas playlists
+                </a>
+
+                <span class="etiqueta"><i class="fa-solid fa-earth-americas"></i> Playlist pública</span>
+
+                <h1>Noites de Synth</h1>
+
+                <p class="descricao">Psicodelia e sintetizadores para dirigir de madrugada.</p>
+
+                <p class="meta">
+                    <span class="avatar"><i class="fa-solid fa-user"></i></span>
+                    <strong>Você</strong>
+                    <span>8 músicas</span>
+                    <span>31 min</span>
+                    <span>Criada em 28 nov. 2026</span>
+                </p>
+
+                <div class="acoes">
+                    <button type="button" class="btn-play" aria-label="Tocar playlist">
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                    <button type="button" class="btn-icone" aria-label="Modo aleatório" title="Modo aleatório">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                    <a href="#" class="btn btn-secundario btn-acao">
+                        <i class="fa-solid fa-pen"></i> Editar
+                    </a>
+                    <button type="button" class="btn-icone btn-excluir" aria-label="Excluir playlist" title="Excluir playlist">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="container">
+        <section class="secao revelar">
+            <div class="barra-ferramentas">
+                <h2>Músicas</h2>
+
+                <div class="ferramentas">
+                    <div class="busca busca-faixas">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m21 21-4.34-4.34" />
+                            <circle cx="11" cy="11" r="8" />
+                        </svg>
+                        <input type="text" id="busca-faixa" placeholder="Buscar nesta playlist">
+                    </div>
+
+                    <a href="../descobrir/descobrir.html" class="btn btn-primario btn-acao">
+                        <i class="fa-solid fa-plus"></i> Adicionar músicas
+                    </a>
+                </div>
+            </div>
+
+            <div class="tabela-container">
+                <table class="tabela-musicas">
+                    <thead>
+                        <tr>
+                            <th class="col-numero">#</th>
+                            <th>Título</th>
+                            <th class="col-album">Álbum</th>
+                            <th class="col-data">Adicionada em</th>
+                            <th class="col-duracao"><i class="fa-regular fa-clock" aria-label="Duração"></i></th>
+                            <th class="col-acoes"></th>
+                        </tr>
+                    </thead>
+                    <!-- no MVC: um <tr> para cada música da playlist -->
+                    <tbody>
+                        <tr>
+                            <td class="col-numero">
+                                <span class="numero">1</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Borderline"><i class="fa-solid fa-play"></i></button>
+                            </td>
+                            <td>
+                                <div class="faixa">
+                                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                                    <div>
+                                        <strong>Borderline</strong>
+                                        <span>Tame Impala</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">The Slow Rush</td>
+                            <td class="col-data">28 nov. 2026</td>
+                            <td class="col-duracao">3:57</td>
+                            <td class="col-acoes">
+                                <button type="button" class="faixa-remover" aria-label="Remover Borderline da playlist" title="Remover da playlist">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">
+                                <span class="numero">2</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Lost in Yesterday"><i class="fa-solid fa-play"></i></button>
+                            </td>
+                            <td>
+                                <div class="faixa">
+                                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                                    <div>
+                                        <strong>Lost in Yesterday</strong>
+                                        <span>Tame Impala</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">The Slow Rush</td>
+                            <td class="col-data">28 nov. 2026</td>
+                            <td class="col-duracao">4:09</td>
+                            <td class="col-acoes">
+                                <button type="button" class="faixa-remover" aria-label="Remover Lost in Yesterday da playlist" title="Remover da playlist">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">
+                                <span class="numero">3</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar One More Year"><i class="fa-solid fa-play"></i></button>
+                            </td>
+                            <td>
+                                <div class="faixa">
+                                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                                    <div>
+                                        <strong>One More Year</strong>
+                                        <span>Tame Impala</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">The Slow Rush</td>
+                            <td class="col-data">28 nov. 2026</td>
+                            <td class="col-duracao">5:27</td>
+                            <td class="col-acoes">
+                                <button type="button" class="faixa-remover" aria-label="Remover One More Year da playlist" title="Remover da playlist">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">
+                                <span class="numero">4</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar 505"><i class="fa-solid fa-play"></i></button>
+                            </td>
+                            <td>
+                                <div class="faixa">
+                                    <img src="../../Assets/Images/arctic monkeys 1.svg" alt="">
+                                    <div>
+                                        <strong>505</strong>
+                                        <span>Arctic Monkeys</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">Favourite Worst Nightmare</td>
+                            <td class="col-data">29 nov. 2026</td>
+                            <td class="col-duracao">4:13</td>
+                            <td class="col-acoes">
+                                <button type="button" class="faixa-remover" aria-label="Remover 505 da playlist" title="Remover da playlist">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">
+                                <span class="numero">5</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar See You Again"><i class="fa-solid fa-play"></i></button>
+                            </td>
+                            <td>
+                                <div class="faixa">
+                                    <img src="../../Assets/Images/flowerBoyAlbumImage.jpg" alt="">
+                                    <div>
+                                        <strong>See You Again</strong>
+                                        <span>Tyler, The Creator</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">Flower Boy</td>
+                            <td class="col-data">30 nov. 2026</td>
+                            <td class="col-duracao">3:00</td>
+                            <td class="col-acoes">
+                                <button type="button" class="faixa-remover" aria-label="Remover See You Again da playlist" title="Remover da playlist">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">
+                                <span class="numero">6</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Come Together"><i class="fa-solid fa-play"></i></button>
+                            </td>
+                            <td>
+                                <div class="faixa">
+                                    <img src="../../Assets/Images/download 1.svg" alt="">
+                                    <div>
+                                        <strong>Come Together</strong>
+                                        <span>The Beatles</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">Abbey Road</td>
+                            <td class="col-data">01 dez. 2026</td>
+                            <td class="col-duracao">4:19</td>
+                            <td class="col-acoes">
+                                <button type="button" class="faixa-remover" aria-label="Remover Come Together da playlist" title="Remover da playlist">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">
+                                <span class="numero">7</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Out West"><i class="fa-solid fa-play"></i></button>
+                            </td>
+                            <td>
+                                <div class="faixa">
+                                    <img src="../../Assets/Images/Travis Scott- Jackboys Debuts %231 On Billboard 1.svg" alt="">
+                                    <div>
+                                        <strong>Out West</strong>
+                                        <span>JACKBOYS, Travis Scott</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">JACKBOYS</td>
+                            <td class="col-data">02 dez. 2026</td>
+                            <td class="col-duracao">2:37</td>
+                            <td class="col-acoes">
+                                <button type="button" class="faixa-remover" aria-label="Remover Out West da playlist" title="Remover da playlist">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-numero">
+                                <span class="numero">8</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Aperture"><i class="fa-solid fa-play"></i></button>
+                            </td>
+                            <td>
+                                <div class="faixa">
+                                    <img src="../../Assets/Images/Imgs para home/top10.jpg" alt="">
+                                    <div>
+                                        <strong>Aperture</strong>
+                                        <span>Harry Styles</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">Aperture</td>
+                            <td class="col-data">03 dez. 2026</td>
+                            <td class="col-duracao">3:35</td>
+                            <td class="col-acoes">
+                                <button type="button" class="faixa-remover" aria-label="Remover Aperture da playlist" title="Remover da playlist">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="vazio" hidden>
+                <i class="fa-solid fa-compact-disc"></i>
+                <h3>Nenhuma música encontrada</h3>
+                <p>Tente buscar por outro nome ou artista.</p>
+            </div>
+        </section>
+
+        <section class="secao revelar">
+            <div class="barra-ferramentas">
+                <h2>Suas outras playlists</h2>
+                <a href="../playlists/playlists.html" class="ver-todas">Ver todas <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="cards-grid">
+                <a href="playlistView.html?id=2" class="card-simples">
+                    <img src="../../Assets/Images/arctic monkeys 1.svg" alt="">
+                    <div class="textos"><h3>Rock pra Acordar</h3><p>31 músicas</p></div>
+                </a>
+                <a href="playlistView.html?id=3" class="card-simples">
+                    <img src="../../Assets/Images/flowerBoyAlbumImage.jpg" alt="">
+                    <div class="textos"><h3>Flores no Fone</h3><p>18 músicas</p></div>
+                </a>
+                <a href="playlistView.html?id=4" class="card-simples">
+                    <img src="../../Assets/Images/The dropout bear 1.svg" alt="">
+                    <div class="textos"><h3>Old School Rap</h3><p>40 músicas</p></div>
+                </a>
+                <a href="playlistView.html?id=8" class="card-simples">
+                    <img src="../../Assets/Images/download 1.svg" alt="">
+                    <div class="textos"><h3>Clássicos</h3><p>52 músicas</p></div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <div class="container rodape-topo">
+            <div class="rodape-marca">
+                <img src="../../Assets/Images/logo.png" alt="Music Hub">
+                <p>Músicas que fazem sentido juntas.</p>
+            </div>
+
+            <nav class="rodape-coluna">
+                <h6>Music Hub</h6>
+                <a href="#">Quem somos</a>
+                <a href="#">Fale conosco</a>
+                <a href="#">Central de ajuda</a>
+            </nav>
+
+            <nav class="rodape-coluna">
+                <h6>Comunidade</h6>
+                <a href="#">Baixar o app</a>
+                <a href="#">Artistas independentes</a>
+                <a href="#">Espaço para criadores</a>
+            </nav>
+        </div>
+
+        <div class="container rodape-base">
+            <p>© 2026 Music Hub</p>
+            <nav>
+                <a href="#">Acessibilidade</a>
+                <a href="#">Política de privacidade</a>
+                <a href="#">Termos e condições</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="playlistView.js"></script>
+</body>
+
+</html>

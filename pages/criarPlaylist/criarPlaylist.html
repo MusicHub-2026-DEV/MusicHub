@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar playlist - Music Hub</title>
+
+    <link rel="stylesheet" href="../../Assets/css/base.css">
+    <link rel="stylesheet" href="../../Assets/css/components.css">
+    <link rel="stylesheet" href="criarPlaylist.css">
+    <link rel="shortcut icon" href="../../Assets/Images/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+
+<body>
+
+    <header class="cabecalho">
+        <a href="../home/home.html">
+            <img src="../../Assets/Images/logo.png" alt="Music Hub" class="logo">
+        </a>
+
+        <nav class="menu">
+            <a href="../home/home.html">Home</a>
+            <a href="../playlists/playlists.html" class="ativo">Playlists</a>
+            <a href="../descobrir/descobrir.html">Descobrir</a>
+            <a href="../artistas/artistas.html">Artistas</a>
+        </nav>
+
+        <div class="busca">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21 21-4.34-4.34" />
+                <circle cx="11" cy="11" r="8" />
+            </svg>
+            <input type="text" placeholder="Search">
+        </div>
+
+        <span></span>
+
+        <a href="../login/login.html" class="btn-entrar">Entrar</a>
+    </header>
+
+    <main>
+        <!-- ================= TOPO: capa, nome e ações ================= -->
+        <section class="pl-topo">
+            <div class="pl-fundo" id="plFundo" aria-hidden="true"></div>
+
+            <h3>Nova playlist</h3>
+
+            <!-- A capa inteira é um botão que abre o seletor de arquivo -->
+            <button type="button" class="pl-capa" id="btnCapa" aria-label="Alterar foto de capa da playlist">
+                <img id="capaImg" alt="Capa da playlist" hidden>
+                <span class="pl-capa-vazia" id="capaVazia">
+                    <i class="fa-solid fa-music"></i>
+                </span>
+                <span class="pl-capa-overlay">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Alterar foto</span>
+                </span>
+            </button>
+            <input type="file" id="inputCapa" accept="image/png, image/jpeg, image/webp" hidden>
+
+            <button type="button" class="pl-remover-capa" id="btnRemoverCapa" hidden>
+                <i class="fa-solid fa-trash-can"></i> Remover foto
+            </button>
+            <p class="pl-erro" id="erroCapa" role="alert" hidden></p>
+
+            <input type="text" class="pl-nome" id="nomePlaylist" placeholder="Nome da playlist" maxlength="60"
+                aria-label="Nome da playlist">
+            <input type="text" class="pl-descricao" id="descPlaylist" placeholder="Adicione uma descrição (opcional)"
+                maxlength="150" aria-label="Descrição da playlist">
+
+            <p class="pl-resumo" id="resumo">0 músicas</p>
+
+            <div class="pl-acoes">
+                <button type="button" class="btn btn-primario pl-btn-salvar" id="btnSalvar">
+                    <i class="fa-solid fa-check"></i> Salvar playlist
+                </button>
+                <a href="../playlists/playlists.html" class="btn btn-secundario pl-btn-cancelar">Cancelar</a>
+            </div>
+        </section>
+
+        <div class="container">
+
+            <!-- ================= MÚSICAS DA PLAYLIST ================= -->
+            <section class="pl-secao">
+                <div class="secao-cabecalho">
+                    <h2>Músicas da playlist</h2>
+                </div>
+
+                <div class="tabela-container">
+                    <table class="tabela-musicas">
+                        <thead>
+                            <tr>
+                                <th class="col-numero">#</th>
+                                <th>Título</th>
+                                <th class="col-duracao">Duração</th>
+                                <th class="col-acao"><span class="sr-only">Remover</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaPlaylist"></tbody>
+                    </table>
+
+                    <div class="pl-vazio" id="vazioPlaylist">
+                        <i class="fa-solid fa-compact-disc"></i>
+                        <p>Sua playlist está vazia. Adicione músicas abaixo.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ADICIONAR MÚSICAS ================= -->
+            <section class="pl-secao">
+                <div class="secao-cabecalho">
+                    <h2>Adicionar músicas</h2>
+                </div>
+
+                <div class="busca pl-busca">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m21 21-4.34-4.34" />
+                        <circle cx="11" cy="11" r="8" />
+                    </svg>
+                    <input type="text" id="buscaMusica" placeholder="Buscar músicas ou artistas..."
+                        aria-label="Buscar músicas para adicionar">
+                </div>
+
+                <div class="tabela-container">
+                    <table class="tabela-musicas">
+                        <tbody id="listaBusca"></tbody>
+                    </table>
+
+                    <div class="pl-vazio" id="vazioBusca" hidden>
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <p>Nenhuma música encontrada.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Aviso rápido (toast) -->
+    <div class="pl-toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="criarPlaylist.js"></script>
+</body>
+
+</html>

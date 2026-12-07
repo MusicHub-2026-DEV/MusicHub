@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tame Impala - Music Hub</title>
+
+    <link rel="shortcut icon" href="../../Assets/Images/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="../../Assets/css/base.css">
+    <link rel="stylesheet" href="../../Assets/css/components.css">
+    <link rel="stylesheet" href="artistaView.css">
+</head>
+
+<body>
+    <header class="cabecalho">
+        <a href="../home/home.html">
+            <img src="../../Assets/Images/logo.png" alt="Music Hub" class="logo">
+        </a>
+
+        <nav class="menu">
+            <a href="../home/home.html">Home</a>
+            <a href="../playlists/playlists.html">Playlists</a>
+            <a href="../descobrir/descobrir.html">Descobrir</a>
+            <a href="../artistas/artistas.html" class="ativo">Artistas</a>
+        </nav>
+
+        <div class="busca">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21 21-4.34-4.34" />
+                <circle cx="11" cy="11" r="8" />
+            </svg>
+            <input type="text" placeholder="Buscar músicas, artistas...">
+        </div>
+
+        <span></span>
+
+        <a href="../login/login.html" class="btn-entrar">Entrar</a>
+    </header>
+
+    <!-- MVC: image, name and numbers come from the artist -->
+    <section class="artist-hero">
+        <img class="artist-banner" src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="" aria-hidden="true">
+
+        <div class="container artist-title">
+            <small>Artista</small>
+            <h1>Tame Impala</h1>
+            <p><strong>2 mi seguidores</strong> · 100 mi ouvintes mensais</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <section class="artist-intro">
+            <p>Projeto psicodélico do australiano Kevin Parker, que mistura guitarras, sintetizadores e muito eco.</p>
+
+            <div class="artist-actions">
+                <button type="button" class="btn btn-primario">
+                    <i class="fa-solid fa-play"></i> Ouvir
+                </button>
+                <button type="button" class="btn btn-secundario btn-follow" aria-pressed="false">
+                    <i class="fa-solid fa-plus"></i> <span>Seguir</span>
+                </button>
+            </div>
+        </section>
+
+        <div class="artist-columns">
+            <section class="revelar">
+                <h2>Populares</h2>
+
+                <!-- MVC: one <li> per top track of the artist -->
+                <ol class="top-tracks">
+                    <li>
+                        <span class="track-number">1</span>
+                        <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                        <strong>The Less I Know the Better</strong>
+                        <span class="track-plays">1,9 bi</span>
+                        <span class="track-duration">3:36</span>
+                    </li>
+                    <li>
+                        <span class="track-number">2</span>
+                        <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                        <strong>Let It Happen</strong>
+                        <span class="track-plays">980 mi</span>
+                        <span class="track-duration">7:47</span>
+                    </li>
+                    <li>
+                        <span class="track-number">3</span>
+                        <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                        <strong>Borderline</strong>
+                        <span class="track-plays">540 mi</span>
+                        <span class="track-duration">3:57</span>
+                    </li>
+                    <li>
+                        <span class="track-number">4</span>
+                        <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                        <strong>Feels Like We Only Go Backwards</strong>
+                        <span class="track-plays">870 mi</span>
+                        <span class="track-duration">3:12</span>
+                    </li>
+                    <li>
+                        <span class="track-number">5</span>
+                        <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                        <strong>Eventually</strong>
+                        <span class="track-plays">610 mi</span>
+                        <span class="track-duration">5:19</span>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="revelar">
+                <h2>Sobre</h2>
+
+                <article class="about">
+                    <p>Começou em Perth, em 2007, como projeto de quarto: Kevin Parker escreve, grava e produz
+                        quase tudo sozinho. No palco, vira uma banda completa.</p>
+
+                    <ul class="about-stats">
+                        <li><strong>100 mi</strong><span>ouvintes mensais</span></li>
+                        <li><strong>2 milhões</strong><span>seguidores</span></li>
+                        <li><strong>#19</strong><span>no Mundo</span></li>
+                    </ul>
+                </article>
+            </section>
+        </div>
+
+        <section class="secao revelar">
+            <h2 class="discography-title">Discografia</h2>
+
+            <!-- MVC: one card per album of the artist -->
+            <div class="cards-grid">
+                <a href="../albumView/albumView.html" class="card-simples">
+                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                    <div class="textos">
+                        <h3>The Slow Rush</h3>
+                        <p>2020 · Álbum</p>
+                    </div>
+                </a>
+                <a href="../albumView/albumView.html" class="card-simples">
+                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                    <div class="textos">
+                        <h3>Currents</h3>
+                        <p>2015 · Álbum</p>
+                    </div>
+                </a>
+                <a href="../albumView/albumView.html" class="card-simples">
+                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                    <div class="textos">
+                        <h3>Lonerism</h3>
+                        <p>2012 · Álbum</p>
+                    </div>
+                </a>
+                <a href="../albumView/albumView.html" class="card-simples">
+                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                    <div class="textos">
+                        <h3>Innerspeaker</h3>
+                        <p>2010 · Álbum</p>
+                    </div>
+                </a>
+                <a href="../albumView/albumView.html" class="card-simples">
+                    <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                    <div class="textos">
+                        <h3>Borderline</h3>
+                        <p>2019 · Single</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <div class="container rodape-topo">
+            <div class="rodape-marca">
+                <img src="../../Assets/Images/logo.png" alt="Music Hub">
+                <p>Músicas que fazem sentido juntas.</p>
+            </div>
+
+            <nav class="rodape-coluna">
+                <h6>Music Hub</h6>
+                <a href="#">Quem somos</a>
+                <a href="#">Fale conosco</a>
+                <a href="#">Central de ajuda</a>
+            </nav>
+
+            <nav class="rodape-coluna">
+                <h6>Comunidade</h6>
+                <a href="#">Baixar o app</a>
+                <a href="#">Artistas independentes</a>
+                <a href="#">Espaço para criadores</a>
+            </nav>
+        </div>
+
+        <div class="container rodape-base">
+            <p>© 2026 Music Hub</p>
+            <nav>
+                <a href="#">Acessibilidade</a>
+                <a href="#">Política de privacidade</a>
+                <a href="#">Termos e condições</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="artistaView.js"></script>
+</body>
+
+</html>

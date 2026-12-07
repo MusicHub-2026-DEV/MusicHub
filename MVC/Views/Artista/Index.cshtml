@@ -1,0 +1,102 @@
+@model ArtistaViewModel
+@{
+    ViewData["Title"] = Model.Artist.Nome;
+    ViewData["ActiveMenu"] = "Artistas";
+
+    const string fallbackImage = "/images/user.svg";
+    var photo = Model.Artist.CaminhoFoto ?? fallbackImage;
+    var followersCount = Model.Followers.ToString("N0", new System.Globalization.CultureInfo("pt-BR"));
+    var followersLabel = Model.Followers == 1 ? "seguidor" : "seguidores";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/artista.css" asp-append-version="true" />
+}
+
+<section class="artist-hero">
+    <img class="artist-banner" src="@photo" alt="" aria-hidden="true">
+
+    <div class="container artist-title">
+        <small>Artista</small>
+        <h1>@Model.Artist.Nome</h1>
+        <p><strong>@followersCount @followersLabel</strong></p>
+    </div>
+</section>
+
+<main class="container">
+    <section class="artist-intro">
+        <div class="artist-actions">
+            <button type="button" class="btn btn-primario">
+                <i class="fa-solid fa-play"></i> Ouvir
+            </button>
+            <button type="button" class="btn btn-secundario btn-follow" aria-pressed="false">
+                <i class="fa-solid fa-plus"></i> <span>Seguir</span>
+            </button>
+        </div>
+    </section>
+
+    <div class="artist-columns">
+        <section class="revelar">
+            <h2>Populares</h2>
+
+            @if (Model.TopTracks.Count == 0)
+            {
+                <p>Nenhuma música lançada ainda.</p>
+            }
+            else
+            {
+                <ol class="top-tracks">
+                    @for (var i = 0; i < Model.TopTracks.Count; i++)
+                    {
+                        var track = Model.TopTracks[i];
+                        <li>
+                            <span class="track-number">@(i + 1)</span>
+                            <img src="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
+                            <strong>@track.Nome</strong>
+                            <span class="track-duration">@(track.Duracao / 60):@((track.Duracao % 60).ToString("00"))</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+
+        <section class="revelar">
+            <h2>Sobre</h2>
+
+            <article class="about">
+                @if (!string.IsNullOrWhiteSpace(Model.Artist.Biografia))
+                {
+                    <p>@Model.Artist.Biografia</p>
+                }
+
+                <ul class="about-stats">
+                    <li><strong>@followersCount</strong><span>@followersLabel</span></li>
+                </ul>
+            </article>
+        </section>
+    </div>
+
+    @if (Model.Albums.Count > 0)
+    {
+        <section class="secao revelar">
+            <h2 class="discography-title">Discografia</h2>
+
+            <div class="cards-grid">
+                @foreach (var album in Model.Albums)
+                {
+                    <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">
+                        <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
+                        <div class="textos">
+                            <h3>@album.Nome</h3>
+                            <p>@(album.DataLancamento?.Year.ToString() ?? "—") · @album.Tipo</p>
+                        </div>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+</main>
+
+@section Scripts {
+    <script src="~/js/artista.js" asp-append-version="true"></script>
+}

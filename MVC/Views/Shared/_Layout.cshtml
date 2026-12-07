@@ -1,49 +1,80 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MusicHub</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/MusicHub.styles.css" asp-append-version="true" />
+    <title>@ViewData["Title"] - Music Hub</title>
+    <link rel="shortcut icon" href="~/images/logo.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
+@{
+    var activeMenu = ViewData["ActiveMenu"] as string;
+}
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MusicHub</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <header class="cabecalho">
+        <a asp-controller="Home" asp-action="Index">
+            <img src="~/images/logo.png" alt="Music Hub" class="logo">
+        </a>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - MusicHub - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        @* pages not migrated to MVC yet point to # *@
+        <nav class="menu">
+            <a asp-controller="Home" asp-action="Index" class="@(activeMenu == "Home" ? "ativo" : null)">Home</a>
+            <a href="#" class="@(activeMenu == "Playlists" ? "ativo" : null)">Playlists</a>
+            <a href="#" class="@(activeMenu == "Descobrir" ? "ativo" : null)">Descobrir</a>
+            <a href="#" class="@(activeMenu == "Artistas" ? "ativo" : null)">Artistas</a>
+        </nav>
+
+        <div class="busca">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21 21-4.34-4.34" />
+                <circle cx="11" cy="11" r="8" />
+            </svg>
+            <input type="text" placeholder="Buscar músicas, artistas...">
+        </div>
+
+        <span></span>
+
+        <a asp-controller="Login" asp-action="Index" class="btn-entrar">Entrar</a>
+    </header>
+
+    @RenderBody()
+
+    <footer class="rodape">
+        <div class="container rodape-topo">
+            <div class="rodape-marca">
+                <img src="~/images/logo.png" alt="Music Hub">
+                <p>Músicas que fazem sentido juntas.</p>
+            </div>
+
+            <nav class="rodape-coluna">
+                <h6>Music Hub</h6>
+                <a href="#">Quem somos</a>
+                <a href="#">Fale conosco</a>
+                <a href="#">Central de ajuda</a>
+            </nav>
+
+            <nav class="rodape-coluna">
+                <h6>Comunidade</h6>
+                <a href="#">Baixar o app</a>
+                <a href="#">Artistas independentes</a>
+                <a href="#">Espaço para criadores</a>
+            </nav>
+        </div>
+
+        <div class="container rodape-base">
+            <p>© 2026 Music Hub</p>
+            <nav>
+                <a href="#">Acessibilidade</a>
+                <a href="#">Política de privacidade</a>
+                <a href="#">Termos e condições</a>
+            </nav>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

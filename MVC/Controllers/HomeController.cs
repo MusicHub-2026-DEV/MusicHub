@@ -1,19 +1,44 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MusicHub.Data;
 using MusicHub.Models;
 
 namespace MusicHub.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly AppDbContext _context;
+
+    public HomeController(AppDbContext context)
     {
-        return View();
+        _context = context;
     }
 
-    public IActionResult Privacy()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var albums = _context.Album
+            .AsNoTracking()
+            .Include(a => a.IdArtistaNavigation)
+            .Where(a => a.Lancado && !a.Excluido);
+
+        var model = new HomeViewModel
+        {
+            TopTracks = await _context.Musica
+                .AsNoTracking()
+                .Include(m => m.IdAlbumNavigation)
+                .ThenInclude(a => a.IdArtistaNavigation)
+                .Where(m => !m.Excluido && m.IdAlbumNavigation.Lancado && !m.IdAlbumNavigation.Excluido)
+                .OrderByDescending(m => m.IdUsuario.Count)
+                .Take(10)
+                .ToListAsync(),
+
+            Trending = await albums.OrderByDescending(a => a.IdUsuario.Count).Take(4).ToListAsync(),
+
+            Releases = await albums.OrderByDescending(a => a.DataLancamento).Take(4).ToListAsync()
+        };
+
+        return View(model);
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

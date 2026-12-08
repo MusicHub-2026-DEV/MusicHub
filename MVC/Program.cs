@@ -23,7 +23,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = "/Login/Index";
-        options.AccessDeniedPath = "Login/AcessoNegado";
+        options.AccessDeniedPath = "/Login/AcessoNegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(5);
         options.SlidingExpiration = true;
     });

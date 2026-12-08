@@ -353,17 +353,6 @@
     color: var(--texto-fraco);
 }
 
-.selo-plano {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 600;
-}
-.selo-plano.premium { background-color: rgba(113, 40, 204, 0.22); color: #B58AF0; }
-.selo-plano.gratuito { background-color: rgba(138, 138, 138, 0.18); color: var(--texto-suave); }
-
 .selo-status {
     display: inline-flex;
     align-items: center;
@@ -414,7 +403,7 @@
     .tabela-usuarios td { padding: 0; border: 0; }
     .col-usuario { order: 1; flex: 1 1 calc(100% - 90px); min-width: 0; }
     .col-acoes { order: 2; flex: none; }
-    .col-plano, .col-status { order: 3; flex: none; font-size: 0.8rem; }
+    .col-status { order: 3; flex: none; font-size: 0.8rem; }
     .usuario-celula { min-width: 0; }
     .usuario-celula strong { max-width: 100%; }
 }

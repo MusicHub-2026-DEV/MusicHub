@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Mardy Bum - Music Hub</title>
 
     <link rel="stylesheet" href="../../Assets/css/base.css">
     <link rel="stylesheet" href="../../Assets/css/components.css">
@@ -40,11 +40,16 @@
         <a href="../login/login.html" class="btn-entrar">Entrar</a>
     </header>
 
-    <div class="bg-blur"></div>
+    <div class="bg-blur" id="fundoBlur"></div>
 
     <main class="album-container">
-        <img src="../../Assets/Images/wpstwianAlbumImage.svg" alt="Capa do Álbum" class="album-cover">
+        <img src="../../Assets/Images/wpstwianAlbumImage.svg" alt="Capa do álbum" class="album-cover" id="capaAlbum">
     </main>
+
+    <!-- Embed do Spotify: criado pelo JS só quando a faixa usa fonte "spotify" -->
+    <aside class="spotify-embed" id="spotifyEmbed" aria-label="Player do Spotify" hidden>
+        <div id="spotifyAlvo"></div>
+    </aside>
 
     <footer class="player">
         <div class="player-musica">
@@ -57,7 +62,7 @@
 
         <div class="player-centro">
             <div class="player-controles">
-                <button class="player-btn ativo" aria-label="Aleatório"><i class="fa-solid fa-shuffle"></i></button>
+                <button class="player-btn" aria-label="Aleatório" aria-pressed="false"><i class="fa-solid fa-shuffle"></i></button>
                 <button class="player-btn" aria-label="Anterior"><i class="fa-solid fa-backward-step"></i></button>
                 <button class="player-btn player-pular" aria-label="Voltar 5 segundos">
                     <i class="fa-solid fa-rotate-left"></i><span>5</span>
@@ -67,7 +72,7 @@
                     <i class="fa-solid fa-rotate-right"></i><span>5</span>
                 </button>
                 <button class="player-btn" aria-label="Próxima"><i class="fa-solid fa-forward-step"></i></button>
-                <button class="player-btn ativo" aria-label="Repetir"><i class="fa-solid fa-repeat"></i></button>
+                <button class="player-btn" aria-label="Repetir" aria-pressed="false"><i class="fa-solid fa-repeat"></i></button>
             </div>
 
             <div class="player-progresso">
@@ -83,6 +88,9 @@
         </div>
     </footer>
 
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="reproducao.js"></script>
 </body>
 
 </html>

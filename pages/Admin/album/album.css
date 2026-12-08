@@ -203,9 +203,8 @@
     border-radius: 50%;
     background-color: currentColor;
 }
-.selo-status.publicado { background-color: rgba(74, 222, 128, 0.14); color: #4ADE80; }
-.selo-status.revisao { background-color: rgba(250, 204, 21, 0.14); color: #FACC15; }
-.selo-status.rascunho { background-color: rgba(138, 138, 138, 0.18); color: var(--texto-suave); }
+.selo-status.lancado { background-color: rgba(74, 222, 128, 0.14); color: #4ADE80; }
+.selo-status.nao-lancado { background-color: rgba(138, 138, 138, 0.18); color: var(--texto-suave); }
 
 .col-acoes { text-align: right; white-space: nowrap; }
 

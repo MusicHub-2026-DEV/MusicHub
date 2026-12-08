@@ -199,54 +199,9 @@
                                 </div>
 
                                 <div class="form-campo">
-                                    <label for="gravadora">Gravadora</label>
-                                    <input class="form-controle" type="text" id="gravadora" name="Gravadora" maxlength="80" placeholder="Ex.: Columbia Records">
-                                    <span class="form-erro" data-valmsg-for="Gravadora"></span>
-                                </div>
-
-                                <fieldset class="form-campo form-campo-cheio">
-                                    <legend>Clima do álbum</legend>
-                                    <p class="form-dica">Ajuda na recomendação por vibe na página inicial.</p>
-                                    <div class="chips-opcoes">
-                                    <label class="chip-opcao">
-                                        <input type="checkbox" name="Climas" value="alegre">
-                                        <span>Alegre</span>
-                                    </label>
-                                    <label class="chip-opcao">
-                                        <input type="checkbox" name="Climas" value="triste">
-                                        <span>Triste</span>
-                                    </label>
-                                    <label class="chip-opcao">
-                                        <input type="checkbox" name="Climas" value="cansado">
-                                        <span>Cansado</span>
-                                    </label>
-                                    <label class="chip-opcao">
-                                        <input type="checkbox" name="Climas" value="fit">
-                                        <span>Fit</span>
-                                    </label>
-                                    <label class="chip-opcao">
-                                        <input type="checkbox" name="Climas" value="psicodelia">
-                                        <span>Psicodelia</span>
-                                    </label>
-                                    <label class="chip-opcao">
-                                        <input type="checkbox" name="Climas" value="energia-alta">
-                                        <span>Energia alta</span>
-                                    </label>
-                                    <label class="chip-opcao">
-                                        <input type="checkbox" name="Climas" value="vocal-suave">
-                                        <span>Vocal suave</span>
-                                    </label>
-                                    <label class="chip-opcao">
-                                        <input type="checkbox" name="Climas" value="guitarras">
-                                        <span>Guitarras</span>
-                                    </label>
-                                    </div>
-                                </fieldset>
-
-                                <div class="form-campo form-campo-cheio">
-                                    <label for="descricao">Descrição</label>
-                                    <textarea class="form-controle" id="descricao" name="Descricao" rows="5" maxlength="600" placeholder="Fale um pouco sobre o álbum (opcional)"></textarea>
-                                    <span class="form-erro" data-valmsg-for="Descricao"></span>
+                                    <label for="spotify">Link do Spotify</label>
+                                    <input class="form-controle" type="text" id="spotify" name="SpotifyId" maxlength="255" placeholder="https://open.spotify.com/album/... (opcional)">
+                                    <span class="form-erro" data-valmsg-for="SpotifyId"></span>
                                 </div>
                             </div>
                         </section>
@@ -257,7 +212,7 @@
                                     <h2>Faixas do álbum</h2>
                                     <p>Selecione músicas já cadastradas deste artista</p>
                                 </div>
-                                <a href="../adicionar-musica/adicionar-musica.html" class="form-dica-link">Cadastrar nova música</a>
+                                <a href="../../musicas/Cadastrar_musica/cadastro_musica.html" class="form-dica-link">Cadastrar nova música</a>
                             </header>
 
                             <!-- MVC: loop sobre model.musicasDisponiveis (músicas sem álbum do artista escolhido) -->
@@ -318,29 +273,22 @@
                             </div>
                         </section>
 
-                        <section class="painel-card" data-section="publicacao">
+                        <section class="painel-card" data-section="lancamento">
                             <header class="painel-topo">
                                 <div>
-                                    <h2>Publicação</h2>
-                                    <p>Defina quando o álbum fica visível</p>
+                                    <h2>Lançamento</h2>
+                                    <p>Define se o álbum já aparece para os usuários</p>
                                 </div>
                             </header>
 
-                            <fieldset class="form-campo">
-                                <legend>Status</legend>
-                                <div class="segmentado">
-                                    <label><input type="radio" name="Status" value="publicado" checked><span>Publicado</span></label>
-                                    <label><input type="radio" name="Status" value="revisao"><span>Em revisão</span></label>
-                                    <label><input type="radio" name="Status" value="rascunho"><span>Rascunho</span></label>
-                                </div>
-                                <span class="form-erro" data-valmsg-for="Status"></span>
-                            </fieldset>
-
-                            <div class="form-campo">
-                                <label for="agendar">Agendar publicação</label>
-                                <input class="form-controle" type="datetime-local" id="agendar" name="DataPublicacao">
-                                <p class="form-dica">Deixe em branco para publicar assim que salvar.</p>
-                            </div>
+                            <label class="form-switch" for="lancado">
+                                <input type="checkbox" id="lancado" name="Lancado" value="true">
+                                <span class="switch-trilho" aria-hidden="true"></span>
+                                <span class="switch-texto">
+                                    <strong>Lançado</strong>
+                                    <small>Desmarcado, o álbum fica como "Não lançado".</small>
+                                </span>
+                            </label>
                         </section>
                     </aside>
                 </div>
@@ -348,8 +296,7 @@
                 <!-- Barra de ações -->
                 <div class="cadastro-acoes">
                     <a href="../albuns/albuns.html" class="btn btn-secundario">Cancelar</a>
-                    <button type="submit" name="acao" value="rascunho" class="btn btn-secundario">Salvar rascunho</button>
-                    <button type="submit" name="acao" value="publicar" class="btn btn-primario"><i class="fa-solid fa-check"></i> Cadastrar álbum</button>
+                    <button type="submit" class="btn btn-primario"><i class="fa-solid fa-check"></i> Cadastrar álbum</button>
                 </div>
             </form>
         </main>

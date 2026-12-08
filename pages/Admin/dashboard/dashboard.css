@@ -449,10 +449,10 @@
 .stat-var.desce { color: #F87171; }
 
 /* ---------- Painéis ---------- */
-.grade-2 {
+.grade-graficos {
     flex: 1;
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
 }
 
@@ -544,87 +544,6 @@
     opacity: 1;
 }
 
-/* ---------- Rosca (conic-gradient) ---------- */
-.rosca-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(14px, 2.2vh, 24px);
-}
-
-.rosca {
-    --a: 32%;
-    --b: 58%;
-    --c: 76%;
-    --d: 90%;
-    width: clamp(136px, 21vh, 200px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: conic-gradient(
-        var(--roxo-primario) 0 var(--a),
-        var(--roxo-hover) var(--a) var(--b),
-        #B58AF0 var(--b) var(--c),
-        var(--roxo-escuro) var(--c) var(--d),
-        var(--texto-fraco) var(--d) 100%
-    );
-}
-
-.rosca-centro {
-    width: 66%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background-color: var(--superficie);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.rosca-centro strong {
-    font-size: 1.2rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.rosca-centro span {
-    font-size: 0.72rem;
-    color: var(--texto-fraco);
-}
-
-.legenda {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.legenda li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.84rem;
-    color: var(--texto-suave);
-}
-
-.legenda i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex: none;
-    background-color: var(--cor, var(--texto-fraco));
-}
-
-.legenda b {
-    margin-left: auto;
-    color: var(--texto);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-
 /* ==========================================================================
    3. ENCAIXE NA VIEWPORT (Desktop sem scroll e sem espaço vazio no rodapé)
    ========================================================================== */
@@ -639,7 +558,7 @@
         min-height: 0;
     }
 
-    .grade-2 {
+    .grade-graficos {
         min-height: 0;
         grid-template-rows: minmax(0, 1fr);
     }
@@ -662,10 +581,6 @@
 
 @media (max-width: 1180px) {
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grade-2 { grid-template-columns: minmax(0, 1fr); }
-    .rosca-area { flex-direction: row; justify-content: center; flex-wrap: wrap; }
-    .rosca { width: min(100%, 185px); }
-    .legenda { width: auto; min-width: 210px; }
 }
 
 @media (max-width: 820px) {

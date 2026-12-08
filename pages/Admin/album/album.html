@@ -124,15 +124,14 @@
 
             <!-- Bloco 1: Abas de status + botão de cadastro -->
             <section class="pagina-topo" data-section="topo">
-                <!-- MVC: contagens vindas de model.contagemPorStatus; aba ativa conforme query string ?status= -->
+                <!-- MVC: contagens vindas de model.contagemPorStatus (campo Lancado); aba ativa conforme query string ?status= -->
                 <nav class="abas-status" aria-label="Filtrar por status">
-                    <a href="albuns.html" class="ativo">Todos <em>2.054</em></a>
-                    <a href="albuns.html?status=publicado">Publicados <em>2.018</em></a>
-                    <a href="albuns.html?status=revisao">Em revisão <em>24</em></a>
-                    <a href="albuns.html?status=rascunho">Rascunhos <em>12</em></a>
+                    <a href="album.html" class="ativo">Todos <em>2.054</em></a>
+                    <a href="album.html?status=lancado">Lançados <em>2.018</em></a>
+                    <a href="album.html?status=nao-lancado">Não lançados <em>36</em></a>
                 </nav>
 
-                <a href="../adicionar-album/adicionar-album.html" class="btn btn-primario">
+                <a href="Cadastrar_album/cadastro_album.html" class="btn btn-primario">
                     <i class="fa-solid fa-plus"></i> Adicionar álbum
                 </a>
             </section>
@@ -149,19 +148,23 @@
 
                     <select class="filtro-select" name="tipo" aria-label="Filtrar por tipo">
                         <option value="">Todos os tipos</option>
-                        <option value="album">Álbum</option>
-                        <option value="ep">EP</option>
-                        <option value="single">Single</option>
-                        <option value="coletanea">Coletânea</option>
+                        <!-- MVC: valores do CK_Album_Tipo -->
+                        <option value="Album">Álbum</option>
+                        <option value="EP">EP</option>
+                        <option value="Single">Single</option>
+                        <option value="Coletanea">Coletânea</option>
                     </select>
 
                     <select class="filtro-select" name="genero" aria-label="Filtrar por gênero">
                         <option value="">Todos os gêneros</option>
-                        <option value="rock">Rock</option>
-                        <option value="pop">Pop</option>
-                        <option value="hip-hop">Hip-hop</option>
-                        <option value="eletronica">Eletrônica</option>
-                        <option value="latina">Latina</option>
+                        <!-- MVC: loop sobre model.generos (tabela Genero, value = IdGenero) -->
+                        <option value="1">Rock</option>
+                        <option value="2">Pop</option>
+                        <option value="3">Hip-hop</option>
+                        <option value="4">Eletrônica</option>
+                        <option value="5">Latina</option>
+                        <option value="6">Country</option>
+                        <option value="7">Outros</option>
                     </select>
 
                     <select class="filtro-select" name="ordem" aria-label="Ordenar por">
@@ -173,7 +176,7 @@
 
                     <div class="filtros-acoes">
                         <button type="submit" class="btn btn-primario">Filtrar</button>
-                        <a href="albuns.html" class="btn btn-secundario">Limpar</a>
+                        <a href="album.html" class="btn btn-secundario">Limpar</a>
                     </div>
                 </form>
 
@@ -193,7 +196,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- MVC: loop sobre model.albuns -->
+                            <!-- MVC: loop sobre model.albuns (Album + Artista + Genero, só Excluido = 0). Ano = YEAR(DataLancamento), "—" se nulo; Faixas e Duração somadas de Musica -->
                             <tr data-id="1">
                                 <td class="col-num" data-label="#">1</td>
                                 <td class="col-musica" data-label="Álbum">
@@ -207,9 +210,9 @@
                                 <td class="col-ano" data-label="Ano">2017</td>
                                 <td class="col-faixas" data-label="Faixas">14</td>
                                 <td class="col-duracao" data-label="Duração">46 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=1" class="acao-icone" aria-label="Editar Flower Boy" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=1" class="acao-icone" aria-label="Editar Flower Boy" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-1" class="acao-icone perigo" aria-label="Excluir Flower Boy" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -222,13 +225,13 @@
                                     </div>
                                 </td>
                                 <td class="col-tipo" data-label="Tipo">Álbum</td>
-                                <td class="col-genero" data-label="Gênero">Psicodelia</td>
+                                <td class="col-genero" data-label="Gênero">Rock</td>
                                 <td class="col-ano" data-label="Ano">2020</td>
                                 <td class="col-faixas" data-label="Faixas">12</td>
                                 <td class="col-duracao" data-label="Duração">57 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=2" class="acao-icone" aria-label="Editar The Slow Rush" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=2" class="acao-icone" aria-label="Editar The Slow Rush" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-2" class="acao-icone perigo" aria-label="Excluir The Slow Rush" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -245,9 +248,9 @@
                                 <td class="col-ano" data-label="Ano">2007</td>
                                 <td class="col-faixas" data-label="Faixas">12</td>
                                 <td class="col-duracao" data-label="Duração">37 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=3" class="acao-icone" aria-label="Editar Favourite Worst Nightmare" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=3" class="acao-icone" aria-label="Editar Favourite Worst Nightmare" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-3" class="acao-icone perigo" aria-label="Excluir Favourite Worst Nightmare" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -264,9 +267,9 @@
                                 <td class="col-ano" data-label="Ano">2004</td>
                                 <td class="col-faixas" data-label="Faixas">21</td>
                                 <td class="col-duracao" data-label="Duração">76 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=4" class="acao-icone" aria-label="Editar The College Dropout" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=4" class="acao-icone" aria-label="Editar The College Dropout" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-4" class="acao-icone perigo" aria-label="Excluir The College Dropout" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -283,9 +286,9 @@
                                 <td class="col-ano" data-label="Ano">2026</td>
                                 <td class="col-faixas" data-label="Faixas">11</td>
                                 <td class="col-duracao" data-label="Duração">43 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status revisao">Em revisão</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status nao-lancado">Não lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=5" class="acao-icone" aria-label="Editar Futique" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=5" class="acao-icone" aria-label="Editar Futique" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-5" class="acao-icone perigo" aria-label="Excluir Futique" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -302,9 +305,9 @@
                                 <td class="col-ano" data-label="Ano">2026</td>
                                 <td class="col-faixas" data-label="Faixas">14</td>
                                 <td class="col-duracao" data-label="Duração">49 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=6" class="acao-icone" aria-label="Editar Vie" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=6" class="acao-icone" aria-label="Editar Vie" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-6" class="acao-icone perigo" aria-label="Excluir Vie" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -321,9 +324,9 @@
                                 <td class="col-ano" data-label="Ano">2025</td>
                                 <td class="col-faixas" data-label="Faixas">17</td>
                                 <td class="col-duracao" data-label="Duração">61 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=7" class="acao-icone" aria-label="Editar DeBÍ TiRAR MáS FOToS" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=7" class="acao-icone" aria-label="Editar DeBÍ TiRAR MáS FOToS" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-7" class="acao-icone perigo" aria-label="Excluir DeBÍ TiRAR MáS FOToS" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -340,9 +343,9 @@
                                 <td class="col-ano" data-label="Ano">2025</td>
                                 <td class="col-faixas" data-label="Faixas">12</td>
                                 <td class="col-duracao" data-label="Duração">41 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status publicado">Publicado</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=8" class="acao-icone" aria-label="Editar The Life of a Showgirl" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=8" class="acao-icone" aria-label="Editar The Life of a Showgirl" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-8" class="acao-icone perigo" aria-label="Excluir The Life of a Showgirl" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -359,9 +362,9 @@
                                 <td class="col-ano" data-label="Ano">2026</td>
                                 <td class="col-faixas" data-label="Faixas">14</td>
                                 <td class="col-duracao" data-label="Duração">44 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status rascunho">Rascunho</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status nao-lancado">Não lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=9" class="acao-icone" aria-label="Editar Arirang" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=9" class="acao-icone" aria-label="Editar Arirang" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-9" class="acao-icone perigo" aria-label="Excluir Arirang" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -378,9 +381,9 @@
                                 <td class="col-ano" data-label="Ano">2026</td>
                                 <td class="col-faixas" data-label="Faixas">5</td>
                                 <td class="col-duracao" data-label="Duração">18 min</td>
-                                <td class="col-status" data-label="Status"><span class="selo-status revisao">Em revisão</span></td>
+                                <td class="col-status" data-label="Status"><span class="selo-status nao-lancado">Não lançado</span></td>
                                 <td class="col-acoes">
-                                    <a href="../adicionar-album/adicionar-album.html?id=10" class="acao-icone" aria-label="Editar Aperture" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="Cadastrar_album/cadastro_album.html?id=10" class="acao-icone" aria-label="Editar Aperture" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                     <a href="#excluir-10" class="acao-icone perigo" aria-label="Excluir Aperture" title="Excluir"><i class="fa-solid fa-trash"></i></a>
                                 </td>
                             </tr>
@@ -402,12 +405,12 @@
                     <!-- MVC: paginação vinda de model.paginaAtual / model.totalPaginas -->
                     <nav class="paginacao" aria-label="Paginação">
                         <a class="desabilitado" href="#" aria-label="Página anterior"><i class="fa-solid fa-chevron-left"></i></a>
-                        <a class="ativo" href="albuns.html?pagina=1" aria-current="page">1</a>
-                        <a href="albuns.html?pagina=2">2</a>
-                        <a href="albuns.html?pagina=3">3</a>
+                        <a class="ativo" href="album.html?pagina=1" aria-current="page">1</a>
+                        <a href="album.html?pagina=2">2</a>
+                        <a href="album.html?pagina=3">3</a>
                         <span>…</span>
-                        <a href="albuns.html?pagina=206">206</a>
-                        <a href="albuns.html?pagina=2" aria-label="Próxima página"><i class="fa-solid fa-chevron-right"></i></a>
+                        <a href="album.html?pagina=206">206</a>
+                        <a href="album.html?pagina=2" aria-label="Próxima página"><i class="fa-solid fa-chevron-right"></i></a>
                     </nav>
                 </footer>
             </section>

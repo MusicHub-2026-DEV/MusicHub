@@ -1,0 +1,445 @@
+@model List<Musica>
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Músicas";
+    ViewData["Subtitle"] = "Gerencie as músicas da biblioteca";
+    ViewData["ActiveMenu"] = "Musicas";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/musica_adm.css" asp-append-version="true" />
+}
+
+<main class="admin-main" id="view-musicas">
+
+    <!-- Bloco 1: Abas de status + botão de cadastro -->
+    <section class="pagina-topo" data-section="topo">
+        <!-- MVC: contagens vindas de model.contagemPorStatus (status = Album.Lancado do álbum da música); aba ativa conforme query string ?status= -->
+        <nav class="abas-status" aria-label="Filtrar por status">
+            <a asp-action="Index" class="ativo">Todas <em>12.480</em></a>
+            <a asp-action="Index" asp-route-status="lancado">Lançadas <em>12.311</em></a>
+            <a asp-action="Index" asp-route-status="nao-lancado">Não lançadas <em>169</em></a>
+        </nav>
+
+        <a asp-action="Cadastrar" class="btn btn-primario">
+            <i class="fa-solid fa-plus"></i> Adicionar música
+        </a>
+    </section>
+
+    <!-- Bloco 2: Filtros + tabela + paginação -->
+    <section class="painel-card" data-section="listagem">
+
+        <!-- MVC: GET /Musica/Index?q=&genero=&fonte=&ordem= (gênero vem do álbum: Musica -> Album.IdGenero) -->
+        <form class="filtros-barra" asp-action="Index" method="GET" role="search">
+            <label class="filtro-busca">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" name="q" placeholder="Buscar por título ou artista..." aria-label="Buscar música">
+            </label>
+
+            <select class="filtro-select" name="genero" aria-label="Filtrar por gênero">
+                <option value="">Todos os gêneros</option>
+                <!-- MVC: loop sobre model.generos (tabela Genero, value = IdGenero) -->
+                <option value="1">Rock</option>
+                <option value="2">Pop</option>
+                <option value="3">Hip-hop</option>
+                <option value="4">Eletrônica</option>
+                <option value="5">Latina</option>
+                <option value="6">Country</option>
+                <option value="7">Outros</option>
+            </select>
+
+            <select class="filtro-select" name="fonte" aria-label="Filtrar por fonte">
+                <option value="">Todas as fontes</option>
+                <option value="spotify">Spotify</option>
+                <option value="arquivo">Arquivo próprio</option>
+            </select>
+
+            <select class="filtro-select" name="ordem" aria-label="Ordenar por">
+                <option value="recentes">Mais recentes</option>
+                <option value="antigas">Mais antigas</option>
+                <option value="titulo">Título (A–Z)</option>
+            </select>
+
+            <div class="filtros-acoes">
+                <button type="submit" class="btn btn-primario">Filtrar</button>
+                <a asp-action="Index" class="btn btn-secundario">Limpar</a>
+            </div>
+        </form>
+
+        <div class="tabela-wrap">
+            <table class="tabela-musicas" data-table="musicas">
+                <thead>
+                    <tr>
+                        <th class="col-num">#</th>
+                        <th>Música</th>
+                        <th class="col-album">Álbum</th>
+                        <th class="col-genero">Gênero</th>
+                        <th class="col-duracao">Duração</th>
+                        <th class="col-fonte">Fonte</th>
+                        <th class="col-data">Adicionada em</th>
+                        <th>Status</th>
+                        <th class="col-acoes"><span class="so-leitor">Ações</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- MVC: loop sobre model.musicas (Musica + Album + Artista + Genero, só Excluido = 0). Fonte: SpotifyId preenchido = Spotify, CaminhoAudio = Arquivo -->
+                    <tr data-id="1">
+                        <td class="col-num" data-label="#">1</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/top1.jpg" alt="Capa de Choosin' Texas">
+                                <div><strong>Choosin' Texas</strong><span>Ella Langley</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">Choosin' Texas</td>
+                        <td class="col-genero" data-label="Gênero">Country</td>
+                        <td class="col-duracao" data-label="Duração">3:24</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte spotify"><i class="fa-brands fa-spotify"></i> Spotify</span></td>
+                        <td class="col-data" data-label="Adicionada em">28/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="1" class="acao-icone" aria-label="Editar Choosin' Texas" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-1" class="acao-icone perigo" aria-label="Excluir Choosin' Texas" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr data-id="2">
+                        <td class="col-num" data-label="#">2</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/top2.jpg" alt="Capa de The Fate of Ophelia">
+                                <div><strong>The Fate of Ophelia</strong><span>Taylor Swift</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">The Life of a Showgirl</td>
+                        <td class="col-genero" data-label="Gênero">Pop</td>
+                        <td class="col-duracao" data-label="Duração">3:46</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte spotify"><i class="fa-brands fa-spotify"></i> Spotify</span></td>
+                        <td class="col-data" data-label="Adicionada em">27/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="2" class="acao-icone" aria-label="Editar The Fate of Ophelia" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-2" class="acao-icone perigo" aria-label="Excluir The Fate of Ophelia" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr data-id="3">
+                        <td class="col-num" data-label="#">3</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/Top3.jpg" alt="Capa de I Just Might">
+                                <div><strong>I Just Might</strong><span>Bruno Mars</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">I Just Might</td>
+                        <td class="col-genero" data-label="Gênero">Pop</td>
+                        <td class="col-duracao" data-label="Duração">3:02</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte spotify"><i class="fa-brands fa-spotify"></i> Spotify</span></td>
+                        <td class="col-data" data-label="Adicionada em">25/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="3" class="acao-icone" aria-label="Editar I Just Might" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-3" class="acao-icone perigo" aria-label="Excluir I Just Might" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr data-id="4">
+                        <td class="col-num" data-label="#">4</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/top4.jpg" alt="Capa de I Knew It, I Knew You">
+                                <div><strong>I Knew It, I Knew You</strong><span>Taylor Swift</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">The Life of a Showgirl</td>
+                        <td class="col-genero" data-label="Gênero">Pop</td>
+                        <td class="col-duracao" data-label="Duração">3:31</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte arquivo"><i class="fa-solid fa-file-audio"></i> Arquivo</span></td>
+                        <td class="col-data" data-label="Adicionada em">24/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status nao-lancado">Não lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="4" class="acao-icone" aria-label="Editar I Knew It, I Knew You" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-4" class="acao-icone perigo" aria-label="Excluir I Knew It, I Knew You" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr data-id="5">
+                        <td class="col-num" data-label="#">5</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/top5.jpg" alt="Capa de I Hate That I Made You Love Me">
+                                <div><strong>I Hate That I Made You Love Me</strong><span>Ariana Grande</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">I Hate That I Made You Love Me</td>
+                        <td class="col-genero" data-label="Gênero">Pop</td>
+                        <td class="col-duracao" data-label="Duração">3:18</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte spotify"><i class="fa-brands fa-spotify"></i> Spotify</span></td>
+                        <td class="col-data" data-label="Adicionada em">22/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="5" class="acao-icone" aria-label="Editar I Hate That I Made You Love Me" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-5" class="acao-icone perigo" aria-label="Excluir I Hate That I Made You Love Me" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr data-id="6">
+                        <td class="col-num" data-label="#">6</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/top6.jpg" alt="Capa de Janice STFU">
+                                <div><strong>Janice STFU</strong><span>Drake</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">Janice STFU</td>
+                        <td class="col-genero" data-label="Gênero">Hip-hop</td>
+                        <td class="col-duracao" data-label="Duração">4:05</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte spotify"><i class="fa-brands fa-spotify"></i> Spotify</span></td>
+                        <td class="col-data" data-label="Adicionada em">21/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status nao-lancado">Não lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="6" class="acao-icone" aria-label="Editar Janice STFU" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-6" class="acao-icone perigo" aria-label="Excluir Janice STFU" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr data-id="7">
+                        <td class="col-num" data-label="#">7</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/top7.jpg" alt="Capa de SWIM">
+                                <div><strong>SWIM</strong><span>BTS</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">Arirang</td>
+                        <td class="col-genero" data-label="Gênero">Pop</td>
+                        <td class="col-duracao" data-label="Duração">3:22</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte spotify"><i class="fa-brands fa-spotify"></i> Spotify</span></td>
+                        <td class="col-data" data-label="Adicionada em">19/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="7" class="acao-icone" aria-label="Editar SWIM" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-7" class="acao-icone perigo" aria-label="Excluir SWIM" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr data-id="8">
+                        <td class="col-num" data-label="#">8</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/top8.jpg" alt="Capa de Drop Dead">
+                                <div><strong>Drop Dead</strong><span>Olivia Rodrigo</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">Drop Dead</td>
+                        <td class="col-genero" data-label="Gênero">Rock</td>
+                        <td class="col-duracao" data-label="Duração">3:11</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte arquivo"><i class="fa-solid fa-file-audio"></i> Arquivo</span></td>
+                        <td class="col-data" data-label="Adicionada em">18/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status nao-lancado">Não lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="8" class="acao-icone" aria-label="Editar Drop Dead" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-8" class="acao-icone perigo" aria-label="Excluir Drop Dead" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr data-id="9">
+                        <td class="col-num" data-label="#">9</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/top9.jpg" alt="Capa de DtMF">
+                                <div><strong>DtMF</strong><span>Bad Bunny</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">DeBÍ TiRAR MáS FOToS</td>
+                        <td class="col-genero" data-label="Gênero">Latina</td>
+                        <td class="col-duracao" data-label="Duração">3:57</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte spotify"><i class="fa-brands fa-spotify"></i> Spotify</span></td>
+                        <td class="col-data" data-label="Adicionada em">15/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="9" class="acao-icone" aria-label="Editar DtMF" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-9" class="acao-icone perigo" aria-label="Excluir DtMF" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <tr data-id="10">
+                        <td class="col-num" data-label="#">10</td>
+                        <td class="col-musica" data-label="Música">
+                            <div class="musica-celula">
+                                <img src="~/images/Imgs para home/top10.jpg" alt="Capa de Aperture">
+                                <div><strong>Aperture</strong><span>Harry Styles</span></div>
+                            </div>
+                        </td>
+                        <td class="col-album" data-label="Álbum">Aperture</td>
+                        <td class="col-genero" data-label="Gênero">Pop</td>
+                        <td class="col-duracao" data-label="Duração">3:27</td>
+                        <td class="col-fonte" data-label="Fonte"><span class="selo-fonte spotify"><i class="fa-brands fa-spotify"></i> Spotify</span></td>
+                        <td class="col-data" data-label="Adicionada em">12/11/2026</td>
+                        <td class="col-status" data-label="Status"><span class="selo-status lancado">Lançado</span></td>
+                        <td class="col-acoes">
+                            <a asp-action="Editar" asp-route-id="10" class="acao-icone" aria-label="Editar Aperture" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <a href="#excluir-10" class="acao-icone perigo" aria-label="Excluir Aperture" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- MVC: se model.musicas estiver vazio, renderizar este bloco no lugar da tabela
+        <div class="estado-vazio">
+            <i class="fa-solid fa-music"></i>
+            <h3>Nenhuma música encontrada</h3>
+            <p>Tente mudar os filtros ou cadastre uma nova música.</p>
+        </div>
+        -->
+
+        <footer class="listagem-rodape">
+            <p class="listagem-info">Mostrando <b>1–10</b> de <b>12.480</b> músicas</p>
+
+            <!-- MVC: paginação vinda de model.paginaAtual / model.totalPaginas -->
+            <nav class="paginacao" aria-label="Paginação">
+                <a class="desabilitado" href="#" aria-label="Página anterior"><i class="fa-solid fa-chevron-left"></i></a>
+                <a class="ativo" asp-action="Index" asp-route-pagina="1" aria-current="page">1</a>
+                <a asp-action="Index" asp-route-pagina="2">2</a>
+                <a asp-action="Index" asp-route-pagina="3">3</a>
+                <span>…</span>
+                <a asp-action="Index" asp-route-pagina="1248">1248</a>
+                <a asp-action="Index" asp-route-pagina="2" aria-label="Próxima página"><i class="fa-solid fa-chevron-right"></i></a>
+            </nav>
+        </footer>
+    </section>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-1" role="dialog" aria-modal="true" aria-labelledby="excluir-1-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="1">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-1-titulo">Excluir esta música?</h3>
+        <p><strong>Choosin' Texas</strong> de Ella Langley será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-2" role="dialog" aria-modal="true" aria-labelledby="excluir-2-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="2">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-2-titulo">Excluir esta música?</h3>
+        <p><strong>The Fate of Ophelia</strong> de Taylor Swift será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-3" role="dialog" aria-modal="true" aria-labelledby="excluir-3-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="3">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-3-titulo">Excluir esta música?</h3>
+        <p><strong>I Just Might</strong> de Bruno Mars será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-4" role="dialog" aria-modal="true" aria-labelledby="excluir-4-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="4">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-4-titulo">Excluir esta música?</h3>
+        <p><strong>I Knew It, I Knew You</strong> de Taylor Swift será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-5" role="dialog" aria-modal="true" aria-labelledby="excluir-5-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="5">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-5-titulo">Excluir esta música?</h3>
+        <p><strong>I Hate That I Made You Love Me</strong> de Ariana Grande será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-6" role="dialog" aria-modal="true" aria-labelledby="excluir-6-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="6">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-6-titulo">Excluir esta música?</h3>
+        <p><strong>Janice STFU</strong> de Drake será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-7" role="dialog" aria-modal="true" aria-labelledby="excluir-7-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="7">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-7-titulo">Excluir esta música?</h3>
+        <p><strong>SWIM</strong> de BTS será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-8" role="dialog" aria-modal="true" aria-labelledby="excluir-8-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="8">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-8-titulo">Excluir esta música?</h3>
+        <p><strong>Drop Dead</strong> de Olivia Rodrigo será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-9" role="dialog" aria-modal="true" aria-labelledby="excluir-9-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="9">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-9-titulo">Excluir esta música?</h3>
+        <p><strong>DtMF</strong> de Bad Bunny será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal de confirmação (CSS puro, via :target) -->
+<div class="modal-excluir" id="excluir-10" role="dialog" aria-modal="true" aria-labelledby="excluir-10-titulo">
+    <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+    <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="10">
+        <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="excluir-10-titulo">Excluir esta música?</h3>
+        <p><strong>Aperture</strong> de Harry Styles será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes">
+            <a href="#" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-perigo">Excluir</button>
+        </div>
+    </form>
+</div>
+
+</main>

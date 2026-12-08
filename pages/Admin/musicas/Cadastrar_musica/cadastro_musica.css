@@ -277,3 +277,12 @@ input[type="datetime-local"].form-controle { color-scheme: dark; }
     .cadastro-acoes .btn { flex: 1 1 100%; }
     .cadastro-acoes .btn-primario { order: -1; }
 }
+
+/* ---------- Fonte do áudio (Spotify x Arquivo próprio) ---------- */
+.segmentado-2 { grid-template-columns: repeat(2, 1fr); }
+.segmentado span i { margin-right: 6px; }
+
+/* Mostra só o campo da fonte escolhida (sem JS, via :has) */
+.fonte-audio .fonte-arquivo { display: none; }
+.fonte-audio:has(input[name="Fonte"][value="arquivo"]:checked) .fonte-spotify { display: none; }
+.fonte-audio:has(input[name="Fonte"][value="arquivo"]:checked) .fonte-arquivo { display: flex; }

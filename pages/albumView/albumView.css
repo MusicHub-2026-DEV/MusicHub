@@ -38,14 +38,28 @@ body {
     background: linear-gradient(180deg, rgba(15, 15, 15, 0.1) 0%, rgba(15, 15, 15, 0.4) 60%, var(--fundo) 100%);
 }
 
+/* ================= TIPO (Álbum, EP, Single, Coletânea) ================= */
+/* mesma etiqueta da playlistView */
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background-color: rgba(113, 40, 204, 0.25);
+    color: #CDB0F4;
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .album-capa {
     width: 260px;
     aspect-ratio: 1;
     object-fit: cover;
 
-    margin: 16px 0 20px;
-    border-radius: 4px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    margin: 20px 0;
+    border-radius: 24px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
 }
 
 .album-topo h1 {
@@ -53,14 +67,23 @@ body {
     margin-bottom: 10px;
 }
 
-.album-artista {
+/* ================= ARTISTA • ANO ================= */
+.album-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 8px;
 
     margin-bottom: 24px;
     font-size: 13px;
     font-weight: 600;
+}
+
+.album-artista {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .album-artista:hover span {
@@ -74,6 +97,16 @@ body {
     border-radius: 50%;
 }
 
+.album-ano {
+    color: var(--texto-suave);
+}
+
+.album-ano::before {
+    content: "•";
+    margin-right: 8px;
+}
+
+/* ================= AÇÕES ================= */
 .album-acoes {
     display: flex;
     align-items: center;
@@ -86,25 +119,91 @@ body {
     padding: 0 0 0 3px;
     border-radius: 50%;
     font-size: 22px;
-    box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 10px 28px rgba(113, 40, 204, 0.45);
+    transition: background-color 0.2s, scale 0.2s;
+}
+
+.btn-play:hover {
+    scale: 1.06;
+}
+
+/* quando está tocando o ícone de pausa fica centralizado */
+.btn-play .fa-pause {
+    margin-left: -3px;
 }
 
 .album-acoes .btn-secundario {
-    height: 60px;
+    height: 44px;
     gap: 8px;
-    border-radius: 12px;
-    background-color: var(--fundo);
+    border-radius: 999px;
+    background-color: rgba(26, 26, 26, 0.6);
+    font-size: 14px;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
 
-.btn-salvar {
-    box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
+.btn-salvar.salvo {
+    border-color: var(--roxo-primario);
+}
+
+.btn-salvar.salvo i {
+    color: var(--roxo-hover);
 }
 
 .btn-mais {
-    width: 60px;
+    width: 44px;
     padding: 0;
-    font-size: 20px;
-    box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
+    border-radius: 50%;
+    font-size: 18px;
+}
+
+/* menu "mais opções" */
+.mais-wrap {
+    position: relative;
+}
+
+.menu-mais {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 5;
+
+    min-width: 250px;
+    padding: 6px;
+
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    background-color: var(--superficie-clara);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    text-align: left;
+}
+
+.menu-mais[hidden] {
+    display: none;
+}
+
+.menu-mais a,
+.menu-mais button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto-suave);
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.menu-mais a:hover,
+.menu-mais button:hover,
+.menu-mais a:focus-visible,
+.menu-mais button:focus-visible {
+    background-color: rgba(113, 40, 204, 0.25);
+    color: var(--texto);
+    outline: none;
 }
 
 /* ================= TABELA DE FAIXAS ================= */
@@ -112,14 +211,13 @@ body {
     border: 1px solid var(--borda);
     border-radius: 20px;
     overflow: hidden;
-    background-color: var(--fundo);
+    background-color: rgba(26, 26, 26, 0.5);
 }
 
 .col-numero {
     font-weight: 500;
 }
 
-td.col-reproducoes,
 td.col-duracao {
     color: var(--texto-suave);
     font-weight: 400;
@@ -134,26 +232,46 @@ td.col-duracao {
     border-bottom: none;
 }
 
-.col-reproducoes {
-    width: 25%;
+.col-duracao,
+.tabela-musicas th.col-duracao {
+    width: 80px;
+    text-align: right;
 }
 
-.col-duracao {
-    width: 120px;
-    text-align: center;
+/* no hover da linha o número vira o botão de play (igual à playlistView) */
+.faixa-play {
+    display: none;
+    margin: 0 auto;
+    color: var(--roxo-hover);
+}
+
+.tabela-musicas tbody tr:hover .numero,
+.tabela-musicas tbody tr.tocando .numero {
+    display: none;
+}
+
+.tabela-musicas tbody tr:hover .faixa-play,
+.tabela-musicas tbody tr.tocando .faixa-play {
+    display: block;
+}
+
+/* faixa que está tocando */
+.tabela-musicas tbody tr.tocando .faixa strong {
+    color: var(--roxo-hover);
 }
 
 .faixa strong {
     display: block;
     color: var(--texto);
-    font-weight: 500;
+    font-size: 15px;
+    font-weight: 600;
 }
 
 .faixa span {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.85em;
+    font-size: 13px;
     font-weight: 500;
 }
 
@@ -170,7 +288,7 @@ td.col-duracao {
     font-size: 9px;
 }
 
-/* ================= CRÉDITOS ================= */
+/* ================= DATA DE LANÇAMENTO ================= */
 .album-creditos {
     margin: 40px 0 50px;
     font-size: 11px;
@@ -190,19 +308,22 @@ td.col-duracao {
 }
 
 .secao-cabecalho h2 {
-    font-size: 22px;
+    font-size: 28px;
 }
 
 .ver-tudo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
     font-size: 14px;
-    font-weight: 700;
-    color: var(--texto-suave);
-    text-underline-offset: 4px;
+    font-weight: 600;
+    color: var(--roxo-hover);
+    transition: gap 0.2s;
 }
 
 .ver-tudo:hover {
-    color: var(--roxo-hover);
-    text-decoration: underline;
+    gap: 12px;
 }
 
 .album-secao .cards-grid {
@@ -218,15 +339,48 @@ td.col-duracao {
     border-radius: 12px;
 }
 
+/* ================= AVISO (toast) ================= */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--altura-player) + 16px);
+    z-index: 20;
+
+    padding: 14px 24px;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background-color: var(--superficie-clara);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.toast.visivel {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
 /* ================= TELAS MENORES ================= */
 @media (max-width: 800px) {
-    .col-reproducoes {
-        display: none;
-    }
-
     .tabela-musicas th,
     .tabela-musicas td {
         padding: 12px 8px;
+    }
+}
+
+/* sem mouse não existe hover: o botão de play fica sempre visível */
+@media (hover: none) {
+    .tabela-musicas tbody .numero {
+        display: none;
+    }
+
+    .tabela-musicas tbody .faixa-play {
+        display: block;
     }
 }
 
@@ -239,7 +393,8 @@ td.col-duracao {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .col-duracao {
+    .col-duracao,
+    .tabela-musicas th.col-duracao {
         width: 60px;
     }
 }

@@ -13,7 +13,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
 
-<body>
+<!-- data-logado: o servidor deve renderizar "true" quando houver usuário logado -->
+<body data-logado="false">
 
     <header class="cabecalho">
         <a href="../home/home.html">
@@ -44,28 +45,39 @@
     <main>
         <section class="album-topo">
             <img class="album-fundo" src="../../Assets/Images/flowerBoyAlbumImage.jpg" alt="" aria-hidden="true">
-            <h3>Álbum</h3>
+            <!-- Tipo do lançamento: Álbum, EP, Single ou Coletânea (o servidor preenche) -->
+            <span class="etiqueta"><i class="fa-solid fa-compact-disc"></i> Álbum</span>
 
             <img class="album-capa" src="../../Assets/Images/flowerBoyAlbumImage.jpg"alt="Capa do álbum Flower Boy, de Tyler, The Creator">
 
             <h1>Flower Boy</h1>
 
-            <a href="../artistas/artistas.html" class="album-artista">
+            <p class="album-meta">
+                <a href="../artistaView/artistaView.html" class="album-artista">
                 <img src="../../Assets/Images/WolfAlbumImage 1.svg" alt="">
                 <span>Tyler, The Creator</span>
             </a>
+                <span class="album-ano">2017</span>
+            </p>
 
             <div class="album-acoes">
                 <button class="btn btn-primario btn-play" aria-label="Tocar álbum">
                     <i class="fa-solid fa-play"></i>
                 </button>
-                <button class="btn btn-secundario btn-salvar">
+                <button type="button" class="btn btn-secundario btn-salvar" id="btnSalvar" aria-pressed="false">
                     <i class="fa-regular fa-heart"></i>
                     <span>Salvar</span>
                 </button>
-                <button class="btn btn-secundario btn-mais" aria-label="Mais opções">
-                    <i class="fa-solid fa-ellipsis"></i>
-                </button>
+                <div class="mais-wrap">
+                    <button type="button" class="btn btn-secundario btn-mais" id="btnMais" aria-label="Mais opções"
+                        aria-haspopup="true" aria-expanded="false">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                    <div class="menu-mais" id="menuMais" hidden>
+                        <a href="../criarPlaylist/criarPlaylist.html"><i class="fa-solid fa-plus"></i> Criar playlist</a>
+                        <button type="button" id="btnCopiar"><i class="fa-regular fa-copy"></i> Copiar link do álbum</button>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -77,179 +89,205 @@
                         <tr>
                             <th class="col-numero">#</th>
                             <th>Título</th>
-                            <th class="col-reproducoes">Reproduções</th>
-                            <th class="col-duracao">Duração</th>
+                            <th class="col-duracao"><i class="fa-regular fa-clock" aria-label="Duração"></i></th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td class="col-numero">1</td>
+                            <td class="col-numero">
+                                <span class="numero">1</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Foreword (feat. Rex Orange County)"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Foreword (feat. Rex Orange County)</strong>
-                                    <span><b class="explicito">E</b> Tyler, The Creator, Rex Orange County</span>
+                                    <span><b class="explicito">E</b> Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">140.972.838</td>
                             <td class="col-duracao">3:14</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">2</td>
+                            <td class="col-numero">
+                                <span class="numero">2</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Where This Flower Blooms (feat. Frank Ocean)"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Where This Flower Blooms (feat. Frank Ocean)</strong>
-                                    <span><b class="explicito">E</b> Tyler, The Creator, Frank Ocean</span>
+                                    <span><b class="explicito">E</b> Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">318.552.489</td>
                             <td class="col-duracao">3:14</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">3</td>
+                            <td class="col-numero">
+                                <span class="numero">3</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Sometimes..."><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Sometimes...</strong>
                                     <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">75.189.412</td>
                             <td class="col-duracao">0:36</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">4</td>
+                            <td class="col-numero">
+                                <span class="numero">4</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar See You Again (feat. Kali Uchis)"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>See You Again (feat. Kali Uchis)</strong>
-                                    <span><b class="explicito">E</b> Tyler, The Creator, Kali Uchis</span>
+                                    <span><b class="explicito">E</b> Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">3.223.522.707</td>
                             <td class="col-duracao">3:00</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">5</td>
+                            <td class="col-numero">
+                                <span class="numero">5</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Who Dat Boy (feat. A$AP Rocky)"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Who Dat Boy (feat. A$AP Rocky)</strong>
-                                    <span>Tyler, The Creator, A$AP Rocky</span>
+                                    <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">289.632.039</td>
                             <td class="col-duracao">3:26</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">6</td>
+                            <td class="col-numero">
+                                <span class="numero">6</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Pothole (feat. Jaden Smith)"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Pothole (feat. Jaden Smith)</strong>
-                                    <span>Tyler, The Creator, Jaden Smith</span>
+                                    <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">118.219.217</td>
                             <td class="col-duracao">3:57</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">7</td>
+                            <td class="col-numero">
+                                <span class="numero">7</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Garden Shed (feat. Estelle)"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Garden Shed (feat. Estelle)</strong>
-                                    <span>Tyler, The Creator, Estelle</span>
+                                    <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">142.503.955</td>
                             <td class="col-duracao">3:44</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">8</td>
+                            <td class="col-numero">
+                                <span class="numero">8</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Boredom (feat. Rex Orange County, Anna of the North)"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Boredom (feat. Rex Orange County, Anna of the North)</strong>
-                                    <span>Tyler, The Creator, Rex Orange County, Anna of the North</span>
+                                    <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">371.869.782</td>
                             <td class="col-duracao">5:21</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">9</td>
+                            <td class="col-numero">
+                                <span class="numero">9</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar I Ain't Got Time!"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>I Ain't Got Time!</strong>
                                     <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">119.319.007</td>
                             <td class="col-duracao">3:27</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">10</td>
+                            <td class="col-numero">
+                                <span class="numero">10</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar 911 / Mr. Lonely (feat. Frank Ocean, Steve Lacy)"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>911 / Mr. Lonely (feat. Frank Ocean, Steve Lacy)</strong>
-                                    <span>Tyler, The Creator, Frank Ocean, Steve Lacy</span>
+                                    <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">474.804.596</td>
                             <td class="col-duracao">4:16</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">11</td>
+                            <td class="col-numero">
+                                <span class="numero">11</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Droppin' Seeds (feat . Lil' Wayne)"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Droppin' Seeds (feat . Lil' Wayne)</strong>
-                                    <span>Tyler, The Creator, Lil Wayne</span>
+                                    <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">82.873.099</td>
                             <td class="col-duracao">1:00</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">12</td>
+                            <td class="col-numero">
+                                <span class="numero">12</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar November"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>November</strong>
                                     <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">130.683.721</td>
                             <td class="col-duracao">3:46</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">13</td>
+                            <td class="col-numero">
+                                <span class="numero">13</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Glitter"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Glitter</strong>
                                     <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">272.737.978</td>
                             <td class="col-duracao">3:45</td>
                         </tr>
                         <tr>
-                            <td class="col-numero">14</td>
+                            <td class="col-numero">
+                                <span class="numero">14</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar Enjoy Right Now, Today"><i class="fa-solid fa-play"></i></button>
+                            </td>
                             <td>
                                 <div class="faixa">
                                     <strong>Enjoy Right Now, Today</strong>
                                     <span>Tyler, The Creator</span>
                                 </div>
                             </td>
-                            <td class="col-reproducoes">57.421.839</td>
                             <td class="col-duracao">3:56</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- Data de lançamento e direitos -->
+            <!-- Data de lançamento -->
             <div class="album-creditos">
                 <p>21 de julho de 2017</p>
-                <p>℗ 2017 Columbia Records, a Division of Sony Music Entertainment, as exclusive license</p>
             </div>
 
             <section class="album-secao">
                 <div class="secao-cabecalho">
                     <h2>Mais de Tyler, The Creator</h2>
-                    <a href="../artistas/artistas.html" class="ver-tudo">Ver tudo</a>
+                    <a href="../artistaView/artistaView.html" class="ver-tudo">Ver tudo <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
                 <div class="cards-grid">
@@ -301,50 +339,50 @@
             <section class="album-secao">
                 <div class="secao-cabecalho">
                     <h2>Relacionados</h2>
-                    <a href="../descobrir/descobrir.html" class="ver-tudo">Ver tudo</a>
+                    <a href="../descobrir/descobrir.html" class="ver-tudo">Ver tudo <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
                 <div class="cards-grid">
                     <article class="card-simples">
-                        <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                        <img src="../../Assets/Images/mm...foodAlbumImage 1.svg" alt="">
                         <div class="textos">
-                            <h3>Lorem</h3>
-                            <p>Lorem ipsum dolor</p>
+                            <h3>MM...FOOD</h3>
+                            <p>2004</p>
                         </div>
                     </article>
                     <article class="card-simples">
-                        <img src="../../Assets/Images/arctic monkeys 1.svg" alt="">
+                        <img src="../../Assets/Images/TheNewSoundAlbumImage 1.svg" alt="">
                         <div class="textos">
-                            <h3>Lorem</h3>
-                            <p>Lorem ipsum dolor</p>
+                            <h3>The New Sound</h3>
+                            <p>2024</p>
                         </div>
                     </article>
                     <article class="card-simples">
-                        <img src="../../Assets/Images/The dropout bear 1.svg" alt="">
+                        <img src="../../Assets/Images/BallonerismAlbumImage 1.svg" alt="">
                         <div class="textos">
-                            <h3>Lorem</h3>
-                            <p>Lorem ipsum dolor</p>
+                            <h3>Ballonerism</h3>
+                            <p>2025</p>
                         </div>
                     </article>
                     <article class="card-simples">
-                        <img src="../../Assets/Images/download 1.svg" alt="">
+                        <img src="../../Assets/Images/BlondAlbumImage 1.svg" alt="">
                         <div class="textos">
-                            <h3>Lorem</h3>
-                            <p>Lorem ipsum dolor</p>
+                            <h3>Blonde</h3>
+                            <p>2016</p>
                         </div>
                     </article>
                     <article class="card-simples">
-                        <img src="../../Assets/Images/wpstwianAlbumImage.svg" alt="">
+                        <img src="../../Assets/Images/TheDivineFeminineAlbumImage 1.svg" alt="">
                         <div class="textos">
-                            <h3>Lorem</h3>
-                            <p>Lorem ipsum dolor</p>
+                            <h3>The Divine Feminine</h3>
+                            <p>2016</p>
                         </div>
                     </article>
                     <article class="card-simples">
-                        <img src="../../Assets/Images/🪐 Tame IMPALA - Borderline 1.svg" alt="">
+                        <img src="../../Assets/Images/DrunkAlbumImage 1.svg" alt="">
                         <div class="textos">
-                            <h3>Lorem</h3>
-                            <p>Lorem ipsum dolor</p>
+                            <h3>Drunk</h3>
+                            <p>2017</p>
                         </div>
                     </article>
                 </div>
@@ -364,7 +402,7 @@
 
         <div class="player-centro">
             <div class="player-controles">
-                <button class="player-btn ativo" aria-label="Aleatório"><i class="fa-solid fa-shuffle"></i></button>
+                <button class="player-btn" aria-label="Aleatório" aria-pressed="false"><i class="fa-solid fa-shuffle"></i></button>
                 <button class="player-btn" aria-label="Anterior"><i class="fa-solid fa-backward-step"></i></button>
                 <button class="player-btn player-pular" aria-label="Voltar 5 segundos">
                     <i class="fa-solid fa-rotate-left"></i><span>5</span>
@@ -374,7 +412,7 @@
                     <i class="fa-solid fa-rotate-right"></i><span>5</span>
                 </button>
                 <button class="player-btn" aria-label="Próxima"><i class="fa-solid fa-forward-step"></i></button>
-                <button class="player-btn ativo" aria-label="Repetir"><i class="fa-solid fa-repeat"></i></button>
+                <button class="player-btn" aria-label="Repetir" aria-pressed="false"><i class="fa-solid fa-repeat"></i></button>
             </div>
 
             <div class="player-progresso">
@@ -390,6 +428,9 @@
         </div>
     </footer>
 
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="albumView.js"></script>
 </body>
 
 </html>

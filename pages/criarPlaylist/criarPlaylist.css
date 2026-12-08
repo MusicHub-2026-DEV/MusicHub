@@ -1,85 +1,46 @@
 /* =====================================================
    CRIAR PLAYLIST
-   Usa as variáveis do base.css e os componentes do
-   components.css (.cabecalho, .btn, .tabela-musicas...).
+   Reaproveita o playlistView.css (hero, .capa, .etiqueta, .meta,
+   tabela de faixas, .vazio, .busca-faixas, .btn-acao...).
+   Aqui só ficam os estilos que são novos desta tela.
    ===================================================== */
 
-/* ================= TOPO ================= */
-.pl-topo {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-
+/* ================= CAPA EDITÁVEL ================= */
+.capa-bloco {
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
-
-    padding: 40px 24px 80px;
+    gap: 10px;
 }
 
-/* Fundo desfocado: sem capa = brilho roxo; com capa = a própria imagem (definida via JS) */
-.pl-fundo {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-
-    background:
-        radial-gradient(circle at 50% 30%, var(--roxo-primario) 0%, var(--roxo-escuro) 35%, transparent 75%),
-        var(--fundo);
-    background-size: cover;
-    background-position: center;
-
-    filter: blur(80px) saturate(1.4) brightness(0.7);
-    transform: scale(1.4);
-    transition: background 0.4s;
-}
-
-.pl-topo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-
-    background: linear-gradient(180deg, rgba(15, 15, 15, 0.1) 0%, rgba(15, 15, 15, 0.4) 60%, var(--fundo) 100%);
-}
-
-.pl-topo h3 {
-    font-size: 28px;
-}
-
-/* ================= CAPA ================= */
-.pl-capa {
+.capa-botao {
     position: relative;
     overflow: hidden;
-
-    width: 260px;
-    aspect-ratio: 1;
-    margin: 16px 0 12px;
-
-    border-radius: 4px;
+    padding: 0;
     background-color: var(--superficie-clara);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
-.pl-capa img {
+.capa-botao img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.pl-capa-vazia {
+.capa-vazia {
     display: grid;
     place-items: center;
     width: 100%;
     height: 100%;
-
     font-size: 72px;
     color: var(--texto-fraco);
 }
 
-/* Camada que aparece ao passar o mouse / focar com teclado */
-.pl-capa-overlay {
+.capa-vazia[hidden],
+.capa-botao img[hidden] {
+    display: none;
+}
+
+.capa-overlay {
     position: absolute;
     inset: 0;
 
@@ -97,184 +58,215 @@
     transition: opacity 0.2s;
 }
 
-.pl-capa-overlay i {
+.capa-overlay i {
     font-size: 36px;
 }
 
-.pl-capa:hover .pl-capa-overlay,
-.pl-capa:focus-visible .pl-capa-overlay {
+.capa-botao:hover .capa-overlay,
+.capa-botao:focus-visible .capa-overlay {
     opacity: 1;
 }
 
-.pl-remover-capa {
-    margin-bottom: 8px;
+.remover-capa {
     font-size: 13px;
     font-weight: 600;
-    color: var(--texto-suave);
+    color: var(--texto-fraco);
     transition: color 0.2s;
 }
 
-.pl-remover-capa:hover {
+.remover-capa:hover {
+    color: #FF6B6B;
+}
+
+.erro {
+    max-width: 280px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #FF6B6B;
+    text-align: center;
+}
+
+/* ================= NOME E DESCRIÇÃO ================= */
+.campo {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+}
+
+.campo input {
+    width: 100%;
+    padding-right: 64px;
+    /* espaço para o contador */
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.2s;
+}
+
+.campo input:hover {
+    border-bottom-color: var(--borda);
+}
+
+.campo input:focus-visible {
+    outline: none;
+    border-bottom-color: var(--roxo-primario);
+}
+
+.campo input.invalido {
+    border-bottom-color: #FF6B6B;
+}
+
+.campo-nome {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.campo-descricao {
+    font-size: 17px;
+    color: var(--texto-suave);
+}
+
+.contador {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--texto-fraco);
+}
+
+/* ================= VISIBILIDADE (Pública / Privada) ================= */
+.visibilidade {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    background-color: rgba(26, 26, 26, 0.6);
+}
+
+.opcao input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.opcao span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 18px;
+    border-radius: 999px;
+
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto-suave);
+    cursor: pointer;
+
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.opcao span:hover {
+    color: var(--texto);
+}
+
+.opcao input:checked+span {
+    background-color: var(--roxo-primario);
+    color: #FFF;
+}
+
+.opcao input:focus-visible+span {
+    outline: 2px solid var(--roxo-hover);
+    outline-offset: 2px;
+}
+
+/* ================= AVISO DE LOGIN ================= */
+.aviso-login {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+
+    padding: 10px 16px;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background-color: rgba(113, 40, 204, 0.18);
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.aviso-login i {
+    color: var(--roxo-hover);
+}
+
+.aviso-login a {
     color: var(--roxo-hover);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
 
-.pl-erro {
-    margin-bottom: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #FF6B6B;
+.aviso-login[hidden] {
+    display: none;
 }
 
-/* ================= NOME / DESCRIÇÃO ================= */
-.pl-nome,
-.pl-descricao {
-    width: 100%;
-    max-width: 560px;
-    text-align: center;
-    border-bottom: 2px solid transparent;
-    transition: border-color 0.2s;
+/* Salvar sem estar logado: continua clicável (mostra o aviso), mas parece desativado */
+#btnSalvar[aria-disabled="true"] {
+    opacity: 0.55;
 }
 
-.pl-nome {
-    font-size: clamp(32px, 5vw, 44px);
-    font-weight: 700;
-    line-height: 1.15;
-    margin-bottom: 6px;
+#btnSalvar:disabled {
+    opacity: 0.55;
+    cursor: progress;
 }
 
-.pl-descricao {
-    font-size: 14px;
-    color: var(--texto-suave);
-    margin-bottom: 12px;
+/* ================= FAIXAS ================= */
+.faixa .faixa-capa {
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background-color: var(--superficie-clara);
+    color: var(--texto-fraco);
 }
 
-.pl-nome:hover,
-.pl-descricao:hover {
-    border-bottom-color: var(--borda);
-}
-
-.pl-nome:focus-visible,
-.pl-descricao:focus-visible {
-    outline: none;
-    border-bottom-color: var(--roxo-primario);
-}
-
-.pl-nome.invalido {
-    border-bottom-color: #FF6B6B;
-}
-
-.pl-resumo {
-    margin-bottom: 24px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--texto-suave);
-}
-
-/* ================= AÇÕES ================= */
-.pl-acoes {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.pl-acoes .btn {
-    height: 60px;
-    gap: 8px;
-    border-radius: 12px;
-    box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
-}
-
-.pl-acoes .btn-secundario {
-    background-color: var(--fundo);
-}
-
-/* ================= SEÇÕES ================= */
-.pl-secao {
-    margin-bottom: 48px;
-}
-
-.pl-secao .secao-cabecalho {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 16px;
-}
-
-.pl-secao .secao-cabecalho h2 {
-    font-size: 22px;
-}
-
-.pl-busca {
-    margin: 0 0 16px;
-    max-width: none;
-}
-
-/* ================= TABELAS (estilos que vivem no albumView.css) ================= */
-.tabela-container {
-    border: 1px solid var(--borda);
-    border-radius: 20px;
+.faixa strong,
+.faixa-artista {
     overflow: hidden;
-    background-color: var(--fundo);
+    text-overflow: ellipsis;
 }
 
-.tabela-musicas th {
-    color: var(--texto-suave);
-    font-weight: 350;
-}
-
-.tabela-musicas tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.col-numero {
-    font-weight: 500;
-}
-
-.col-duracao {
-    width: 120px;
-    text-align: center;
-}
-
-td.col-duracao {
-    color: var(--texto-suave);
-    font-weight: 400;
-}
-
-.col-acao {
-    width: 150px;
-    text-align: right;
-}
-
-.faixa strong {
-    display: block;
-    color: var(--texto);
-    font-weight: 500;
-}
-
-.faixa span {
+.faixa-artista {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.85em;
-    font-weight: 500;
 }
 
 .explicito {
     display: inline-grid;
     place-items: center;
-
     width: 14px;
     height: 14px;
     border-radius: 2px;
-
     background-color: var(--texto-fraco);
     color: var(--fundo);
     font-size: 9px;
 }
 
-/* ================= BOTÕES DENTRO DAS LINHAS ================= */
+/* a lixeira fica sempre visível aqui (o playlistView só mostra no hover) */
+#listaPlaylist .faixa-remover {
+    opacity: 1;
+}
+
+/* botão Adicionar / Adicionada */
+.col-acoes-larga {
+    width: 150px;
+    text-align: right;
+}
+
 .btn-linha {
     display: inline-flex;
     align-items: center;
@@ -282,14 +274,14 @@ td.col-duracao {
     gap: 8px;
 
     padding: 8px 16px;
-    border-radius: 999px;
     border: 1px solid var(--borda);
+    border-radius: 999px;
 
     font-size: 13px;
     font-weight: 700;
     color: var(--texto);
 
-    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    transition: background-color 0.2s, border-color 0.2s;
 }
 
 .btn-linha:hover {
@@ -297,75 +289,39 @@ td.col-duracao {
     border-color: var(--roxo-primario);
 }
 
-.btn-linha.remover {
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    color: var(--texto-fraco);
-}
-
-.btn-linha.remover:hover {
-    background-color: var(--superficie-clara);
-    border-color: var(--borda);
-    color: #FF6B6B;
-}
-
-/* Música que já está na playlist */
 .btn-linha.adicionada {
-    background-color: transparent;
     border-color: transparent;
+    background: none;
     color: var(--roxo-hover);
     cursor: default;
 }
 
-/* ================= ESTADO VAZIO ================= */
-.pl-vazio {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-
-    padding: 40px 16px;
-    color: var(--texto-fraco);
-    font-size: 14px;
-    text-align: center;
-}
-
-.pl-vazio i {
-    font-size: 32px;
-}
-
-.pl-vazio[hidden] {
-    display: none;
-}
-
 /* ================= TOAST ================= */
-.pl-toast {
+.toast {
     position: fixed;
     left: 50%;
     bottom: 32px;
     z-index: 20;
 
     padding: 14px 24px;
-    border-radius: 12px;
     border: 1px solid var(--borda);
+    border-radius: 12px;
     background-color: var(--superficie-clara);
 
     font-size: 14px;
     font-weight: 600;
 
-    transform: translate(-50%, 20px);
     opacity: 0;
+    transform: translate(-50%, 20px);
     pointer-events: none;
     transition: opacity 0.25s, transform 0.25s;
 }
 
-.pl-toast.visivel {
+.toast.visivel {
     opacity: 1;
     transform: translate(-50%, 0);
 }
 
-/* Texto só para leitores de tela */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -375,38 +331,33 @@ td.col-duracao {
     white-space: nowrap;
 }
 
-/* ================= TELAS MENORES ================= */
+/* ================= RESPONSIVO ================= */
 @media (max-width: 800px) {
-    .tabela-musicas th,
-    .tabela-musicas td {
-        padding: 12px 8px;
+    .campo input {
+        text-align: center;
+        padding: 0 48px;
     }
 
-    .col-acao {
-        width: 60px;
+    .contador {
+        right: 8px;
     }
 
-    /* no celular o botão "Adicionar" vira só o ícone */
     .btn-linha .texto-btn {
         display: none;
+    }
+
+    .col-acoes-larga {
+        width: 56px;
     }
 }
 
 @media (max-width: 500px) {
-    .pl-capa {
-        width: 200px;
-    }
-
-    .col-duracao {
-        width: 60px;
-    }
-
-    .pl-acoes {
+    .acoes {
         flex-direction: column;
         width: 100%;
     }
 
-    .pl-acoes .btn {
+    .acoes .btn {
         width: 100%;
     }
 }

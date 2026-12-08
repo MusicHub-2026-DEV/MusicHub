@@ -1,75 +1,70 @@
 /* =====================================================
-   CRIAR PLAYLIST - lógica da tela
+   CRIAR PLAYLIST
+   - nome (até 60), descrição (até 150), capa (arquivo)
+   - visibilidade: pública / privada
    - adicionar / remover músicas
-   - trocar / remover a capa
-   - buscar na lista fictícia (mock)
+   - só salva se o usuário estiver logado
    ===================================================== */
 
-// ---------- LISTA FICTÍCIA (substitua por dados reais depois) ----------
-const MUSICAS = [
-    { id: 1,  titulo: "Foreword (feat. Rex Orange County)",  artistas: "Tyler, The Creator, Rex Orange County", duracao: "3:14", explicito: true },
-    { id: 2,  titulo: "Where This Flower Blooms (feat. Frank Ocean)", artistas: "Tyler, The Creator, Frank Ocean", duracao: "3:14", explicito: true },
-    { id: 3,  titulo: "See You Again (feat. Kali Uchis)",    artistas: "Tyler, The Creator, Kali Uchis",        duracao: "3:00", explicito: true },
-    { id: 4,  titulo: "911 / Mr. Lonely (feat. Frank Ocean, Steve Lacy)", artistas: "Tyler, The Creator, Frank Ocean, Steve Lacy", duracao: "4:16", explicito: false },
-    { id: 5,  titulo: "Garden Shed (feat. Estelle)",         artistas: "Tyler, The Creator, Estelle",           duracao: "3:44", explicito: false },
-    { id: 6,  titulo: "Choosin' Texas",                      artistas: "Ella Langley",                          duracao: "3:05", explicito: false },
-    { id: 7,  titulo: "The Fate of Ophelia",                 artistas: "Taylor Swift",                          duracao: "3:46", explicito: false },
-    { id: 8,  titulo: "I Just Might",                        artistas: "Bruno Mars",                            duracao: "3:02", explicito: false },
-    { id: 9,  titulo: "I Knew It, I Knew You",               artistas: "Taylor Swift",                          duracao: "3:31", explicito: false },
-    { id: 10, titulo: "I Hate That I Made You Love Me",      artistas: "Ariana Grande",                         duracao: "3:18", explicito: false },
-    { id: 11, titulo: "Janice STFU",                         artistas: "Drake",                                 duracao: "5:12", explicito: true },
-    { id: 12, titulo: "SWIM",                                artistas: "BTS",                                   duracao: "3:09", explicito: false },
-    { id: 13, titulo: "Drop Dead",                           artistas: "Olivia Rodrigo",                        duracao: "3:27", explicito: true },
-    { id: 14, titulo: "DtMF",                                artistas: "Bad Bunny",                             duracao: "3:57", explicito: false },
-    { id: 15, titulo: "Aperture",                            artistas: "Harry Styles",                          duracao: "3:10", explicito: false },
-];
+// ---------- CONFIGURAÇÃO ----------
+const API_URL = "/playlists";                       // TODO: rota real de criação (POST)
+const URL_PLAYLIST = "../playlistView/playlistView.html";
+const MODO_DEMO = true;                             // true = não chama o servidor, só simula e mostra no console
 
-const TAMANHO_MAX_CAPA = 5 * 1024 * 1024; // 5 MB
+const TAMANHO_MAX_CAPA = 5 * 1024 * 1024;           // 5 MB (o servidor deve validar também)
 const TIPOS_CAPA = ["image/png", "image/jpeg", "image/webp"];
 
+// O servidor deve renderizar <body data-logado="true"> quando houver sessão ativa.
+// IMPORTANTE: isso é só para a interface. O servidor precisa recusar (401) o POST de quem não está logado.
+const estaLogado = () => document.body.dataset.logado === "true";
+
+// ---------- LISTA FICTÍCIA ----------
+// Colaborações aparecem só no título (feat.); `artista` é sempre o artista principal.
+const MUSICAS = [
+    { id: 1,  titulo: "Foreword (feat. Rex Orange County)",               artista: "Tyler, The Creator", duracao: "3:14", explicito: true },
+    { id: 2,  titulo: "Where This Flower Blooms (feat. Frank Ocean)",     artista: "Tyler, The Creator", duracao: "3:14", explicito: true },
+    { id: 3,  titulo: "See You Again (feat. Kali Uchis)",                 artista: "Tyler, The Creator", duracao: "3:00", explicito: true },
+    { id: 4,  titulo: "911 / Mr. Lonely (feat. Frank Ocean, Steve Lacy)", artista: "Tyler, The Creator", duracao: "4:16", explicito: false },
+    { id: 5,  titulo: "Garden Shed (feat. Estelle)",                      artista: "Tyler, The Creator", duracao: "3:44", explicito: false },
+    { id: 6,  titulo: "Choosin' Texas",                                   artista: "Ella Langley",       duracao: "3:05", explicito: false },
+    { id: 7,  titulo: "The Fate of Ophelia",                              artista: "Taylor Swift",       duracao: "3:46", explicito: false },
+    { id: 8,  titulo: "I Just Might",                                     artista: "Bruno Mars",         duracao: "3:02", explicito: false },
+    { id: 9,  titulo: "I Knew It, I Knew You",                            artista: "Taylor Swift",       duracao: "3:31", explicito: false },
+    { id: 10, titulo: "I Hate That I Made You Love Me",                   artista: "Ariana Grande",      duracao: "3:18", explicito: false },
+    { id: 11, titulo: "Janice STFU",                                      artista: "Drake",              duracao: "5:12", explicito: true },
+    { id: 12, titulo: "SWIM",                                             artista: "BTS",                duracao: "3:09", explicito: false },
+    { id: 13, titulo: "Drop Dead",                                        artista: "Olivia Rodrigo",     duracao: "3:27", explicito: true },
+    { id: 14, titulo: "DtMF",                                             artista: "Bad Bunny",          duracao: "3:57", explicito: false },
+    { id: 15, titulo: "Aperture",                                         artista: "Harry Styles",       duracao: "3:10", explicito: false },
+];
+
 // ---------- ESTADO ----------
-const playlist = {
-    nome: "",
-    descricao: "",
-    capa: null,      // data URL da imagem escolhida (ou null)
-    faixas: [],      // ids das músicas, na ordem em que foram adicionadas
+const estado = {
+    faixas: [],          // ids, na ordem de adição
+    capaArquivo: null,   // File escolhido (é ele que vai para o servidor)
+    capaPreviewUrl: null // URL temporária só para mostrar a prévia
 };
 
 // ---------- ELEMENTOS ----------
 const $ = (id) => document.getElementById(id);
-
 const el = {
-    fundo: $("plFundo"),
-    btnCapa: $("btnCapa"),
-    inputCapa: $("inputCapa"),
-    capaImg: $("capaImg"),
-    capaVazia: $("capaVazia"),
-    btnRemoverCapa: $("btnRemoverCapa"),
-    erroCapa: $("erroCapa"),
-    nome: $("nomePlaylist"),
-    desc: $("descPlaylist"),
-    resumo: $("resumo"),
-    btnSalvar: $("btnSalvar"),
-    listaPlaylist: $("listaPlaylist"),
-    vazioPlaylist: $("vazioPlaylist"),
-    busca: $("buscaMusica"),
-    listaBusca: $("listaBusca"),
-    vazioBusca: $("vazioBusca"),
+    fundoCapa: $("fundoCapa"), btnCapa: $("btnCapa"), inputCapa: $("inputCapa"),
+    capaImg: $("capaImg"), capaVazia: $("capaVazia"),
+    btnRemoverCapa: $("btnRemoverCapa"), erroCapa: $("erroCapa"),
+    nome: $("nomePlaylist"), desc: $("descPlaylist"),
+    contNome: $("contNome"), contDesc: $("contDesc"),
+    metaQtd: $("metaQtd"), metaMin: $("metaMin"),
+    avisoLogin: $("avisoLogin"), btnSalvar: $("btnSalvar"),
+    listaPlaylist: $("listaPlaylist"), vazioPlaylist: $("vazioPlaylist"),
+    busca: $("buscaMusica"), listaBusca: $("listaBusca"), vazioBusca: $("vazioBusca"),
     toast: $("toast"),
 };
 
 // ---------- AUXILIARES ----------
 const buscarMusica = (id) => MUSICAS.find((m) => m.id === id);
-const estaNaPlaylist = (id) => playlist.faixas.includes(id);
-
-// tira acentos e deixa minúsculo para a busca ("açai" encontra "Acai")
-const normalizar = (txt) => txt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-// "3:14" -> 194 segundos
-const paraSegundos = (d) => {
-    const [m, s] = d.split(":").map(Number);
-    return m * 60 + s;
-};
+const estaNaPlaylist = (id) => estado.faixas.includes(id);
+const normalizar = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const paraSegundos = (d) => { const [m, s] = d.split(":").map(Number); return m * 60 + s; };
 
 function criar(tag, classe, texto) {
     const e = document.createElement(tag);
@@ -89,21 +84,27 @@ function mostrarToast(msg) {
     el.toast.textContent = msg;
     el.toast.classList.add("visivel");
     clearTimeout(temporizadorToast);
-    temporizadorToast = setTimeout(() => el.toast.classList.remove("visivel"), 2800);
+    temporizadorToast = setTimeout(() => el.toast.classList.remove("visivel"), 3000);
 }
 
-// ---------- LINHAS DE TABELA ----------
+// ---------- LINHAS DAS TABELAS ----------
 function celulaFaixa(m) {
     const td = document.createElement("td");
-    const div = criar("div", "faixa");
-    div.appendChild(criar("strong", "", m.titulo));
+    const faixa = criar("div", "faixa");
 
-    const sub = document.createElement("span");
+    const capa = criar("span", "faixa-capa");
+    capa.appendChild(icone("fa-solid fa-music"));
+
+    const textos = document.createElement("div");
+    textos.appendChild(criar("strong", "", m.titulo));
+
+    const sub = criar("span", "faixa-artista");
     if (m.explicito) sub.appendChild(criar("b", "explicito", "E"));
-    sub.appendChild(document.createTextNode(m.artistas));
+    sub.appendChild(document.createTextNode(m.artista)); // só o artista principal
 
-    div.appendChild(sub);
-    td.appendChild(div);
+    textos.appendChild(sub);
+    faixa.append(capa, textos);
+    td.appendChild(faixa);
     return td;
 }
 
@@ -113,14 +114,15 @@ function linhaPlaylist(m, posicao) {
     tr.appendChild(celulaFaixa(m));
     tr.appendChild(criar("td", "col-duracao", m.duracao));
 
-    const tdAcao = criar("td", "col-acao");
-    const btn = criar("button", "btn-linha remover");
+    const td = criar("td", "col-acoes");
+    const btn = criar("button", "faixa-remover");
     btn.type = "button";
+    btn.title = "Remover da playlist";
     btn.setAttribute("aria-label", `Remover ${m.titulo} da playlist`);
-    btn.appendChild(icone("fa-solid fa-xmark"));
+    btn.appendChild(icone("fa-regular fa-trash-can"));
     btn.addEventListener("click", () => removerMusica(m.id));
-    tdAcao.appendChild(btn);
-    tr.appendChild(tdAcao);
+    td.appendChild(btn);
+    tr.appendChild(td);
     return tr;
 }
 
@@ -129,45 +131,41 @@ function linhaBusca(m) {
     tr.appendChild(celulaFaixa(m));
     tr.appendChild(criar("td", "col-duracao", m.duracao));
 
-    const tdAcao = criar("td", "col-acao");
+    const td = criar("td", "col-acoes-larga");
     const btn = criar("button", "btn-linha");
     btn.type = "button";
 
     if (estaNaPlaylist(m.id)) {
         btn.classList.add("adicionada");
         btn.disabled = true;
-        btn.appendChild(icone("fa-solid fa-check"));
-        btn.appendChild(criar("span", "texto-btn", "Adicionada"));
+        btn.append(icone("fa-solid fa-check"), criar("span", "texto-btn", "Adicionada"));
     } else {
         btn.setAttribute("aria-label", `Adicionar ${m.titulo} à playlist`);
-        btn.appendChild(icone("fa-solid fa-plus"));
-        btn.appendChild(criar("span", "texto-btn", "Adicionar"));
+        btn.append(icone("fa-solid fa-plus"), criar("span", "texto-btn", "Adicionar"));
         btn.addEventListener("click", () => adicionarMusica(m.id));
     }
 
-    tdAcao.appendChild(btn);
-    tr.appendChild(tdAcao);
+    td.appendChild(btn);
+    tr.appendChild(td);
     return tr;
 }
 
 // ---------- RENDERIZAÇÃO ----------
 function renderPlaylist() {
     el.listaPlaylist.replaceChildren(
-        ...playlist.faixas.map((id, i) => linhaPlaylist(buscarMusica(id), i + 1))
+        ...estado.faixas.map((id, i) => linhaPlaylist(buscarMusica(id), i + 1))
     );
-    el.vazioPlaylist.hidden = playlist.faixas.length > 0;
+    el.vazioPlaylist.hidden = estado.faixas.length > 0;
 
-    // resumo: "3 músicas · 9 min"
-    const n = playlist.faixas.length;
-    const totalSeg = playlist.faixas.reduce((soma, id) => soma + paraSegundos(buscarMusica(id).duracao), 0);
-    const min = Math.round(totalSeg / 60);
-    el.resumo.textContent = `${n} ${n === 1 ? "música" : "músicas"}` + (n ? ` · ${min} min` : "");
+    const n = estado.faixas.length;
+    const seg = estado.faixas.reduce((soma, id) => soma + paraSegundos(buscarMusica(id).duracao), 0);
+    el.metaQtd.textContent = `${n} ${n === 1 ? "música" : "músicas"}`;
+    el.metaMin.textContent = `${Math.round(seg / 60)} min`;
 }
 
 function renderBusca() {
     const termo = normalizar(el.busca.value.trim());
-    const resultado = MUSICAS.filter((m) => normalizar(m.titulo + " " + m.artistas).includes(termo));
-
+    const resultado = MUSICAS.filter((m) => normalizar(`${m.titulo} ${m.artista}`).includes(termo));
     el.listaBusca.replaceChildren(...resultado.map(linhaBusca));
     el.vazioBusca.hidden = resultado.length > 0;
 }
@@ -177,38 +175,43 @@ function atualizarTudo() {
     renderBusca();
 }
 
-// ---------- AÇÕES: MÚSICAS ----------
+// ---------- MÚSICAS ----------
 function adicionarMusica(id) {
     if (estaNaPlaylist(id)) return;
-    playlist.faixas.push(id);
+    estado.faixas.push(id);
     atualizarTudo();
 }
 
 function removerMusica(id) {
-    playlist.faixas = playlist.faixas.filter((f) => f !== id);
+    estado.faixas = estado.faixas.filter((f) => f !== id);
     atualizarTudo();
 }
 
-// ---------- AÇÕES: CAPA ----------
+el.busca.addEventListener("input", renderBusca);
+
+// ---------- CAPA (guardamos o ARQUIVO, não base64) ----------
 function mostrarErroCapa(msg) {
     el.erroCapa.textContent = msg;
     el.erroCapa.hidden = !msg;
 }
 
-function aplicarCapa(dataUrl) {
-    playlist.capa = dataUrl;
+function aplicarCapa(arquivo) {
+    if (estado.capaPreviewUrl) URL.revokeObjectURL(estado.capaPreviewUrl); // libera memória
+    estado.capaArquivo = arquivo;
+    estado.capaPreviewUrl = arquivo ? URL.createObjectURL(arquivo) : null;
 
-    if (dataUrl) {
-        el.capaImg.src = dataUrl;
-        el.fundo.style.backgroundImage = `url("${dataUrl}")`;
+    const url = estado.capaPreviewUrl;
+    if (url) {
+        el.capaImg.src = url;
+        el.fundoCapa.src = url;
     } else {
         el.capaImg.removeAttribute("src");
-        el.fundo.style.backgroundImage = ""; // volta ao brilho roxo padrão
+        el.fundoCapa.removeAttribute("src");
     }
-
-    el.capaImg.hidden = !dataUrl;
-    el.capaVazia.hidden = !!dataUrl;
-    el.btnRemoverCapa.hidden = !dataUrl;
+    el.capaImg.hidden = !url;
+    el.fundoCapa.hidden = !url;
+    el.capaVazia.hidden = !!url;
+    el.btnRemoverCapa.hidden = !url;
 }
 
 el.btnCapa.addEventListener("click", () => el.inputCapa.click());
@@ -223,12 +226,8 @@ el.inputCapa.addEventListener("change", () => {
         mostrarErroCapa("A imagem deve ter no máximo 5 MB.");
     } else {
         mostrarErroCapa("");
-        const leitor = new FileReader();
-        leitor.onload = () => aplicarCapa(leitor.result);
-        leitor.onerror = () => mostrarErroCapa("Não foi possível ler a imagem.");
-        leitor.readAsDataURL(arquivo);
+        aplicarCapa(arquivo);
     }
-
     el.inputCapa.value = ""; // permite escolher o mesmo arquivo de novo
 });
 
@@ -237,30 +236,90 @@ el.btnRemoverCapa.addEventListener("click", () => {
     aplicarCapa(null);
 });
 
+// ---------- CONTADORES ----------
+function atualizarContadores() {
+    el.contNome.textContent = `${el.nome.value.length}/${el.nome.maxLength}`;
+    el.contDesc.textContent = `${el.desc.value.length}/${el.desc.maxLength}`;
+}
+
+el.nome.addEventListener("input", () => {
+    el.nome.classList.remove("invalido");
+    atualizarContadores();
+});
+el.desc.addEventListener("input", atualizarContadores);
+
+// ---------- LOGIN ----------
+function configurarLogin() {
+    const logado = estaLogado();
+    el.avisoLogin.hidden = logado;
+    el.btnSalvar.setAttribute("aria-disabled", String(!logado));
+}
+
 // ---------- SALVAR ----------
-el.nome.addEventListener("input", () => el.nome.classList.remove("invalido"));
+async function salvar() {
+    // 1) precisa estar logado
+    if (!estaLogado()) {
+        el.avisoLogin.hidden = false;
+        mostrarToast("Entre na sua conta para salvar a playlist.");
+        return;
+    }
 
-el.btnSalvar.addEventListener("click", () => {
-    playlist.nome = el.nome.value.trim();
-    playlist.descricao = el.desc.value.trim();
-
-    if (!playlist.nome) {
+    // 2) precisa ter nome
+    const nome = el.nome.value.trim();
+    if (!nome) {
         el.nome.classList.add("invalido");
         el.nome.focus();
         mostrarToast("Dê um nome para a sua playlist.");
         return;
     }
 
-    // TODO: enviar `playlist` para o back-end (fetch/POST). Por enquanto só mostramos no console.
-    console.log("Playlist salva:", {
-        nome: playlist.nome,
-        descricao: playlist.descricao,
-        capa: playlist.capa ? "(imagem em base64)" : null,
-        faixas: playlist.faixas,
-    });
-    mostrarToast(`Playlist "${playlist.nome}" salva com ${playlist.faixas.length} música(s)!`);
-});
+    // 3) monta o envio: a capa vai como ARQUIVO (multipart/form-data)
+    const dados = new FormData();
+    dados.append("nome", nome);
+    dados.append("descricao", el.desc.value.trim());
+    dados.append("visibilidade", document.querySelector('input[name="visibilidade"]:checked').value); // "publica" | "privada"
+    if (estado.capaArquivo) dados.append("capa", estado.capaArquivo);
+    estado.faixas.forEach((id) => dados.append("faixas", id)); // repete o campo, na ordem
+
+    const rotulo = el.btnSalvar.querySelector("span");
+    el.btnSalvar.disabled = true;
+    rotulo.textContent = "Salvando...";
+
+    try {
+        if (MODO_DEMO) {
+            console.log("Enviaria para", API_URL, [...dados.entries()]);
+            await new Promise((r) => setTimeout(r, 600));
+        } else {
+            // Não defina Content-Type: o navegador coloca o multipart com o boundary certo.
+            const resp = await fetch(API_URL, { method: "POST", body: dados, credentials: "include" });
+
+            if (resp.status === 401 || resp.status === 403) { // sessão expirou / sem permissão
+                el.avisoLogin.hidden = false;
+                mostrarToast("Sua sessão expirou. Entre novamente para salvar.");
+                return;
+            }
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+            const criada = await resp.json().catch(() => ({}));
+            mostrarToast("Playlist salva!");
+            setTimeout(() => { // ajuste conforme o que o back-end devolver
+                location.href = criada.id ? `${URL_PLAYLIST}?id=${encodeURIComponent(criada.id)}` : URL_PLAYLIST;
+            }, 1000);
+            return;
+        }
+        mostrarToast(`Playlist "${nome}" salva (modo demonstração).`);
+    } catch (erro) {
+        console.error(erro);
+        mostrarToast("Não foi possível salvar. Tente novamente.");
+    } finally {
+        el.btnSalvar.disabled = false;
+        rotulo.textContent = "Salvar playlist";
+    }
+}
+
+el.btnSalvar.addEventListener("click", salvar);
 
 // ---------- INÍCIO ----------
-el.busca.addEventListener("input", renderBusca);
+configurarLogin();
+atualizarContadores();
 atualizarTudo();

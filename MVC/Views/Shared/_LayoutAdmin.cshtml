@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Music Hub - Admin | @ViewData["Title"]</title>
+    <link rel="shortcut icon" href="~/images/logo.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+@{
+    var activeMenu = ViewData["ActiveMenu"] as string;
+    var nomeAdmin = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Admin";
+    var iniciaisAdmin = string.IsNullOrWhiteSpace(nomeAdmin) ? "AD" : nomeAdmin[..Math.Min(2, nomeAdmin.Length)].ToUpper();
+}
+<body class="admin">
+    <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
+
+    <aside class="sidebar">
+        @* páginas do admin ainda não migradas para o MVC apontam para # *@
+        <a href="#" class="sidebar-marca">
+            <img src="~/images/logo.png" alt="Logo Music Hub" class="sidebar-logo">
+            <div class="sidebar-marca-texto">
+                <span>MUSIC HUB<b>.</b></span>
+                <small>Painel Admin</small>
+            </div>
+        </a>
+
+        <div class="sidebar-nav-scroll">
+            <div class="sidebar-grupo">
+                <p class="sidebar-titulo">Geral</p>
+                <nav class="sidebar-menu" aria-label="Menu geral">
+                    <a href="#" class="@(activeMenu == "Dashboard" ? "ativo" : null)">
+                        <span class="nav-icone"><i class="fa-solid fa-table-columns"></i></span>
+                        <span class="nav-texto">Dashboard</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-grupo">
+                <p class="sidebar-titulo">Biblioteca</p>
+                <nav class="sidebar-menu" aria-label="Menu biblioteca">
+                    <a href="#" class="@(activeMenu == "Musicas" ? "ativo" : null)">
+                        <span class="nav-icone"><i class="fa-solid fa-music"></i></span>
+                        <span class="nav-texto">Músicas</span>
+                    </a>
+                    <a href="#" class="@(activeMenu == "Artistas" ? "ativo" : null)">
+                        <span class="nav-icone"><i class="fa-solid fa-microphone-lines"></i></span>
+                        <span class="nav-texto">Artistas</span>
+                    </a>
+                    <a href="#" class="@(activeMenu == "Albuns" ? "ativo" : null)">
+                        <span class="nav-icone"><i class="fa-solid fa-compact-disc"></i></span>
+                        <span class="nav-texto">Álbuns</span>
+                    </a>
+                    <a href="#" class="@(activeMenu == "Playlists" ? "ativo" : null)">
+                        <span class="nav-icone"><i class="fa-solid fa-list-music"></i></span>
+                        <span class="nav-texto">Playlists</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-grupo">
+                <p class="sidebar-titulo">Comunidade</p>
+                <nav class="sidebar-menu" aria-label="Menu comunidade">
+                    <a asp-controller="Usuario" asp-action="Index" class="@(activeMenu == "Usuarios" ? "ativo" : null)">
+                        <span class="nav-icone"><i class="fa-solid fa-users"></i></span>
+                        <span class="nav-texto">Usuários</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="sidebar-base">
+            <div class="sidebar-rodape">
+                <div class="sidebar-perfil">
+                    <div class="admin-perfil">@iniciaisAdmin</div>
+                    <div class="perfil-textos">
+                        <strong>@nomeAdmin</strong>
+                        <span>Administrador</span>
+                    </div>
+                </div>
+                <a asp-controller="Login" asp-action="Index" class="sidebar-sair" aria-label="Sair" title="Sair">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <label for="menu-toggle" class="sidebar-fundo" aria-hidden="true"></label>
+
+    <div class="admin-conteudo">
+        <header class="topbar">
+            <label for="menu-toggle" class="btn-menu" aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
+            </label>
+
+            <div class="topbar-titulo">
+                <h1>@ViewData["Title"]</h1>
+                <p>@ViewData["Subtitle"]</p>
+            </div>
+        </header>
+
+        @RenderBody()
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

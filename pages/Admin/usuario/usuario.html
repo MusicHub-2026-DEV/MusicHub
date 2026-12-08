@@ -136,18 +136,12 @@
 
             <section class="painel-card" data-section="listagem">
 
-                <!-- MVC: GET /admin/usuarios?q=&plano=&ordem= -->
+                <!-- MVC: GET /admin/usuarios?q=&ordem= -->
                 <form class="filtros-barra" action="/admin/usuarios" method="GET" role="search">
                     <label class="filtro-busca">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <input type="search" name="q" placeholder="Buscar por nome ou e-mail..." aria-label="Buscar usuário">
                     </label>
-
-                    <select class="filtro-select" name="plano" aria-label="Filtrar por plano">
-                        <option value="">Todos os planos</option>
-                        <option value="premium">Premium</option>
-                        <option value="gratuito">Gratuito</option>
-                    </select>
 
                     <select class="filtro-select" name="ordem" aria-label="Ordenar por">
                         <option value="recentes">Mais recentes</option>
@@ -166,7 +160,6 @@
                         <thead>
                             <tr>
                                 <th>Usuário</th>
-                                <th class="col-plano">Plano</th>
                                 <th class="col-data">Entrou em</th>
                                 <th class="col-ultimo">Último acesso</th>
                                 <th>Status</th>
@@ -182,7 +175,6 @@
                                         <div><strong>Lucas Costa</strong><span>lucas@email.com</span></div>
                                     </div>
                                 </td>
-                                <td class="col-plano" data-label="Plano"><span class="selo-plano premium">Premium</span></td>
                                 <td class="col-data" data-label="Entrou em">28/11/2026</td>
                                 <td class="col-ultimo" data-label="Último acesso">07/12/2026</td>
                                 <td class="col-status" data-label="Status"><span class="selo-status ativo">Ativo</span></td>
@@ -198,7 +190,6 @@
                                         <div><strong>Rafaela Nunes</strong><span>rafaela@email.com</span></div>
                                     </div>
                                 </td>
-                                <td class="col-plano" data-label="Plano"><span class="selo-plano gratuito">Gratuito</span></td>
                                 <td class="col-data" data-label="Entrou em">27/11/2026</td>
                                 <td class="col-ultimo" data-label="Último acesso">06/12/2026</td>
                                 <td class="col-status" data-label="Status"><span class="selo-status ativo">Ativo</span></td>
@@ -214,7 +205,6 @@
                                         <div><strong>Gabriel Santos</strong><span>gabriel@email.com</span></div>
                                     </div>
                                 </td>
-                                <td class="col-plano" data-label="Plano"><span class="selo-plano premium">Premium</span></td>
                                 <td class="col-data" data-label="Entrou em">25/11/2026</td>
                                 <td class="col-ultimo" data-label="Último acesso">07/12/2026</td>
                                 <td class="col-status" data-label="Status"><span class="selo-status ativo">Ativo</span></td>
@@ -230,7 +220,6 @@
                                         <div><strong>Júlia Oliveira</strong><span>julia@email.com</span></div>
                                     </div>
                                 </td>
-                                <td class="col-plano" data-label="Plano"><span class="selo-plano gratuito">Gratuito</span></td>
                                 <td class="col-data" data-label="Entrou em">22/11/2026</td>
                                 <td class="col-ultimo" data-label="Último acesso">05/12/2026</td>
                                 <td class="col-status" data-label="Status"><span class="selo-status ativo">Ativo</span></td>
@@ -246,7 +235,6 @@
                                         <div><strong>Pedro Almeida</strong><span>pedro@email.com</span></div>
                                     </div>
                                 </td>
-                                <td class="col-plano" data-label="Plano"><span class="selo-plano premium">Premium</span></td>
                                 <td class="col-data" data-label="Entrou em">19/11/2026</td>
                                 <td class="col-ultimo" data-label="Último acesso">14/11/2026</td>
                                 <td class="col-status" data-label="Status"><span class="selo-status inativo">Inativo</span></td>
@@ -262,7 +250,6 @@
                                         <div><strong>Mariana Lima</strong><span>mariana@email.com</span></div>
                                     </div>
                                 </td>
-                                <td class="col-plano" data-label="Plano"><span class="selo-plano gratuito">Gratuito</span></td>
                                 <td class="col-data" data-label="Entrou em">18/11/2026</td>
                                 <td class="col-ultimo" data-label="Último acesso">06/12/2026</td>
                                 <td class="col-status" data-label="Status"><span class="selo-status ativo">Ativo</span></td>
@@ -278,7 +265,6 @@
                                         <div><strong>Ana Costa</strong><span>ana@email.com</span></div>
                                     </div>
                                 </td>
-                                <td class="col-plano" data-label="Plano"><span class="selo-plano premium">Premium</span></td>
                                 <td class="col-data" data-label="Entrou em">15/11/2026</td>
                                 <td class="col-ultimo" data-label="Último acesso">07/12/2026</td>
                                 <td class="col-status" data-label="Status"><span class="selo-status ativo">Ativo</span></td>
@@ -294,7 +280,6 @@
                                         <div><strong>Beatriz Ramos</strong><span>beatriz@email.com</span></div>
                                     </div>
                                 </td>
-                                <td class="col-plano" data-label="Plano"><span class="selo-plano gratuito">Gratuito</span></td>
                                 <td class="col-data" data-label="Entrou em">12/11/2026</td>
                                 <td class="col-ultimo" data-label="Último acesso">02/11/2026</td>
                                 <td class="col-status" data-label="Status"><span class="selo-status inativo">Inativo</span></td>

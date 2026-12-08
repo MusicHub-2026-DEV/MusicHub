@@ -22,9 +22,8 @@
         @* pages not migrated to MVC yet point to # *@
         <nav class="menu">
             <a asp-controller="Home" asp-action="Index" class="@(activeMenu == "Home" ? "ativo" : null)">Home</a>
-            <a href="#" class="@(activeMenu == "Playlists" ? "ativo" : null)">Playlists</a>
-            <a href="#" class="@(activeMenu == "Descobrir" ? "ativo" : null)">Descobrir</a>
-            <a href="#" class="@(activeMenu == "Artistas" ? "ativo" : null)">Artistas</a>
+            <a asp-controller="Playlist" asp-action="Index" class="@(activeMenu == "Playlists" ? "ativo" : null)">Playlists</a>
+            <a asp-controller="Artista" asp-action="Index" class="@(activeMenu == "Artistas" ? "ativo" : null)">Artistas</a>
         </nav>
 
         <div class="busca">

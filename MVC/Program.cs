@@ -5,17 +5,16 @@ using Microsoft.EntityFrameworkCore;
 using MusicHub.Data;
 using MusicHub.Models;
 
-var builder = WebApplication.CreateBuilder(args);
-
 Env.Load();
 
-// Add services to the container.
+var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
+        builder.Configuration.GetConnectionString("ConexaoPadrao")
     );
 });
 
@@ -23,7 +22,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = "/Login/Index";
-        options.AccessDeniedPath = "Login/AcessoNegado";
+        options.AccessDeniedPath = "/Login/AcessoNegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(5);
         options.SlidingExpiration = true;
     });

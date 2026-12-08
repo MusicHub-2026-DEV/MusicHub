@@ -5,7 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using MusicHub.Data;
 using MusicHub.Models;
 
-Env.Load();
+// O TranversePath faz com que o Env seja procurado tanto aqui na pasta do /MVC mas se não encontrar ele procura nas outras também até encontrar.
+Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 

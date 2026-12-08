@@ -1,8 +1,139 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "MusicHub";
+    ViewData["ActiveMenu"] = "Home";
+
+    const string fallbackImage = "/images/user.svg";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<section class="hero">
+    <div class="fundo" aria-hidden="true">
+        <span class="bola b1"></span>
+        <span class="bola b2"></span>
+        <span class="bola b3"></span>
+    </div>
+
+    <div class="container hero-conteudo">
+        <div class="hero-texto">
+            <h1>Qual música não sai da sua cabeça?</h1>
+
+            <p>
+                Escreva o nome dela e veja outras com o mesmo ritmo e o mesmo clima
+                para continuar ouvindo.
+            </p>
+
+            <form class="hero-busca">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Ex.: Borderline, Tame Impala">
+                <button type="submit" class="btn btn-primario">Buscar</button>
+            </form>
+        </div>
+
+        <div class="hits">
+            @for (var i = 0; i < Math.Min(4, Model.TopTracks.Count); i++)
+            {
+                var track = Model.TopTracks[i];
+                var album = track.IdAlbumNavigation;
+                <a asp-controller="Artista" asp-action="Index" asp-route-id="@album.IdArtista" class="hit">
+                    <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="Capa de @track.Nome">
+                    <strong>@track.Nome</strong>
+                    <span>@album.IdArtistaNavigation.Nome · #@(i + 1)</span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<main class="container">
+    @if (Model.Trending.Count > 0)
+    {
+        <section class="secao revelar">
+            <h2 class="titulo-secao">Em alta agora</h2>
+
+            <div class="carrossel">
+                @foreach (var album in Model.Trending)
+                {
+                    <div class="slide">
+                        <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
+                        <div class="slide-info">
+                            <h2>@album.Nome</h2>
+                            <p>@album.IdArtistaNavigation.Nome</p>
+                            <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="btn btn-primario">
+                                <i class="fa-solid fa-play"></i> Ouvir agora
+                            </a>
+                        </div>
+                    </div>
+                }
+
+                <div class="carrossel-controles">
+                    <div class="pontos"></div>
+                    <button class="seta" id="btn-anterior" aria-label="Anterior">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="seta" id="btn-proximo" aria-label="Próximo">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    }
+
+    @if (Model.TopTracks.Count > 0)
+    {
+        <section class="secao revelar">
+            <h2 class="titulo-secao">Top 10 hits do momento</h2>
+
+            <ol class="top10">
+                @for (var i = 0; i < Model.TopTracks.Count; i++)
+                {
+                    var track = Model.TopTracks[i];
+                    <li class="top-item">
+                        <span class="top-posicao">@(i + 1)</span>
+                        <img src="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
+                        <div class="top-textos">
+                            <strong>@track.Nome</strong>
+                            <span>@track.IdAlbumNavigation.IdArtistaNavigation.Nome</span>
+                        </div>
+                        <i class="fa-solid fa-play top-play"></i>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+
+    <section class="secao revelar">
+        <h2 class="titulo-secao">Uma música para cada versão sua</h2>
+
+        <div class="vibes">
+            <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=600&q=80" alt=""><span>Alegre</span></a>
+            <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1763665636982-144fae0b9312?w=600&q=80" alt=""><span>Triste</span></a>
+            <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1501772418-b33899635bca?w=600&q=80" alt=""><span>Cansado</span></a>
+            <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1758521959972-83d0bd10a152?w=600&q=80" alt=""><span>Fit</span></a>
+        </div>
+    </section>
+
+    @if (Model.Releases.Count > 0)
+    {
+        <section class="secao revelar">
+            <h2 class="titulo-secao">Últimos lançamentos</h2>
+
+            <div class="cards-grid">
+                @foreach (var album in Model.Releases)
+                {
+                    <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">
+                        <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
+                        <div class="textos"><h3>@album.Nome</h3><p>@album.IdArtistaNavigation.Nome</p></div>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+</main>
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

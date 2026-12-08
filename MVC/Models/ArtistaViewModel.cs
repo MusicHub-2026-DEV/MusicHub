@@ -1,0 +1,12 @@
+namespace MusicHub.Models;
+
+public class ArtistaViewModel
+{
+    public Artista Artist { get; set; } = null!;
+
+    public int Followers { get; set; }
+
+    public List<Musica> TopTracks { get; set; } = new();
+
+    public List<Album> Albums { get; set; } = new();
+}

@@ -1,272 +1,144 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<main class="admin-main" id="view-adicionar-musica">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- MVC: Título dinâmico vindo do Controller -->
-    <title>Music Hub - Admin | Adicionar música</title>
+    <a asp-action="Index" class="voltar">
+        <i class="fa-solid fa-arrow-left-long"></i> Voltar para músicas
+    </a>
 
-    <link rel="shortcut icon" href="../../../../Assets/Images/logo.png" type="image/x-icon">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link rel="stylesheet" href="../../../../Assets/css/base.css">
-    <link rel="stylesheet" href="../../../../Assets/css/components.css">
-    <link rel="stylesheet" href="../../admin.css">
-    <link rel="stylesheet" href="cadastro_musica.css">
-</head>
+    <!-- MVC: POST /admin/musicas/criar (asp-controller="Musicas" asp-action="Criar"). Os "name" seguem o ViewModel -->
+    <form class="cadastro" asp-action="Cadastrar" method="post" enctype="multipart/form-data">
 
-<body class="admin" data-page="adicionar-musica">
-    <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
+        <!-- MVC: <div asp-validation-summary="ModelOnly"></div> -->
+        <div class="form-resumo-erros" data-valmsg-summary></div>
 
-    <!-- ==================== PARTIAL: SIDEBAR ==================== -->
-    <aside class="sidebar" data-component="sidebar">
-        <a href="../../dashboard/dashboard.html" class="sidebar-marca">
-            <img src="../../../Assets/Images/logo.png" alt="Logo Music Hub" class="sidebar-logo">
-            <div class="sidebar-marca-texto">
-                <span>MUSIC HUB<b>.</b></span>
-                <small>Painel Admin</small>
-            </div>
-        </a>
+        <div class="cadastro-grid">
 
-        <div class="sidebar-nav-scroll">
-            <div class="sidebar-grupo">
-                <p class="sidebar-titulo">Geral</p>
-                <nav class="sidebar-menu" aria-label="Menu geral">
-                    <a href="../dashboard/dashboard.html" data-route="dashboard">
-                        <span class="nav-icone"><i class="fa-solid fa-table-columns"></i></span>
-                        <span class="nav-texto">Dashboard</span>
-                    </a>
-                </nav>
-            </div>
+            <!-- ============ Coluna principal ============ -->
+            <div class="cadastro-coluna">
 
-            <div class="sidebar-grupo">
-                <p class="sidebar-titulo">Biblioteca</p>
-                <nav class="sidebar-menu" aria-label="Menu biblioteca">
-                    <!-- MVC: Aplicar classe "ativo" dinamicamente conforme a rota atual -->
-                    <a href="../musicas/musicas.html" class="ativo" data-route="musicas">
-                        <span class="nav-icone"><i class="fa-solid fa-music"></i></span>
-                        <span class="nav-texto">Músicas</span>
-                        <em class="nav-badge" data-badge="musicas">12,5 mil</em>
-                    </a>
-                    <a href="../artistas/artistas.html" data-route="artistas">
-                        <span class="nav-icone"><i class="fa-solid fa-microphone-lines"></i></span>
-                        <span class="nav-texto">Artistas</span>
-                        <em class="nav-badge" data-badge="artistas">1,2 mil</em>
-                    </a>
-                    <a href="../albuns/albuns.html" data-route="albuns">
-                        <span class="nav-icone"><i class="fa-solid fa-compact-disc"></i></span>
-                        <span class="nav-texto">Álbuns</span>
-                        <em class="nav-badge" data-badge="albuns">2 mil</em>
-                    </a>
-                    <a href="../playlists/playlists.html" data-route="playlists">
-                        <span class="nav-icone"><i class="fa-solid fa-list-music"></i></span>
-                        <span class="nav-texto">Playlists</span>
-                        <em class="nav-badge" data-badge="playlists">348</em>
-                    </a>
-                </nav>
-            </div>
+                <section class="painel-card" data-section="informacoes">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Informações da música</h2>
+                            <p>Dados que aparecem para os usuários</p>
+                        </div>
+                    </header>
 
-            <div class="sidebar-grupo">
-                <p class="sidebar-titulo">Comunidade</p>
-                <nav class="sidebar-menu" aria-label="Menu comunidade">
-                    <a href="../usuarios/usuarios.html" data-route="usuarios">
-                        <span class="nav-icone"><i class="fa-solid fa-users"></i></span>
-                        <span class="nav-texto">Usuários</span>
-                        <em class="nav-badge" data-badge="usuarios">8,9 mil</em>
-                    </a>
-                </nav>
-            </div>
-        </div>
+                    <div class="form-grade">
+                        <div class="form-campo form-campo-cheio">
+                            <label for="titulo">Título <b>*</b></label>
+                            <input class="form-controle" type="text" id="titulo" name="Titulo" maxlength="120" placeholder="Ex.: Borderline" required>
+                            <span class="form-erro" data-valmsg-for="Titulo"></span>
+                        </div>
 
-        <div class="sidebar-base">
-            <!-- MVC: Dados do usuário autenticado -->
-            <div class="sidebar-rodape" data-user-panel>
-                <div class="sidebar-perfil">
-                    <div class="admin-perfil" data-user="iniciais">GA</div>
-                    <div class="perfil-textos">
-                        <strong data-user="nome">Gael</strong>
-                        <span data-user="cargo">Administrador</span>
+                        <div class="form-campo">
+                            <label for="artista">Artista <b>*</b></label>
+                            <select class="form-controle" id="artista" name="ArtistaId" required>
+                                <option value="" selected disabled>Selecione o artista</option>
+                                <!-- MVC: loop sobre model.artistas -->
+                                <option value="1">Tame Impala</option>
+                                <option value="2">Tyler, The Creator</option>
+                                <option value="3">Arctic Monkeys</option>
+                                <option value="4">Kanye West</option>
+                            </select>
+                            <span class="form-erro" data-valmsg-for="ArtistaId"></span>
+                            <a href="#" class="form-dica-link">Artista não está na lista? Cadastrar novo</a>
+                        </div>
+
+                        <div class="form-campo">
+                            <label for="album">Álbum <b>*</b></label>
+                            <select class="form-controle" id="album" name="AlbumId" required>
+                                <option value="" selected disabled>Selecione o álbum</option>
+                                <!-- MVC: loop sobre model.albuns (filtrar pelo artista escolhido) -->
+                                <option value="1">Flower Boy</option>
+                                <option value="2">The Slow Rush</option>
+                                <option value="3">Favourite Worst Nightmare</option>
+                                <option value="4">The College Dropout</option>
+                            </select>
+                            <span class="form-erro" data-valmsg-for="AlbumId"></span>
+                            <a href="#" class="form-dica-link">Álbum não está na lista? Cadastrar novo</a>
+                        </div>
                     </div>
-                </div>
-                <a href="../../login/login.html" class="sidebar-sair" aria-label="Sair" title="Sair" data-action="logout">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                </a>
+                </section>
+
+                <section class="painel-card" data-section="detalhes">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Detalhes</h2>
+                            <p>Informações técnicas da faixa</p>
+                        </div>
+                    </header>
+
+                    <div class="form-grade">
+                        <div class="form-campo">
+                            <label for="duracao">Duração <b>*</b></label>
+                            <input class="form-controle" type="text" id="duracao" name="Duracao" inputmode="numeric" placeholder="mm:ss" pattern="[0-9]{1,2}:[0-5][0-9]" required>
+                            <span class="form-erro" data-valmsg-for="Duracao"></span>
+                        </div>
+
+                        <div class="form-campo">
+                            <label for="faixa">Nº da faixa</label>
+                            <input class="form-controle" type="number" id="faixa" name="NumeroFaixa" min="1" max="99" placeholder="1">
+                            <span class="form-erro" data-valmsg-for="NumeroFaixa"></span>
+                        </div>
+
+                        <label class="form-switch form-campo-cheio" for="explicito">
+                            <input type="checkbox" id="explicito" name="Explicito" value="true">
+                            <span class="switch-trilho" aria-hidden="true"></span>
+                            <span class="switch-texto">
+                                <strong>Conteúdo explícito</strong>
+                                <small>Marque se a música contém palavrões ou temas sensíveis.</small>
+                            </span>
+                        </label>
+                    </div>
+                </section>
             </div>
-        </div>
-    </aside>
 
-    <label for="menu-toggle" class="sidebar-fundo" aria-hidden="true"></label>
-    <!-- ==================== /PARTIAL: SIDEBAR ==================== -->
+            <!-- ============ Coluna lateral ============ -->
+            <aside class="cadastro-coluna">
 
-    <div class="admin-conteudo">
+                <!-- MVC: a música tem SpotifyId OU CaminhoAudio, nunca os dois (CK_Musica_Fonte).
+                     Validar no servidor conforme o valor de "Fonte" e ignorar o campo da outra opção. -->
+                <section class="painel-card fonte-audio" data-section="fonte">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Fonte do áudio</h2>
+                            <p>De onde a música vai tocar</p>
+                        </div>
+                    </header>
 
-        <!-- ==================== PARTIAL: TOPBAR ==================== -->
-        <header class="topbar" data-component="topbar">
-            <label for="menu-toggle" class="btn-menu" aria-label="Abrir menu">
-                <i class="fa-solid fa-bars"></i>
-            </label>
+                    <fieldset class="form-campo">
+                        <legend>Fonte <b>*</b></legend>
+                        <div class="segmentado segmentado-2">
+                            <label><input type="radio" name="Fonte" value="spotify" checked><span><i class="fa-brands fa-spotify"></i> Spotify</span></label>
+                            <label><input type="radio" name="Fonte" value="arquivo"><span><i class="fa-solid fa-file-audio"></i> Arquivo próprio</span></label>
+                        </div>
+                        <span class="form-erro" data-valmsg-for="Fonte"></span>
+                    </fieldset>
 
-            <div class="topbar-titulo">
-                <h1 data-page-title>Adicionar música</h1>
-                <p data-page-subtitle>Cadastre uma nova faixa na biblioteca</p>
-            </div>
-
-            <!-- Reutiliza .busca do components.css -->
-            <form class="busca topbar-busca" action="/admin/buscar" method="GET" role="search">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="search" name="q" placeholder="Buscar no painel..." aria-label="Buscar no painel">
-            </form>
-        </header>
-        <!-- ==================== /PARTIAL: TOPBAR ==================== -->
-
-        <!-- ==================== VIEW: ADICIONAR MÚSICA (CADASTRO) ==================== -->
-        <main class="admin-main" id="view-adicionar-musica">
-
-            <a href="../musicas.html" class="voltar">
-                <i class="fa-solid fa-arrow-left-long"></i> Voltar para músicas
-            </a>
-
-            <!-- MVC: POST /admin/musicas/criar (asp-controller="Musicas" asp-action="Criar"). Os "name" seguem o ViewModel -->
-            <form class="cadastro" action="/admin/musicas/criar" method="POST" enctype="multipart/form-data">
-
-                <!-- MVC: <div asp-validation-summary="ModelOnly"></div> -->
-                <div class="form-resumo-erros" data-valmsg-summary></div>
-
-                <div class="cadastro-grid">
-
-                    <!-- ============ Coluna principal ============ -->
-                    <div class="cadastro-coluna">
-
-                        <section class="painel-card" data-section="informacoes">
-                            <header class="painel-topo">
-                                <div>
-                                    <h2>Informações da música</h2>
-                                    <p>Dados que aparecem para os usuários</p>
-                                </div>
-                            </header>
-
-                            <div class="form-grade">
-                                <div class="form-campo form-campo-cheio">
-                                    <label for="titulo">Título <b>*</b></label>
-                                    <input class="form-controle" type="text" id="titulo" name="Titulo" maxlength="120" placeholder="Ex.: Borderline" required>
-                                    <span class="form-erro" data-valmsg-for="Titulo"></span>
-                                </div>
-
-                                <div class="form-campo">
-                                    <label for="artista">Artista <b>*</b></label>
-                                    <select class="form-controle" id="artista" name="ArtistaId" required>
-                                        <option value="" selected disabled>Selecione o artista</option>
-                                        <!-- MVC: loop sobre model.artistas -->
-                                        <option value="1">Tame Impala</option>
-                                        <option value="2">Tyler, The Creator</option>
-                                        <option value="3">Arctic Monkeys</option>
-                                        <option value="4">Kanye West</option>
-                                    </select>
-                                    <span class="form-erro" data-valmsg-for="ArtistaId"></span>
-                                    <a href="../artistas/artistas.html" class="form-dica-link">Artista não está na lista? Cadastrar novo</a>
-                                </div>
-
-                                <div class="form-campo">
-                                    <label for="album">Álbum <b>*</b></label>
-                                    <select class="form-controle" id="album" name="AlbumId" required>
-                                        <option value="" selected disabled>Selecione o álbum</option>
-                                        <!-- MVC: loop sobre model.albuns (filtrar pelo artista escolhido) -->
-                                        <option value="1">Flower Boy</option>
-                                        <option value="2">The Slow Rush</option>
-                                        <option value="3">Favourite Worst Nightmare</option>
-                                        <option value="4">The College Dropout</option>
-                                    </select>
-                                    <span class="form-erro" data-valmsg-for="AlbumId"></span>
-                                    <a href="../../album/Cadastrar_album/cadastro_album.html" class="form-dica-link">Álbum não está na lista? Cadastrar novo</a>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="painel-card" data-section="detalhes">
-                            <header class="painel-topo">
-                                <div>
-                                    <h2>Detalhes</h2>
-                                    <p>Informações técnicas da faixa</p>
-                                </div>
-                            </header>
-
-                            <div class="form-grade">
-                                <div class="form-campo">
-                                    <label for="duracao">Duração <b>*</b></label>
-                                    <input class="form-controle" type="text" id="duracao" name="Duracao" inputmode="numeric" placeholder="mm:ss" pattern="[0-9]{1,2}:[0-5][0-9]" required>
-                                    <span class="form-erro" data-valmsg-for="Duracao"></span>
-                                </div>
-
-                                <div class="form-campo">
-                                    <label for="faixa">Nº da faixa</label>
-                                    <input class="form-controle" type="number" id="faixa" name="NumeroFaixa" min="1" max="99" placeholder="1">
-                                    <span class="form-erro" data-valmsg-for="NumeroFaixa"></span>
-                                </div>
-
-                                <label class="form-switch form-campo-cheio" for="explicito">
-                                    <input type="checkbox" id="explicito" name="Explicito" value="true">
-                                    <span class="switch-trilho" aria-hidden="true"></span>
-                                    <span class="switch-texto">
-                                        <strong>Conteúdo explícito</strong>
-                                        <small>Marque se a música contém palavrões ou temas sensíveis.</small>
-                                    </span>
-                                </label>
-                            </div>
-                        </section>
+                    <div class="form-campo fonte-spotify">
+                        <label for="spotify">Link ou ID do Spotify <b>*</b></label>
+                        <input class="form-controle" type="text" id="spotify" name="SpotifyId" maxlength="255" placeholder="https://open.spotify.com/track/... ou ID">
+                        <p class="form-dica">Cole o link da faixa ou só o ID (22 caracteres).</p>
+                        <span class="form-erro" data-valmsg-for="SpotifyId"></span>
                     </div>
 
-                    <!-- ============ Coluna lateral ============ -->
-                    <aside class="cadastro-coluna">
+                    <div class="form-campo fonte-arquivo">
+                        <label for="audio">Arquivo de áudio <b>*</b></label>
+                        <label class="upload" for="audio">
+                            <span class="upload-icone"><i class="fa-solid fa-file-audio"></i></span>
+                            <span class="upload-texto"><strong>Escolher áudio</strong><small>Somente MP3, até 50 MB</small></span>
+                            <input type="file" id="audio" name="Audio" accept="audio/mpeg,.mp3">
+                        </label>
+                        <span class="form-erro" data-valmsg-for="Audio"></span>
+                    </div>
+                </section>
+            </aside>
+        </div>
 
-                        <!-- MVC: a música tem SpotifyId OU CaminhoAudio, nunca os dois (CK_Musica_Fonte).
-                             Validar no servidor conforme o valor de "Fonte" e ignorar o campo da outra opção. -->
-                        <section class="painel-card fonte-audio" data-section="fonte">
-                            <header class="painel-topo">
-                                <div>
-                                    <h2>Fonte do áudio</h2>
-                                    <p>De onde a música vai tocar</p>
-                                </div>
-                            </header>
-
-                            <fieldset class="form-campo">
-                                <legend>Fonte <b>*</b></legend>
-                                <div class="segmentado segmentado-2">
-                                    <label><input type="radio" name="Fonte" value="spotify" checked><span><i class="fa-brands fa-spotify"></i> Spotify</span></label>
-                                    <label><input type="radio" name="Fonte" value="arquivo"><span><i class="fa-solid fa-file-audio"></i> Arquivo próprio</span></label>
-                                </div>
-                                <span class="form-erro" data-valmsg-for="Fonte"></span>
-                            </fieldset>
-
-                            <div class="form-campo fonte-spotify">
-                                <label for="spotify">Link ou ID do Spotify <b>*</b></label>
-                                <input class="form-controle" type="text" id="spotify" name="SpotifyId" maxlength="255" placeholder="https://open.spotify.com/track/... ou ID">
-                                <p class="form-dica">Cole o link da faixa ou só o ID (22 caracteres).</p>
-                                <span class="form-erro" data-valmsg-for="SpotifyId"></span>
-                            </div>
-
-                            <div class="form-campo fonte-arquivo">
-                                <label for="audio">Arquivo de áudio <b>*</b></label>
-                                <label class="upload" for="audio">
-                                    <span class="upload-icone"><i class="fa-solid fa-file-audio"></i></span>
-                                    <span class="upload-texto"><strong>Escolher áudio</strong><small>Somente MP3, até 50 MB</small></span>
-                                    <input type="file" id="audio" name="Audio" accept="audio/mpeg,.mp3">
-                                </label>
-                                <span class="form-erro" data-valmsg-for="Audio"></span>
-                            </div>
-                        </section>
-                    </aside>
-                </div>
-
-                <!-- Barra de ações -->
-                <div class="cadastro-acoes">
-                    <a href="../musicas/musicas.html" class="btn btn-secundario">Cancelar</a>
-                    <button type="submit" class="btn btn-primario"><i class="fa-solid fa-check"></i> Cadastrar música</button>
-                </div>
-            </form>
-        </main>
-        <!-- ==================== /VIEW: ADICIONAR MÚSICA ==================== -->
-
-    </div>
-</body>
-
-</html>
+        <!-- Barra de ações -->
+        <div class="cadastro-acoes">
+            <a asp-action="Index" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-primario"><i class="fa-solid fa-check"></i> Cadastrar música</button>
+        </div>
+    </form>
+</main>

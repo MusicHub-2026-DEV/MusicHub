@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using MVC.ViewModels;
 
 namespace MusicHub.Controllers
 {
@@ -41,14 +42,14 @@ namespace MusicHub.Controllers
         public async Task<IActionResult> Cadastrar()
         {
             await CarregarGeneros();
-            return View(new CadastrarUsuarioViewModel()); //Retorna a View com uma view model vazia. Por boas praticas é legal retornar a view model para garantir que o model seja inicializado
+            return View(new MusicaCadastrarAdminViewModel()); //Retorna a View com uma view model vazia. Por boas praticas é legal retornar a view model para garantir que o model seja inicializado
         }
 
         [HttpPost]
 
-        public async Task<IActionResult> Cadastrar(CadastrarUsuarioViewModel model)
+        public async Task<IActionResult> Cadastrar(MusicaCadastrarAdminViewModel model)
         {
-            if (model.TipoUsuario != "Aluno" && model.TipoUsuario != "Administrador")
+            if (model. != "Administrador")
                 ModelState.AddModelError("TipoUsuario", "Tipo de usuario invalido.");
 
             bool emailExiste = await _context.Usuario.AnyAsync(u => u.Email == model.Email);

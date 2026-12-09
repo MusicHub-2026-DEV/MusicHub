@@ -1,0 +1,32 @@
+/* ================= LISTAS DE ARTISTAS E ÁLBUNS ================= */
+
+/* botões de gênero: cada um é um link com ?genero=id, e o controller filtra pelo banco */
+.generos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+}
+
+.genero {
+    padding: 8px 18px;
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    background-color: var(--superficie);
+
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto-fraco);
+
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.genero:hover {
+    color: var(--texto);
+}
+
+.genero.ativo {
+    background-color: var(--roxo-primario);
+    border-color: var(--roxo-primario);
+    color: #FFF;
+}

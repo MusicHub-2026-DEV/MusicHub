@@ -1,0 +1,203 @@
+@model ArtistaAdminViewModel
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Artistas";
+    ViewData["Subtitle"] = "Gerencie os artistas da biblioteca";
+    ViewData["ActiveMenu"] = "Artistas";
+
+    var ptBR = new System.Globalization.CultureInfo("pt-BR");
+}
+
+@section Styles {
+    @* admin-usuario.css traz os estilos de listagem em comum (abas, filtros, paginação, modal) *@
+    <link rel="stylesheet" href="~/css/admin-usuario.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-artista.css" asp-append-version="true" />
+}
+
+<main class="admin-main">
+
+    <!-- ABAS DE STATUS + BOTÃO ADICIONAR -->
+    <section class="pagina-topo">
+
+        <nav class="abas-status" aria-label="Filtrar por status">
+            <a asp-action="Index" asp-route-q="@Model.Busca" asp-route-genero="@Model.Genero" asp-route-ordem="@Model.Ordem"
+               class="@(Model.Status == null ? "ativo" : "")">Todos <em>@Model.TotalTodos.ToString("N0", ptBR)</em></a>
+
+            <a asp-action="Index" asp-route-status="ativo" asp-route-q="@Model.Busca" asp-route-genero="@Model.Genero" asp-route-ordem="@Model.Ordem"
+               class="@(Model.Status == "ativo" ? "ativo" : "")">Ativos <em>@Model.TotalAtivos.ToString("N0", ptBR)</em></a>
+
+            <a asp-action="Index" asp-route-status="inativo" asp-route-q="@Model.Busca" asp-route-genero="@Model.Genero" asp-route-ordem="@Model.Ordem"
+               class="@(Model.Status == "inativo" ? "ativo" : "")">Inativos <em>@Model.TotalInativos.ToString("N0", ptBR)</em></a>
+        </nav>
+
+        <a asp-controller="ArtistaAdmin" asp-action="Adicionar" class="btn btn-primario">
+            <i class="fa-solid fa-plus"></i> Adicionar artista
+        </a>
+
+    </section>
+
+    <section class="painel-card">
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="mensagem-sucesso">
+                <p>@TempData["Sucesso"]</p>
+            </div>
+        }
+
+        @if (TempData["Erro"] != null)
+        {
+            <div class="mensagem-erro">
+                <p>@TempData["Erro"]</p>
+            </div>
+        }
+
+        <!-- FILTROS (enviados por GET para o controller) -->
+        <form class="filtros-barra" asp-controller="ArtistaAdmin" asp-action="Index" method="get" role="search">
+
+            @if (Model.Status != null)
+            {
+                <input type="hidden" name="status" value="@Model.Status">
+            }
+
+            <label class="filtro-busca">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" name="q" value="@Model.Busca" placeholder="Buscar artista pelo nome..." aria-label="Buscar artista">
+            </label>
+
+            <select class="filtro-select" name="genero" aria-label="Filtrar por gênero">
+                <option value="">Todos os gêneros</option>
+                @foreach (var g in Model.Generos)
+                {
+                    <option value="@g.IdGenero" selected="@(Model.Genero == g.IdGenero)">@g.Nome</option>
+                }
+            </select>
+
+            <select class="filtro-select" name="ordem" aria-label="Ordenar por">
+                <option value="recentes" selected="@(Model.Ordem == "recentes")">Mais recentes</option>
+                <option value="nome" selected="@(Model.Ordem == "nome")">Nome (A–Z)</option>
+                <option value="musicas" selected="@(Model.Ordem == "musicas")">Mais músicas</option>
+            </select>
+
+            <div class="filtros-acoes">
+                <button type="submit" class="btn btn-primario">Filtrar</button>
+                <a asp-controller="ArtistaAdmin" asp-action="Index" class="btn btn-secundario">Limpar</a>
+            </div>
+
+        </form>
+
+        @if (Model.Itens.Count == 0)
+        {
+            <div class="estado-vazio">
+                <i class="fa-solid fa-microphone-lines"></i>
+                <h3>Nenhum artista encontrado</h3>
+                <p>Tente mudar os filtros ou cadastre um novo artista.</p>
+            </div>
+        }
+        else
+        {
+            <div class="grade-artistas">
+                @foreach (var artista in Model.Itens)
+                {
+                    var inicial = string.IsNullOrWhiteSpace(artista.Nome) ? "?" : artista.Nome.Trim()[..1].ToUpper();
+
+                    <article class="artista-card @(artista.Excluido ? "inativo" : "")">
+                        <div class="artista-acoes">
+                            <a asp-controller="ArtistaAdmin" asp-action="Editar" asp-route-id="@artista.IdArtista"
+                               class="acao-icone" aria-label="Editar @artista.Nome" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            @if (!artista.Excluido)
+                            {
+                                <a href="#excluir-@artista.IdArtista" class="acao-icone perigo"
+                                   aria-label="Excluir @artista.Nome" title="Excluir">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
+                        {
+                            <div class="artista-avatar"><img src="@Url.Content(artista.CaminhoFoto)" alt="Foto de @artista.Nome"></div>
+                        }
+                        else
+                        {
+                            <div class="artista-avatar">@inicial</div>
+                        }
+
+                        <strong title="@artista.Nome">@artista.Nome</strong>
+                        <span>@artista.TotalMusicas.ToString("N0", ptBR) @(artista.TotalMusicas == 1 ? "música" : "músicas") · @artista.TotalAlbuns.ToString("N0", ptBR) @(artista.TotalAlbuns == 1 ? "álbum" : "álbuns")</span>
+
+                        @if (artista.Excluido)
+                        {
+                            <em class="selo-status inativo artista-selo">Inativo</em>
+                        }
+                    </article>
+                }
+            </div>
+        }
+
+        <!-- PAGINAÇÃO -->
+        <footer class="listagem-rodape">
+
+            <p class="listagem-info">
+                Mostrando <b>@Model.PrimeiroItem–@Model.UltimoItem</b> de <b>@Model.TotalFiltrado.ToString("N0", ptBR)</b> artistas
+            </p>
+
+            @if (Model.TotalPaginas > 1)
+            {
+                <nav class="paginacao" aria-label="Paginação">
+
+                    <a asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-q="@Model.Busca" asp-route-status="@Model.Status" asp-route-genero="@Model.Genero" asp-route-ordem="@Model.Ordem"
+                       class="@(Model.Pagina == 1 ? "desabilitado" : "")" aria-label="Página anterior">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </a>
+
+                    @for (int p = 1; p <= Model.TotalPaginas; p++)
+                    {
+                        // Mostra a primeira, a última e até 2 páginas vizinhas da atual
+                        if (p != 1 && p != Model.TotalPaginas && Math.Abs(p - Model.Pagina) > 2)
+                        {
+                            if (Math.Abs(p - Model.Pagina) == 3)
+                            {
+                                <span>…</span>
+                            }
+                            continue;
+                        }
+
+                        <a asp-action="Index" asp-route-pagina="@p" asp-route-q="@Model.Busca" asp-route-status="@Model.Status" asp-route-genero="@Model.Genero" asp-route-ordem="@Model.Ordem"
+                           class="@(p == Model.Pagina ? "ativo" : "")">@p</a>
+                    }
+
+                    <a asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-q="@Model.Busca" asp-route-status="@Model.Status" asp-route-genero="@Model.Genero" asp-route-ordem="@Model.Ordem"
+                       class="@(Model.Pagina == Model.TotalPaginas ? "desabilitado" : "")" aria-label="Próxima página">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+
+                </nav>
+            }
+
+        </footer>
+
+    </section>
+
+    <!-- MODAIS DE CONFIRMAÇÃO (CSS puro, via :target) -->
+    @foreach (var artista in Model.Itens.Where(a => !a.Excluido))
+    {
+        <div class="modal-excluir" id="excluir-@artista.IdArtista" role="dialog" aria-modal="true" aria-labelledby="excluir-@artista.IdArtista-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" asp-controller="ArtistaAdmin" asp-action="Excluir" asp-route-id="@artista.IdArtista" method="post">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-@artista.IdArtista-titulo">Excluir este artista?</h3>
+                <p><strong>@artista.Nome</strong> deixará de aparecer no site. Você pode reativá-lo depois, editando o artista.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+    }
+
+</main>

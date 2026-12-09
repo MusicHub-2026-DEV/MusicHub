@@ -1,4 +1,6 @@
-namespace MusicHub.Models;
+using MusicHub.Models;
+
+namespace MusicHub.ViewModels;
 
 public class ArtistaViewModel
 {

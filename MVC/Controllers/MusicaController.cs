@@ -6,43 +6,41 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using MusicHub.Data;
 using MusicHub.Models;
-using MusicHub.ViewModel;
+using MusicHub.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace BiblioTec.Controllers
+namespace MusicHub.Controllers
 {
     [Authorize(Roles = "Administrador")]
-    public class UsuarioController : Controller
+    public class MusicaController : Controller
     {
 
         private readonly AppDbContext _context;
 
         private readonly IWebHostEnvironment _environment;
-        private readonly IPasswordHasher<Usuario> _passwordHasher;
 
-        public UsuarioController(AppDbContext context, IWebHostEnvironment environment, IPasswordHasher<Usuario> passwordHasher)
+        public MusicaController(AppDbContext context, IWebHostEnvironment environment)
         {
             _context = context;
             _environment = environment;
-            _passwordHasher = passwordHasher;
         }
 
         // Carrega os cursos cadastrado no banco de dados
         // o ViewBag utiliza tipagem dinamica, permitindo criar e acessar as propriedades sem precisar realizar uma conversão explicita de tipo
-        private async Task CarregarCursos()
+        private async Task CarregarGeneros()
         {
-            ViewBag.Cursos = await _context.Curso.OrderBy(c => c.Nome).ToListAsync();
+            ViewBag.Cursos = await _context.Genero.OrderBy(c => c.Nome).ToListAsync();
         }
 
 
         [HttpGet]
         public async Task<IActionResult> Cadastrar()
         {
-            await CarregarCursos();
+            await CarregarGeneros();
             return View(new CadastrarUsuarioViewModel()); //Retorna a View com uma view model vazia. Por boas praticas é legal retornar a view model para garantir que o model seja inicializado
         }
 

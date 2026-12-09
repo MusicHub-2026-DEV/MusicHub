@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MusicHub.Models;
+namespace MusicHub.ViewModels;
 
 /// <summary>Dados do formulário de cadastro/edição de usuário (admin).</summary>
 public class UsuarioFormViewModel

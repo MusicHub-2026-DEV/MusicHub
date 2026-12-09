@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusicHub.Data;
 using MusicHub.Models;
+using MusicHub.ViewModels;
 
 namespace MusicHub.Controllers;
 

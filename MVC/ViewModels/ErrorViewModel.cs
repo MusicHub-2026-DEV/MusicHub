@@ -1,4 +1,4 @@
-namespace MusicHub.Models;
+namespace MusicHub.ViewModels;
 
 public class ErrorViewModel
 {

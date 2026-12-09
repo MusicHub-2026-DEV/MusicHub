@@ -64,14 +64,14 @@ public class ArtistaAdminController : Controller
 
         if (genero.HasValue)
         {
-            artistas = artistas.Where(a => a.Album.Any(al => al.IdGenero == genero && !al.Excluido));
+            artistas = artistas.Where(a => a.IdAlbum.Any(al => al.IdGenero == genero && !al.Excluido));
         }
 
         artistas = ordem switch
         {
             "nome" => artistas.OrderBy(a => a.Nome).ThenBy(a => a.IdArtista),
             "musicas" => artistas
-                .OrderByDescending(a => a.Album.Where(al => !al.Excluido).SelectMany(al => al.Musica).Count(m => !m.Excluido))
+                .OrderByDescending(a => a.IdAlbum.Where(al => !al.Excluido).SelectMany(al => al.Musica).Count(m => !m.Excluido))
                 .ThenBy(a => a.Nome),
             _ => artistas.OrderByDescending(a => a.DataCadastro).ThenByDescending(a => a.IdArtista),
         };
@@ -91,8 +91,8 @@ public class ArtistaAdminController : Controller
                 Nome = a.Nome,
                 CaminhoFoto = a.CaminhoFoto,
                 Excluido = a.Excluido,
-                TotalAlbuns = a.Album.Count(al => !al.Excluido),
-                TotalMusicas = a.Album.Where(al => !al.Excluido).SelectMany(al => al.Musica).Count(m => !m.Excluido),
+                TotalAlbuns = a.IdAlbum.Count(al => !al.Excluido),
+                TotalMusicas = a.IdAlbum.Where(al => !al.Excluido).SelectMany(al => al.Musica).Count(m => !m.Excluido),
             })
             .ToListAsync();
 

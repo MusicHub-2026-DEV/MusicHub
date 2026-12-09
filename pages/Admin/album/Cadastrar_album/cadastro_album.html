@@ -153,16 +153,17 @@
                                 </div>
 
                                 <div class="form-campo">
-                                    <label for="artista">Artista <b>*</b></label>
-                                    <select class="form-controle" id="artista" name="ArtistaId" required>
-                                        <option value="" selected disabled>Selecione o artista</option>
+                                    <label for="artista">Artistas <b>*</b></label>
+                                    <!-- Álbum é N:N com artista (tabela AlbumArtista): selecione um ou mais (Ctrl+clique).
+                                         MVC: ViewModel com List<int> IdArtistas; no POST, preencher album.IdArtista com os artistas escolhidos -->
+                                    <select class="form-controle" id="artista" name="IdArtistas" multiple required>
                                         <!-- MVC: loop sobre model.artistas -->
                                         <option value="1">Tame Impala</option>
                                         <option value="2">Tyler, The Creator</option>
                                         <option value="3">Arctic Monkeys</option>
                                         <option value="4">Kanye West</option>
                                     </select>
-                                    <span class="form-erro" data-valmsg-for="ArtistaId"></span>
+                                    <span class="form-erro" data-valmsg-for="IdArtistas"></span>
                                     <a href="../artistas/artistas.html" class="form-dica-link">Artista não está na lista? Cadastrar novo</a>
                                 </div>
 

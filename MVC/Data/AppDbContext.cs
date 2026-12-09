@@ -70,15 +70,26 @@ public partial class AppDbContext : DbContext
                 .IsUnicode(false)
                 .HasDefaultValue("Album", "DF_Album_Tipo");
 
-            entity.HasOne(d => d.IdArtistaNavigation).WithMany(p => p.Album)
-                .HasForeignKey(d => d.IdArtista)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Album_Artista");
-
             entity.HasOne(d => d.IdGeneroNavigation).WithMany(p => p.Album)
                 .HasForeignKey(d => d.IdGenero)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Album_Genero");
+
+            entity.HasMany(d => d.IdArtista).WithMany(p => p.IdAlbum)
+                .UsingEntity<Dictionary<string, object>>(
+                    "AlbumArtista",
+                    r => r.HasOne<Artista>().WithMany()
+                        .HasForeignKey("IdArtista")
+                        .OnDelete(DeleteBehavior.ClientSetNull)
+                        .HasConstraintName("FK_AlbumArtista_Artista"),
+                    l => l.HasOne<Album>().WithMany()
+                        .HasForeignKey("IdAlbum")
+                        .OnDelete(DeleteBehavior.ClientSetNull)
+                        .HasConstraintName("FK_AlbumArtista_Album"),
+                    j =>
+                    {
+                        j.HasKey("IdAlbum", "IdArtista");
+                    });
         });
 
         modelBuilder.Entity<Artista>(entity =>

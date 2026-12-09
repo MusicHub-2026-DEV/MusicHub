@@ -7,8 +7,6 @@ public partial class Album
 {
     public int IdAlbum { get; set; }
 
-    public int IdArtista { get; set; }
-
     public int IdGenero { get; set; }
 
     public string Nome { get; set; } = null!;
@@ -27,11 +25,11 @@ public partial class Album
 
     public bool Excluido { get; set; }
 
-    public virtual Artista IdArtistaNavigation { get; set; } = null!;
-
     public virtual Genero IdGeneroNavigation { get; set; } = null!;
 
     public virtual ICollection<Musica> Musica { get; set; } = new List<Musica>();
+
+    public virtual ICollection<Artista> IdArtista { get; set; } = new List<Artista>();
 
     public virtual ICollection<Usuario> IdUsuario { get; set; } = new List<Usuario>();
 }

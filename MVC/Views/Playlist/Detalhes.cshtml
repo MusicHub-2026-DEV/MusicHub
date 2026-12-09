@@ -8,7 +8,7 @@
 
     // precisa no controller:
     // Include(p => p.IdUsuario1)
-    // Include(p => p.PlaylistMusica).ThenInclude(pm => pm.IdMusicaNavigation).ThenInclude(m => m.IdAlbumNavigation).ThenInclude(a => a.IdArtistaNavigation)
+    // Include(p => p.PlaylistMusica).ThenInclude(pm => pm.IdMusicaNavigation).ThenInclude(m => m.IdAlbumNavigation).ThenInclude(a => a.IdArtista)
     var faixas = Model.PlaylistMusica.OrderBy(pm => pm.DataAdicao).ToList();
     var tempo = TimeSpan.FromSeconds(faixas.Sum(pm => pm.IdMusicaNavigation.Duracao));
     var duracaoTotal = tempo.TotalHours >= 1 ? $"{(int)tempo.TotalHours} h {tempo.Minutes} min" : $"{tempo.Minutes} min";
@@ -141,7 +141,7 @@
                                     <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
                                     <div>
                                         <strong>@musica.Nome</strong>
-                                        <span>@album.IdArtistaNavigation.Nome</span>
+                                        <span>@album.NomesArtistas</span>
                                     </div>
                                 </div>
                             </td>

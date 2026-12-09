@@ -33,7 +33,7 @@ public class ArtistaController : Controller
 
         model.Albums = await _context.Album
             .AsNoTracking()
-            .Where(a => a.IdArtista == id && a.Lancado && !a.Excluido)
+            .Where(a => a.IdArtista.Any(ar => ar.IdArtista == id) && a.Lancado && !a.Excluido)
             .OrderByDescending(a => a.DataLancamento)
             .ToListAsync();
 
@@ -76,7 +76,7 @@ public class ArtistaController : Controller
         var artistas = _context.Artista.AsNoTracking().Where(a => !a.Excluido);
 
         if (genero != null)
-            artistas = artistas.Where(a => a.Album.Any(ab => ab.IdGenero == genero && !ab.Excluido));
+            artistas = artistas.Where(a => a.IdAlbum.Any(ab => ab.IdGenero == genero && !ab.Excluido));
 
         var model = new ArtistasViewModel
         {

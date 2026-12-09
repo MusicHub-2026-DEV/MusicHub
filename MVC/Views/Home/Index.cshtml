@@ -39,10 +39,10 @@
             {
                 var track = Model.TopTracks[i];
                 var album = track.IdAlbumNavigation;
-                <a asp-controller="Artista" asp-action="Index" asp-route-id="@album.IdArtista" class="hit">
+                <a asp-controller="Artista" asp-action="Index" asp-route-id="@album.PrimeiroArtista?.IdArtista" class="hit">
                     <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="Capa de @track.Nome">
                     <strong>@track.Nome</strong>
-                    <span>@album.IdArtistaNavigation.Nome · #@(i + 1)</span>
+                    <span>@album.NomesArtistas · #@(i + 1)</span>
                 </a>
             }
         </div>
@@ -62,7 +62,7 @@
                         <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
                         <div class="slide-info">
                             <h2>@album.Nome</h2>
-                            <p>@album.IdArtistaNavigation.Nome</p>
+                            <p>@album.NomesArtistas</p>
                             <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="btn btn-primario">
                                 <i class="fa-solid fa-play"></i> Ouvir agora
                             </a>
@@ -97,7 +97,7 @@
                         <img src="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
                         <div class="top-textos">
                             <strong>@track.Nome</strong>
-                            <span>@track.IdAlbumNavigation.IdArtistaNavigation.Nome</span>
+                            <span>@track.IdAlbumNavigation.NomesArtistas</span>
                         </div>
                         <i class="fa-solid fa-play top-play"></i>
                     </li>
@@ -127,7 +127,7 @@
                 {
                     <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">
                         <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
-                        <div class="textos"><h3>@album.Nome</h3><p>@album.IdArtistaNavigation.Nome</p></div>
+                        <div class="textos"><h3>@album.Nome</h3><p>@album.NomesArtistas</p></div>
                     </a>
                 }
             </div>

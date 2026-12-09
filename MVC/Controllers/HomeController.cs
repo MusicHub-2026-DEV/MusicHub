@@ -20,7 +20,7 @@ public class HomeController : Controller
     {
         var albums = _context.Album
             .AsNoTracking()
-            .Include(a => a.IdArtistaNavigation)
+            .Include(a => a.IdArtista)
             .Where(a => a.Lancado && !a.Excluido);
 
         var model = new HomeViewModel
@@ -28,7 +28,7 @@ public class HomeController : Controller
             TopTracks = await _context.Musica
                 .AsNoTracking()
                 .Include(m => m.IdAlbumNavigation)
-                .ThenInclude(a => a.IdArtistaNavigation)
+                .ThenInclude(a => a.IdArtista)
                 .Where(m => !m.Excluido && m.IdAlbumNavigation.Lancado && !m.IdAlbumNavigation.Excluido)
                 .OrderByDescending(m => m.IdUsuario.Count)
                 .Take(10)

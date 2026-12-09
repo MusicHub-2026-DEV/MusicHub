@@ -32,6 +32,21 @@ public class SpotifyArtist
     public string Name { get; set; } = null!;
 }
 
+// Resposta de GET /v1/artists/{id}: tem mais campos que o SpotifyArtist usado dentro da faixa
+public class SpotifyArtistDetail
+{
+    public string Id { get; set; } = null!;
+    public string Name { get; set; } = null!;
+    public List<string> Genres { get; set; } = new();
+    public List<SpotifyImage> Images { get; set; } = new();
+    public SpotifyFollowers? Followers { get; set; }
+}
+
+public class SpotifyFollowers
+{
+    public int Total { get; set; }
+}
+
 public class SpotifyAlbum
 {
     public string Name { get; set; } = null!;

@@ -7,6 +7,9 @@ namespace MusicHub.Services.Spotify;
 
 public class SpotifyService
 {
+    private static string? _token;
+    private static DateTime _expiesIn;
+
     // Isso converte a API pra que por exemplo: um campo do json que viria como acess_token vira AcessToken igual do SpotifyDtos
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -24,6 +27,8 @@ public class SpotifyService
 
     public async Task<string> GetTokenAsync()
     {
+        if (_token != null && DateTime.UtcNow < _expiesIn) return _token;
+
         string clientId = _config["SPOTIFY_CLIENT_ID"]!;
         string clientSecret = _config["SPOTIFY_CLIENT_SECRET"]!;
 
@@ -45,7 +50,27 @@ public class SpotifyService
 
         var token = await response.Content.ReadFromJsonAsync<SpotifyTokenResponse>(JsonOptions);
 
-        return token!.AccessToken;
+        _token = token!.AccessToken;
+        _expiesIn = DateTime.UtcNow.AddSeconds(token.ExpiresIn - 60);
+
+        return _token;
+    }
+
+    // Retorna null se o artista não existir no Spotify (ex.: SpotifyId errado no cadastro)
+    public async Task<SpotifyArtistDetail?> GetArtistAsync(string spotifyId)
+    {
+        var token = await GetTokenAsync();
+        var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.spotify.com/v1/artists/{Uri.EscapeDataString(spotifyId)}");
+
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var response = await _http.SendAsync(request);
+
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<SpotifyArtistDetail>(JsonOptions);
     }
 
     public async Task<List<MusicaViewModel>> SearchTracksAsync(string query)

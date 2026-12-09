@@ -5,7 +5,7 @@
     ViewData["ActiveMenu"] = "Artistas";
 
     const string fallbackImage = "/images/user.svg";
-    var photo = Model.Artist.CaminhoFoto ?? fallbackImage;
+    var photo = Model.Foto ?? fallbackImage;
     var followersCount = Model.Followers.ToString("N0", new System.Globalization.CultureInfo("pt-BR"));
     var followersLabel = Model.Followers == 1 ? "seguidor" : "seguidores";
 }

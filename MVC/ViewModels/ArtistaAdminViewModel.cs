@@ -1,4 +1,6 @@
-namespace MusicHub.Models;
+using MusicHub.Models;
+
+namespace MusicHub.ViewModels;
 
 /// <summary>Listagem de artistas do painel admin (filtros, abas e paginação).</summary>
 public class ArtistaAdminViewModel

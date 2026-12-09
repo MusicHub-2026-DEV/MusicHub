@@ -10,3 +10,4 @@ public class ArtistaViewModel
 
     public List<Album> Albums { get; set; } = new();
 }
+                                                                           

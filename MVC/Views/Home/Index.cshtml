@@ -27,9 +27,9 @@
                 para continuar ouvindo.
             </p>
 
-            <form class="hero-busca">
+            <form class="hero-busca" asp-controller="Busca" asp-action="Index" method="get">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" placeholder="Ex.: Borderline, Tame Impala">
+                <input type="text" name="q" placeholder="Ex.: Borderline, Tame Impala">
                 <button type="submit" class="btn btn-primario">Buscar</button>
             </form>
         </div>

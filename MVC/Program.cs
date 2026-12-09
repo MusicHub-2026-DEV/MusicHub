@@ -60,12 +60,4 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-
-// TEMPORARIO: rota só para testar o token do Spotify, apagar depois do teste
-app.MapGet("/spotify/teste", async (SpotifyService spotify, string q) =>
-{
-    var tracks = await spotify.SearchTracksAsync(q);
-    return tracks.Select(t => $"{t.Name} - {string.Join(", ", t.Artists.Select(a => a.Name))} ({t.Album.Images.FirstOrDefault()?.Url})");
-});
-
 app.Run();

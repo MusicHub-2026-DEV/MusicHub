@@ -1,8 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Http.Json;
+using MusicHub.ViewModels;
 
 namespace MusicHub.Services.Spotify;
 
@@ -49,7 +48,7 @@ public class SpotifyService
         return token!.AccessToken;
     }
 
-    public async Task<List<SpotifyTrack>> SearchTracksAsync(string query)
+    public async Task<List<MusicaViewModel>> SearchTracksAsync(string query)
     {
         var token = await GetTokenAsync();
         var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.spotify.com/v1/search?type=track&limit=10&q={Uri.EscapeDataString(query)}");
@@ -62,6 +61,13 @@ public class SpotifyService
 
         var searchResponse = await response.Content.ReadFromJsonAsync<SpotifySearchResponse>(JsonOptions);
 
-        return searchResponse!.Tracks.Items;
+        return searchResponse!.Tracks.Items.Select(t => new MusicaViewModel
+        {
+            Name = t.Name,
+            Artist = string.Join(", ", t.Artists.Select(a => a.Name)),
+            Cover = t.Album.Images.FirstOrDefault()?.Url,
+            DurationMs = t.DurationMs,
+            SpotifyUri = t.Uri
+        }).ToList();
     }
 }

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,8 +9,7 @@ using MusicHub.ViewModels;
 
 namespace MusicHub.Controllers;
 
-// TODO: ativar [Authorize(Roles = "Administrador")] quando o Login estiver pronto
-// (hoje não existe tela de login, então o painel está aberto).
+[Authorize(Roles = "Administrador")]
 public class UsuarioController : Controller
 {
     private const int UsuariosPorPagina = 10;

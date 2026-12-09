@@ -1,0 +1,179 @@
+@model Playlist
+@{
+    ViewData["Title"] = Model.Nome;
+    ViewData["ActiveMenu"] = "Playlists";
+
+    const string fallbackImage = "/images/user.svg";
+    var cultura = new System.Globalization.CultureInfo("pt-BR");
+
+    // precisa no controller:
+    // Include(p => p.IdUsuario1)
+    // Include(p => p.PlaylistMusica).ThenInclude(pm => pm.IdMusicaNavigation).ThenInclude(m => m.IdAlbumNavigation).ThenInclude(a => a.IdArtistaNavigation)
+    var faixas = Model.PlaylistMusica.OrderBy(pm => pm.DataAdicao).ToList();
+    var tempo = TimeSpan.FromSeconds(faixas.Sum(pm => pm.IdMusicaNavigation.Duracao));
+    var duracaoTotal = tempo.TotalHours >= 1 ? $"{(int)tempo.TotalHours} h {tempo.Minutes} min" : $"{tempo.Minutes} min";
+
+    // só o dono vê os botões de editar, excluir e remover (o controller também precisa conferir isso)
+    var ehDono = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == Model.IdUsuario.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlistView.css" asp-append-version="true" />
+}
+
+<section class="hero">
+    @* fundo: a própria capa desfocada + bolas roxas *@
+    <div class="fundo" aria-hidden="true">
+        @if (Model.CaminhoFoto != null)
+        {
+            <img src="@Model.CaminhoFoto" alt="" class="fundo-capa">
+        }
+        <span class="bola b1"></span>
+        <span class="bola b2"></span>
+    </div>
+
+    <div class="container hero-conteudo">
+        <img src="@(Model.CaminhoFoto ?? fallbackImage)" alt="Capa da playlist @Model.Nome" class="capa">
+
+        <div class="hero-texto">
+            <a asp-controller="Playlist" asp-action="Index" class="voltar">
+                <i class="fa-solid fa-arrow-left"></i> Minhas playlists
+            </a>
+
+            @if (Model.Publico)
+            {
+                <span class="etiqueta"><i class="fa-solid fa-earth-americas"></i> Playlist pública</span>
+            }
+            else
+            {
+                <span class="etiqueta"><i class="fa-solid fa-lock"></i> Playlist privada</span>
+            }
+
+            <h1>@Model.Nome</h1>
+
+            @if (Model.Descricao != null)
+            {
+                <p class="descricao">@Model.Descricao</p>
+            }
+
+            <p class="meta">
+                <span class="avatar"><i class="fa-solid fa-user"></i></span>
+                <strong>@(ehDono ? "Você" : Model.IdUsuario1.Nome)</strong>
+                <span>@faixas.Count @(faixas.Count == 1 ? "música" : "músicas")</span>
+                <span>@duracaoTotal</span>
+                <span>Criada em @Model.DataCriacao.ToString("dd MMM yyyy", cultura)</span>
+            </p>
+
+            <div class="acoes">
+                <button type="button" class="btn-play" aria-label="Tocar playlist">
+                    <i class="fa-solid fa-play"></i>
+                </button>
+                <button type="button" class="btn-icone" aria-label="Modo aleatório" title="Modo aleatório">
+                    <i class="fa-solid fa-shuffle"></i>
+                </button>
+
+                @if (ehDono)
+                {
+                    <a asp-controller="Playlist" asp-action="Editar" asp-route-id="@Model.IdPlaylist" class="btn btn-secundario btn-acao">
+                        <i class="fa-solid fa-pen"></i> Editar
+                    </a>
+
+                    <form asp-controller="Playlist" asp-action="Excluir" asp-route-id="@Model.IdPlaylist" method="post">
+                        <button type="submit" class="btn-icone btn-excluir" aria-label="Excluir playlist" title="Excluir playlist">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="container">
+    <section class="secao revelar">
+        <div class="barra-ferramentas">
+            <h2>Músicas</h2>
+
+            <div class="ferramentas">
+                <div class="busca busca-faixas">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m21 21-4.34-4.34" />
+                        <circle cx="11" cy="11" r="8" />
+                    </svg>
+                    <input type="text" id="busca-faixa" placeholder="Buscar nesta playlist">
+                </div>
+
+                @if (ehDono)
+                {
+                    <a asp-controller="Busca" asp-action="Index" class="btn btn-primario btn-acao">
+                        <i class="fa-solid fa-plus"></i> Adicionar músicas
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div class="tabela-container" hidden="@(faixas.Count == 0)">
+            <table class="tabela-musicas">
+                <thead>
+                    <tr>
+                        <th class="col-numero">#</th>
+                        <th>Título</th>
+                        <th class="col-album">Álbum</th>
+                        <th class="col-data">Adicionada em</th>
+                        <th class="col-duracao"><i class="fa-regular fa-clock" aria-label="Duração"></i></th>
+                        <th class="col-acoes"></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (var i = 0; i < faixas.Count; i++)
+                    {
+                        var musica = faixas[i].IdMusicaNavigation;
+                        var album = musica.IdAlbumNavigation;
+                        <tr>
+                            <td class="col-numero">
+                                <span class="numero">@(i + 1)</span>
+                                <button type="button" class="faixa-play" aria-label="Tocar @musica.Nome"><i class="fa-solid fa-play"></i></button>
+                            </td>
+                            <td>
+                                <div class="faixa">
+                                    <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
+                                    <div>
+                                        <strong>@musica.Nome</strong>
+                                        <span>@album.IdArtistaNavigation.Nome</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">@album.Nome</td>
+                            <td class="col-data">@faixas[i].DataAdicao.ToString("dd MMM yyyy", cultura)</td>
+                            <td class="col-duracao">@(musica.Duracao / 60):@((musica.Duracao % 60).ToString("00"))</td>
+                            <td class="col-acoes">
+                                @if (ehDono)
+                                {
+                                    <form asp-controller="Playlist" asp-action="RemoverMusica" method="post">
+                                        <input type="hidden" name="idPlaylist" value="@Model.IdPlaylist">
+                                        <input type="hidden" name="idMusica" value="@musica.IdMusica">
+                                        <button type="submit" class="faixa-remover" aria-label="Remover @musica.Nome da playlist" title="Remover da playlist">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="vazio" hidden="@(faixas.Count > 0)">
+            <i class="fa-solid fa-compact-disc"></i>
+            <h3>Nenhuma música encontrada</h3>
+            <p>@(faixas.Count == 0 ? "Esta playlist ainda está vazia." : "Tente buscar por outro nome ou artista.")</p>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script src="~/js/playlistView.js" asp-append-version="true"></script>
+}

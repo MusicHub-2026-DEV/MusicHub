@@ -1,0 +1,99 @@
+@model ArtistaFormViewModel
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = Model.EhEdicao ? "Editar artista" : "Adicionar artista";
+    ViewData["Subtitle"] = Model.EhEdicao ? "Atualize os dados do artista" : "Cadastre um novo artista na biblioteca";
+    ViewData["ActiveMenu"] = "Artistas";
+
+    var temErroGeral = ViewData.ModelState.TryGetValue(string.Empty, out var erroGeral) && erroGeral.Errors.Count > 0;
+    var acao = Model.EhEdicao
+        ? Url.Action("Editar", "ArtistaAdmin", new { id = Model.IdArtista })
+        : Url.Action("Adicionar", "ArtistaAdmin");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-form.css" asp-append-version="true" />
+}
+
+<main class="admin-main">
+
+    <a asp-controller="ArtistaAdmin" asp-action="Index" class="voltar">
+        <i class="fa-solid fa-arrow-left-long"></i> Voltar para artistas
+    </a>
+
+    <form class="cadastro" method="post" action="@acao" asp-antiforgery="true">
+
+        @if (temErroGeral)
+        {
+            <div asp-validation-summary="ModelOnly" class="form-resumo-erros"></div>
+        }
+
+        <div class="cadastro-grid">
+
+            <!-- ============ Coluna principal ============ -->
+            <div class="cadastro-coluna">
+
+                <section class="painel-card">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Dados do artista</h2>
+                            <p>Informações exibidas na página do artista</p>
+                        </div>
+                    </header>
+
+                    <div class="form-grade">
+                        <div class="form-campo form-campo-cheio">
+                            <label asp-for="Nome">Nome <b>*</b></label>
+                            <input asp-for="Nome" class="form-controle" maxlength="100" placeholder="Ex.: Arctic Monkeys" required>
+                            <span asp-validation-for="Nome" class="form-erro"></span>
+                        </div>
+
+                        <div class="form-campo form-campo-cheio">
+                            <label asp-for="Biografia">Biografia</label>
+                            <textarea asp-for="Biografia" class="form-controle" rows="6" maxlength="1000" placeholder="Conte um pouco sobre o artista..."></textarea>
+                            <p class="form-dica">Até 1000 caracteres.</p>
+                            <span asp-validation-for="Biografia" class="form-erro"></span>
+                        </div>
+
+                        <div class="form-campo form-campo-cheio">
+                            <label asp-for="SpotifyId">ID do Spotify</label>
+                            <input asp-for="SpotifyId" class="form-controle" maxlength="30" placeholder="Opcional">
+                            <span asp-validation-for="SpotifyId" class="form-erro"></span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ============ Coluna lateral ============ -->
+            <aside class="cadastro-coluna">
+
+                <section class="painel-card">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Situação</h2>
+                            <p>Visibilidade no site</p>
+                        </div>
+                    </header>
+
+                    <fieldset class="form-campo">
+                        <legend>Status</legend>
+                        <div class="segmentado segmentado-2">
+                            <label><input type="radio" id="status-ativo" name="Status" value="ativo" checked="@(Model.Status != "inativo")"><span>Ativo</span></label>
+                            <label><input type="radio" id="status-inativo" name="Status" value="inativo" checked="@(Model.Status == "inativo")"><span>Inativo</span></label>
+                        </div>
+                        <p class="form-dica">Artistas inativos não aparecem no site.</p>
+                        <span asp-validation-for="Status" class="form-erro"></span>
+                    </fieldset>
+                </section>
+            </aside>
+        </div>
+
+        <div class="cadastro-acoes">
+            <a asp-controller="ArtistaAdmin" asp-action="Index" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-primario">
+                <i class="fa-solid fa-check"></i> @(Model.EhEdicao ? "Salvar alterações" : "Cadastrar artista")
+            </button>
+        </div>
+    </form>
+</main>

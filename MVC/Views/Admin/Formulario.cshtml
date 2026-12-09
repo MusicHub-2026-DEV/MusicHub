@@ -1,0 +1,125 @@
+@model UsuarioFormViewModel
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = Model.EhEdicao ? "Editar usuário" : "Adicionar usuário";
+    ViewData["Subtitle"] = Model.EhEdicao ? "Atualize os dados do usuário" : "Cadastre um novo usuário na plataforma";
+    ViewData["ActiveMenu"] = "Usuarios";
+
+    var temErroGeral = ViewData.ModelState.TryGetValue(string.Empty, out var erroGeral) && erroGeral.Errors.Count > 0;
+    var acao = Model.EhEdicao
+        ? Url.Action("Editar", "Usuario", new { id = Model.IdUsuario })
+        : Url.Action("Adicionar", "Usuario");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-form.css" asp-append-version="true" />
+}
+
+<main class="admin-main">
+
+    <a asp-controller="Usuario" asp-action="Index" class="voltar">
+        <i class="fa-solid fa-arrow-left-long"></i> Voltar para usuários
+    </a>
+
+    <form class="cadastro" method="post" action="@acao" asp-antiforgery="true">
+
+        @if (temErroGeral)
+        {
+            <div asp-validation-summary="ModelOnly" class="form-resumo-erros"></div>
+        }
+
+        <div class="cadastro-grid">
+
+            <!-- ============ Coluna principal ============ -->
+            <div class="cadastro-coluna">
+
+                <section class="painel-card">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Dados pessoais</h2>
+                            <p>Informações básicas da conta</p>
+                        </div>
+                    </header>
+
+                    <div class="form-grade">
+                        <div class="form-campo form-campo-cheio">
+                            <label asp-for="Nome">Nome completo <b>*</b></label>
+                            <input asp-for="Nome" class="form-controle" maxlength="50" autocomplete="name" placeholder="Ex.: Lucas Costa" required>
+                            <span asp-validation-for="Nome" class="form-erro"></span>
+                        </div>
+
+                        <div class="form-campo form-campo-cheio">
+                            <label asp-for="Email">E-mail <b>*</b></label>
+                            <input asp-for="Email" class="form-controle" type="email" maxlength="150" autocomplete="email" placeholder="Ex.: lucas@email.com" required>
+                            <span asp-validation-for="Email" class="form-erro"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="painel-card">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Acesso</h2>
+                            <p>@(Model.EhEdicao ? "Deixe a senha em branco para mantê-la" : "Senha inicial e permissões")</p>
+                        </div>
+                    </header>
+
+                    <div class="form-grade">
+                        <div class="form-campo">
+                            <label for="Senha">@(Model.EhEdicao ? "Nova senha" : "Senha") @(Model.EhEdicao ? null : Html.Raw("<b>*</b>"))</label>
+                            <input type="password" id="Senha" name="Senha" class="form-controle" minlength="8" maxlength="100" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required="@(!Model.EhEdicao)">
+                            <span asp-validation-for="Senha" class="form-erro"></span>
+                        </div>
+
+                        <div class="form-campo">
+                            <label for="ConfirmarSenha">Confirmar senha @(Model.EhEdicao ? null : Html.Raw("<b>*</b>"))</label>
+                            <input type="password" id="ConfirmarSenha" name="ConfirmarSenha" class="form-controle" minlength="8" maxlength="100" autocomplete="new-password" placeholder="Repita a senha" required="@(!Model.EhEdicao)">
+                            <span asp-validation-for="ConfirmarSenha" class="form-erro"></span>
+                        </div>
+
+                        <fieldset class="form-campo form-campo-cheio">
+                            <legend>Perfil</legend>
+                            <div class="segmentado segmentado-2">
+                                <label><input type="radio" id="perfil-usuario" name="Perfil" value="usuario" checked="@(Model.Perfil != "administrador")"><span>Usuário</span></label>
+                                <label><input type="radio" id="perfil-administrador" name="Perfil" value="administrador" checked="@(Model.Perfil == "administrador")"><span>Administrador</span></label>
+                            </div>
+                            <p class="form-dica">Administradores têm acesso ao painel admin.</p>
+                            <span asp-validation-for="Perfil" class="form-erro"></span>
+                        </fieldset>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ============ Coluna lateral ============ -->
+            <aside class="cadastro-coluna">
+
+                <section class="painel-card">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Conta</h2>
+                            <p>Situação do usuário</p>
+                        </div>
+                    </header>
+
+                    <fieldset class="form-campo">
+                        <legend>Status</legend>
+                        <div class="segmentado segmentado-2">
+                            <label><input type="radio" id="status-ativo" name="Status" value="ativo" checked="@(Model.Status != "inativo")"><span>Ativo</span></label>
+                            <label><input type="radio" id="status-inativo" name="Status" value="inativo" checked="@(Model.Status == "inativo")"><span>Inativo</span></label>
+                        </div>
+                        <p class="form-dica">Usuários inativos aparecem como excluídos na listagem.</p>
+                        <span asp-validation-for="Status" class="form-erro"></span>
+                    </fieldset>
+                </section>
+            </aside>
+        </div>
+
+        <div class="cadastro-acoes">
+            <a asp-controller="Usuario" asp-action="Index" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-primario">
+                <i class="fa-solid fa-check"></i> @(Model.EhEdicao ? "Salvar alterações" : "Cadastrar usuário")
+            </button>
+        </div>
+    </form>
+</main>

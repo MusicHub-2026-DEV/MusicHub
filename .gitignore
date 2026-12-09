@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# arquivos zip de referência (não sobem para o repositório)
+*.zip

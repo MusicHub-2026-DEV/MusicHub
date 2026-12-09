@@ -1,0 +1,46 @@
+@model AlbunsViewModel
+@{
+    ViewData["Title"] = "Álbuns";
+    ViewData["ActiveMenu"] = "Albuns";
+
+    const string fallbackImage = "/images/user.svg";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/catalogo.css" asp-append-version="true" />
+}
+
+<main class="container">
+    <section class="secao revelar">
+        <h1 class="titulo-secao">Álbuns</h1>
+
+        <nav class="generos" aria-label="Filtrar por gênero">
+            <a asp-action="Lista" class="genero @(Model.GeneroSelecionado == null ? "ativo" : null)">Todos</a>
+
+            @foreach (var genero in Model.Generos)
+            {
+                <a asp-action="Lista" asp-route-genero="@genero.IdGenero"
+                    class="genero @(Model.GeneroSelecionado == genero.IdGenero ? "ativo" : null)">@genero.Nome</a>
+            }
+        </nav>
+
+        @if (Model.Albuns.Count == 0)
+        {
+            <p>Nenhum álbum encontrado.</p>
+        }
+
+        <div class="cards-grid">
+            @foreach (var album in Model.Albuns)
+            {
+                @* precisa do Include(a => a.IdArtistaNavigation) no controller para mostrar o nome do artista *@
+                <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">
+                    <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="Capa de @album.Nome">
+                    <div class="textos">
+                        <h3>@album.Nome</h3>
+                        <p>@album.IdArtistaNavigation.Nome · @(album.DataLancamento?.Year.ToString() ?? album.Tipo)</p>
+                    </div>
+                </a>
+            }
+        </div>
+    </section>
+</main>

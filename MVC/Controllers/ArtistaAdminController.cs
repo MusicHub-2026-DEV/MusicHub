@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusicHub.Data;
@@ -10,7 +11,7 @@ namespace MusicHub.Controllers;
 /// CRUD de artistas do painel admin (/Admin/Artista).
 /// A página pública do artista continua no ArtistaController (/Artista/Index/{id}).
 /// </summary>
-// TODO: ativar [Authorize(Roles = "Administrador")] quando o Login estiver pronto
+[Authorize(Roles = "Administrador")]
 [Route("Admin/Artista")]
 public class ArtistaAdminController : Controller
 {

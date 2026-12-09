@@ -740,3 +740,26 @@
         gap: 12px 20px;
     }
 }
+
+/* ================= USUÁRIO LOGADO NO CABEÇALHO ================= */
+.usuario-logado {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.usuario-logado strong {
+    color: var(--texto);
+    font-size: 14px;
+}
+
+.link-admin {
+    color: var(--texto-suave);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.link-admin:hover {
+    color: var(--roxo-hover);
+}

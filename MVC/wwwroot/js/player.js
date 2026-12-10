@@ -122,6 +122,9 @@ function atualizarBotoes() {
 }
 
 document.addEventListener('click', evento => {
+    // botão de formulário dentro da linha (o "+" de adicionar à playlist) não é play: deixa o formulário enviar
+    if (evento.target.closest('form')) return;
+
     // clicar em qualquer parte da linha de uma lista (Top 10, busca) também toca, não só no ▶
     const botao = evento.target.closest('[data-tocar]') ?? evento.target.closest('.top-item')?.querySelector('[data-tocar]');
     if (!botao) return;

@@ -583,3 +583,26 @@ button.vibe {
 .top-item:has(.tocando) {
     background-color: var(--superficie);
 }
+
+/* busca aberta pelo "Adicionar músicas" de uma playlist: aviso em cima e o "+" em cada música */
+.aviso-playlist {
+    margin-top: 16px;
+    color: var(--texto-suave);
+}
+
+.aviso-playlist a {
+    margin-left: 8px;
+    color: var(--roxo-hover);
+}
+
+.top-adicionar {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: inherit;
+    color: var(--roxo-hover);
+}
+
+.top-adicionada {
+    color: var(--texto-fraco);
+}

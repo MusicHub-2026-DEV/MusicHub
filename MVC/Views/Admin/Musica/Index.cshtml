@@ -1,0 +1,184 @@
+@model List<Musica>
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Músicas";
+    ViewData["Subtitle"] = "Gerencie as músicas da biblioteca";
+    ViewData["ActiveMenu"] = "Musicas";
+
+    // Filtros que o controller devolveu no ViewBag (para a tela manter o que foi escolhido)
+    var busca = ViewBag.Busca as string;
+    var generoSelecionado = ViewBag.Genero as int?;
+    var fonte = ViewBag.Fonte as string;
+    var ordem = ViewBag.Ordem as string ?? "recentes";
+    var status = ViewBag.Status as string;
+    var generos = ViewBag.Generos as List<Genero> ?? new List<Genero>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/musica_adm.css" asp-append-version="true" />
+}
+
+<main class="admin-main" id="view-musicas">
+
+    <!-- Bloco 1: Abas de status + botão de cadastro (status = Album.Lancado do álbum da música) -->
+    <section class="pagina-topo" data-section="topo">
+        <nav class="abas-status" aria-label="Filtrar por status">
+            <a asp-action="Index" asp-route-q="@busca" asp-route-genero="@generoSelecionado" asp-route-fonte="@fonte" asp-route-ordem="@ordem"
+               class="@(status == null ? "ativo" : "")">Todas <em>@ViewBag.TotalTodas</em></a>
+            <a asp-action="Index" asp-route-status="lancado" asp-route-q="@busca" asp-route-genero="@generoSelecionado" asp-route-fonte="@fonte" asp-route-ordem="@ordem"
+               class="@(status == "lancado" ? "ativo" : "")">Lançadas <em>@ViewBag.TotalLancadas</em></a>
+            <a asp-action="Index" asp-route-status="nao-lancado" asp-route-q="@busca" asp-route-genero="@generoSelecionado" asp-route-fonte="@fonte" asp-route-ordem="@ordem"
+               class="@(status == "nao-lancado" ? "ativo" : "")">Não lançadas <em>@ViewBag.TotalNaoLancadas</em></a>
+        </nav>
+
+        <a asp-action="Cadastrar" class="btn btn-primario">
+            <i class="fa-solid fa-plus"></i> Adicionar música
+        </a>
+    </section>
+
+    <!-- Bloco 2: Filtros + tabela -->
+    <section class="painel-card" data-section="listagem">
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="mensagem-sucesso">
+                <p>@TempData["Sucesso"]</p>
+            </div>
+        }
+
+        @if (TempData["Erro"] != null)
+        {
+            <div class="mensagem-erro">
+                <p>@TempData["Erro"]</p>
+            </div>
+        }
+
+        <!-- FILTROS (enviados por GET para o controller; o gênero vem do álbum) -->
+        <form class="filtros-barra" asp-action="Index" method="get" role="search">
+
+            <!-- filtrar não perde a aba escolhida -->
+            <input type="hidden" name="status" value="@status">
+
+            <label class="filtro-busca">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" name="q" value="@busca" placeholder="Buscar por título ou álbum..." aria-label="Buscar música">
+            </label>
+
+            <select class="filtro-select" name="genero" aria-label="Filtrar por gênero">
+                <option value="">Todos os gêneros</option>
+
+                @foreach (Genero genero in generos)
+                {
+                    <option value="@genero.IdGenero" selected="@(generoSelecionado == genero.IdGenero)">@genero.Nome</option>
+                }
+            </select>
+
+            <select class="filtro-select" name="fonte" aria-label="Filtrar por fonte">
+                <option value="">Todas as fontes</option>
+                <option value="spotify" selected="@(fonte == "spotify")">Spotify</option>
+                <option value="arquivo" selected="@(fonte == "arquivo")">Arquivo próprio</option>
+            </select>
+
+            <select class="filtro-select" name="ordem" aria-label="Ordenar por">
+                <option value="recentes" selected="@(ordem == "recentes")">Mais recentes</option>
+                <option value="antigas" selected="@(ordem == "antigas")">Mais antigas</option>
+                <option value="titulo" selected="@(ordem == "titulo")">Título (A–Z)</option>
+            </select>
+
+            <div class="filtros-acoes">
+                <button type="submit" class="btn btn-primario">Filtrar</button>
+                <a asp-action="Index" class="btn btn-secundario">Limpar</a>
+            </div>
+        </form>
+
+        @if (Model.Count == 0)
+        {
+            <div class="estado-vazio">
+                <i class="fa-solid fa-music"></i>
+                <h3>Nenhuma música encontrada</h3>
+                <p>Tente mudar os filtros ou cadastre uma nova música.</p>
+            </div>
+        }
+        else
+        {
+            <div class="tabela-wrap">
+                <table class="tabela-musicas" data-table="musicas">
+                    <thead>
+                        <tr>
+                            <th class="col-num">#</th>
+                            <th>Música</th>
+                            <th class="col-album">Álbum</th>
+                            <th class="col-genero">Gênero</th>
+                            <th class="col-duracao">Duração</th>
+                            <th class="col-fonte">Fonte</th>
+                            <th class="col-data">Adicionada em</th>
+                            <th>Status</th>
+                            <th class="col-acoes"><span class="so-leitor">Ações</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var musica = Model[i];
+                            var album = musica.IdAlbumNavigation;
+
+                            <tr data-id="@musica.IdMusica">
+                                <td class="col-num" data-label="#">@(i + 1)</td>
+                                <td class="col-musica" data-label="Música">
+                                    <div class="musica-celula">
+                                        <img src="@Url.Content(album.CaminhoCapa ?? "~/images/logo.png")" alt="Capa de @album.Nome">
+                                        <div><strong>@musica.Nome</strong><span>Faixa @musica.NumeroFaixa@(musica.Explicito ? " · Explícito" : "")</span></div>
+                                    </div>
+                                </td>
+                                <td class="col-album" data-label="Álbum">@album.Nome</td>
+                                <td class="col-genero" data-label="Gênero">@album.IdGeneroNavigation.Nome</td>
+                                <td class="col-duracao" data-label="Duração">@(musica.Duracao / 60):@((musica.Duracao % 60).ToString("00"))</td>
+                                <td class="col-fonte" data-label="Fonte">
+                                    @if (musica.SpotifyId != null)
+                                    {
+                                        <span class="selo-fonte spotify"><i class="fa-brands fa-spotify"></i> Spotify</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="selo-fonte arquivo"><i class="fa-solid fa-file-audio"></i> Arquivo</span>
+                                    }
+                                </td>
+                                <td class="col-data" data-label="Adicionada em">@musica.DataCadastro.ToString("dd/MM/yyyy")</td>
+                                <td class="col-status" data-label="Status">
+                                    <span class="selo-status @(album.Lancado ? "lancado" : "nao-lancado")">@(album.Lancado ? "Lançado" : "Não lançado")</span>
+                                </td>
+                                <td class="col-acoes">
+                                    <a asp-action="Editar" asp-route-id="@musica.IdMusica" class="acao-icone" aria-label="Editar @musica.Nome" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                    <a href="#excluir-@musica.IdMusica" class="acao-icone perigo" aria-label="Excluir @musica.Nome" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <footer class="listagem-rodape">
+            <p class="listagem-info">Mostrando <b>@Model.Count</b> @(Model.Count == 1 ? "música" : "músicas")</p>
+        </footer>
+    </section>
+
+    @foreach (var musica in Model)
+    {
+        <!-- Modal de confirmação (CSS puro, via :target) -->
+        <div class="modal-excluir" id="excluir-@musica.IdMusica" role="dialog" aria-modal="true" aria-labelledby="excluir-@musica.IdMusica-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="@musica.IdMusica">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-@musica.IdMusica-titulo">Excluir esta música?</h3>
+                <p><strong>@musica.Nome</strong> será removida da biblioteca. Essa ação não pode ser desfeita.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+    }
+
+</main>

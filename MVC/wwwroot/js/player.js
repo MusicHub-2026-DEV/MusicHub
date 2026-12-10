@@ -1,134 +1,624 @@
-// Player provisório: toca pelo iFrame do Spotify (o mesmo da página de reprodução do site antigo), invisível no canto da tela.
-// Quando o player do Diogo ficar pronto, é só trocar este arquivo: as views continuam usando o mesmo data-tocar.
-//
-// Como usar numa view: qualquer botão com data-tocar vira play/pause. O data-nome aparece no aviso ("Tocando ...").
-//   <button type="button" data-tocar="spotify:track:ID" data-nome="Nome da música"><i class="fa-solid fa-play"></i> <span>Ouvir</span></button>
-// Aceita track, album, artist ou playlist (spotify:album:ID...). Sem login no Spotify o navegador toca só a prévia de 30 segundos.
+/* =====================================================
+   PLAYER GLOBAL (vem de pages/reproducao)
+   A barra fixa no rodapé é criada no primeiro play, em qualquer tela,
+   a partir do <template id="tpl-player"> do _Layout.
 
-const alvo = document.getElementById('player-spotify');
+   COMO USAR NUMA VIEW
+   Qualquer botão com data-tocar (Spotify) ou data-audio (MP3 próprio) vira play/pause:
+     <button type="button"
+         data-tocar="spotify:track:ID"         URI do Spotify (track, album, artist ou playlist)
+         data-audio="/audio/musica.mp3"        opcional: arquivo próprio (Musica.CaminhoAudio); tem prioridade
+         data-nome="Nome" data-artista="Artista" data-capa="/capa.jpg">
+         <i class="fa-solid fa-play"></i> <span>Ouvir</span>
+     </button>
 
-let controlador = null;
-let uriAtual = null;
-let nomeAtual = '';
-let tocando = false;
-let carregando = false;
+   FILA: os botões dentro de um elemento com data-fila formam a fila (próxima/anterior/aleatório),
+   na ordem da página. Um botão com data-fila-de="#id" toca a fila desse elemento desde o começo
+   (é o play grande do álbum e da playlist).
 
-// se o Spotify não começar a tocar nesse tempo, avisamos que deu errado
-let tempoLimite = null;
+   O mesmo player funciona com duas fontes, cada uma é um "motor" com os mesmos métodos:
+   - "mp3":     HTMLAudioElement
+   - "spotify": iFrame API do Embed, invisível em #player-spotify (sem login no Spotify toca só a prévia de 30 s)
+   ===================================================== */
 
-// carrega o script do Spotify uma vez só e cria o player na primeira vez que alguém clica em play
-let pronto = null;
+(() => {
+    const SELETOR_BOTAO = "[data-tocar], [data-audio], [data-fila-de]";
+    const CHAVE_SESSAO = "musichub-player";
+    const CAPA_PADRAO = "/images/user.svg";
 
-function criarPlayer(uri) {
-    pronto ??= new Promise(resolve => {
-        // precisa existir ANTES do script do Spotify carregar
-        window.onSpotifyIframeApiReady = IFrameAPI => {
-            IFrameAPI.createController(alvo, { uri, width: 300, height: 80 }, c => {
-                controlador = c;
+    // ---------- AUXILIARES ----------
+    const $ = (seletor, raiz = document) => raiz.querySelector(seletor);
+    const formatar = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-                // o Spotify avisa aqui sempre que toca, pausa ou termina
-                c.addListener('playback_update', e => {
-                    tocando = !e.data.isPaused;
+    // a parte roxa da barra vem da variável --progresso (0% a 100%)
+    function pintarBarra(input, valor, maximo) {
+        input.style.setProperty("--progresso", `${maximo ? (valor / maximo) * 100 : 0}%`);
+    }
 
-                    // primeira atualização tocando = terminou de carregar
-                    if (carregando && tocando) {
-                        carregando = false;
-                        clearTimeout(tempoLimite);
+    const avisar = (msg, duracao) => window.mostrarToast?.(msg, duracao);
 
-                        // a prévia tem ~30 s; a música inteira só toca com o navegador logado no Spotify
-                        const previa = e.data.duration > 0 && e.data.duration <= 31000;
-                        mostrarToast(`Tocando ${nomeAtual}${previa ? ' · prévia de 30 s' : ''}`);
-                    }
+    // lê a faixa direto dos data-* do botão
+    function faixaDoBotao(botao) {
+        const d = botao.dataset;
+        return {
+            spotify: d.tocar || null,
+            mp3: d.audio || null,
+            nome: d.nome || "Música",
+            artista: d.artista || "",
+            capa: d.capa || CAPA_PADRAO,
+        };
+    }
 
-                    atualizarBotoes();
-                });
+    const fonteDe = (f) => (f.mp3 ? "mp3" : "spotify");
+    const chaveDe = (f) => f.mp3 || f.spotify; // identifica a faixa para marcar o botão certo
+    const botoesDaFila = (container) => [...container.querySelectorAll("[data-tocar], [data-audio]")];
 
-                // a música só pode começar depois que o player terminou de carregar
-                c.addListener('ready', () => c.play());
+    // =====================================================
+    // MOTOR 1: ARQUIVO MP3
+    // =====================================================
+    function criarMotorMp3(ev) {
+        const audio = new Audio();
+        audio.preload = "metadata";
 
-                resolve();
+        const emitir = () => ev.atualizar({
+            posicao: audio.currentTime || 0,
+            duracao: Number.isFinite(audio.duration) ? audio.duration : 0,
+            tocando: !audio.paused && !audio.ended,
+        });
+
+        ["timeupdate", "loadedmetadata", "durationchange", "play", "pause", "seeked"]
+            .forEach((nome) => audio.addEventListener(nome, emitir));
+        audio.addEventListener("ended", () => ev.terminou());
+        audio.addEventListener("error", () => {
+            if (audio.getAttribute("src")) ev.erro("Não foi possível carregar o arquivo de áudio.");
+        });
+
+        return {
+            temVolume: true,
+            carregar(faixa, posicao = 0) {
+                audio.src = faixa.mp3;
+                audio.load();
+                if (posicao) this.buscar(posicao);
+            },
+            async tocar() {
+                try {
+                    await audio.play();
+                } catch (e) {
+                    if (e.name !== "AbortError") ev.erro("O navegador bloqueou a reprodução. Clique em play novamente.");
+                }
+            },
+            pausar() { audio.pause(); },
+            buscar(segundos) {
+                // antes dos metadados o navegador ignora o currentTime
+                if (audio.readyState >= 1) audio.currentTime = segundos;
+                else audio.addEventListener("loadedmetadata", () => { audio.currentTime = segundos; }, { once: true });
+            },
+            volume(v) { audio.volume = v / 100; },
+            parar() {
+                audio.pause();
+                audio.removeAttribute("src");
+                audio.load();
+            },
+        };
+    }
+
+    // =====================================================
+    // MOTOR 2: SPOTIFY (iFrame API do Embed, invisível no canto da tela)
+    // O volume não é controlável pelo site.
+    // =====================================================
+    function criarMotorSpotify(ev) {
+        const alvo = document.getElementById("player-spotify");
+        let controlador = null;
+        let pronto = null;          // promessa: resolve quando o controlador existe
+        let querTocar = false;      // dar play assim que a faixa terminar de carregar
+        let carregando = false;
+        let posicaoInicial = 0;     // voltar para este ponto quando começar (troca de página)
+        let ultimaPosicao = 0;
+        let tempoLimite = null;
+
+        function carregarApi() {
+            return new Promise((resolve, reject) => {
+                if (window.IFrameAPISpotify) return resolve(window.IFrameAPISpotify);
+
+                // precisa existir ANTES de o script do Spotify carregar
+                window.onSpotifyIframeApiReady = (IFrameAPI) => {
+                    window.IFrameAPISpotify = IFrameAPI;
+                    resolve(IFrameAPI);
+                };
+                const script = document.createElement("script");
+                script.src = "https://open.spotify.com/embed/iframe-api/v1";
+                script.async = true;
+                script.onerror = () => reject(new Error("api"));
+                document.head.appendChild(script);
             });
+        }
+
+        function falhou() {
+            carregando = false;
+            querTocar = false;
+            ev.erro("Não foi possível tocar agora. Tente de novo.");
+        }
+
+        function ligar(c) {
+            // a faixa só pode começar depois que o player terminou de carregar
+            c.addListener("ready", () => { if (querTocar) c.play(); });
+
+            // position e duration chegam em milissegundos
+            c.addListener("playback_update", (e) => {
+                const { isPaused, position, duration } = e.data;
+                const pos = position / 1000;
+                const dur = duration / 1000;
+
+                if (carregando && !isPaused) {
+                    carregando = false;
+                    querTocar = false;
+                    clearTimeout(tempoLimite);
+                    if (dur > 0 && dur <= 31) avisar("Tocando a prévia de 30 s (entre no Spotify neste navegador para ouvir inteira)", 4000);
+                    if (posicaoInicial) {
+                        c.seek(Math.floor(posicaoInicial));
+                        posicaoInicial = 0;
+                    }
+                }
+
+                // fim da faixa: parou e voltou para o começo logo depois de chegar ao fim
+                const terminou = isPaused && pos < 1 && dur > 0 && ultimaPosicao > dur - 2;
+                ultimaPosicao = pos;
+
+                ev.atualizar({ posicao: pos, duracao: dur, tocando: !isPaused, carregando });
+                if (terminou) ev.terminou();
+            });
+        }
+
+        return {
+            temVolume: false,
+            carregar(faixa, posicao = 0) {
+                ultimaPosicao = 0;
+                posicaoInicial = posicao;
+
+                if (controlador) {
+                    controlador.loadUri(faixa.spotify);
+                    return;
+                }
+                // o player ainda está sendo criado (clicaram em outra faixa antes de terminar): troca quando ficar pronto
+                if (pronto) {
+                    pronto.then(() => controlador?.loadUri(faixa.spotify));
+                    return;
+                }
+                pronto = carregarApi()
+                    .then((IFrameAPI) => new Promise((resolve) => {
+                        IFrameAPI.createController(alvo, { uri: faixa.spotify, width: 300, height: 80 },
+                            (c) => { controlador = c; ligar(c); resolve(); });
+                    }))
+                    .catch(falhou);
+            },
+            tocar() {
+                // já tocou antes (estava pausada): é só continuar
+                if (!carregando && controlador && !querTocar && ultimaPosicao > 0) {
+                    controlador.resume();
+                    return;
+                }
+                // primeira vez desta faixa: o listener "ready" dá o play quando ela terminar de carregar
+                querTocar = true;
+                carregando = true;
+                ev.atualizar({ carregando: true });
+                clearTimeout(tempoLimite);
+                tempoLimite = setTimeout(falhou, 15000);
+            },
+            pausar() { controlador?.pause(); },
+            buscar(segundos) { controlador?.seek(Math.floor(segundos)); },
+            volume() { /* o Embed não tem controle de volume */ },
+            parar() {
+                querTocar = false;
+                carregando = false;
+                clearTimeout(tempoLimite);
+                controlador?.pause();
+            },
+        };
+    }
+
+    // =====================================================
+    // ESTADO
+    // =====================================================
+    const estado = {
+        fila: [],            // faixas: { spotify, mp3, nome, artista, capa }
+        atual: 0,            // índice na fila
+        origem: null,        // seletor do data-fila que gerou a fila (para marcar o play grande)
+        posicao: 0,          // segundos
+        duracao: 0,          // segundos
+        tocando: false,
+        carregando: false,
+        carregada: false,    // a faixa atual já foi entregue ao motor?
+        aleatorio: false,
+        repetir: false,
+        volume: 75,
+    };
+    let arrastando = false;  // true enquanto o usuário arrasta a barra de progresso
+    let fonteAtual = null;   // "mp3" ou "spotify"
+    let ui = null;           // elementos da barra (null até o primeiro play)
+
+    const faixaAtual = () => estado.fila[estado.atual];
+
+    // cada motor só pode mexer na tela se for o motor da faixa atual
+    const eventosDe = (nome) => ({
+        atualizar(e) {
+            if (nome !== fonteAtual) return;
+            if (e.posicao !== undefined) estado.posicao = e.posicao;
+            if (e.duracao !== undefined) estado.duracao = e.duracao;
+            if (e.tocando !== undefined) estado.tocando = e.tocando;
+            estado.carregando = !!e.carregando;
+            renderPlay();
+            renderProgresso();
+        },
+        terminou() { if (nome === fonteAtual) terminouFaixa(); },
+        erro(msg) {
+            if (nome !== fonteAtual) return;
+            estado.tocando = false;
+            estado.carregando = false;
+            renderPlay();
+            avisar(msg, 4000);
+        },
+    });
+
+    const motores = {
+        mp3: criarMotorMp3(eventosDe("mp3")),
+        spotify: criarMotorSpotify(eventosDe("spotify")),
+    };
+    const motor = () => motores[fonteAtual];
+
+    // =====================================================
+    // BARRA (criada no primeiro play)
+    // =====================================================
+    function criarBarra() {
+        if (ui) return;
+
+        const tpl = document.getElementById("tpl-player");
+        document.body.appendChild(tpl.content.cloneNode(true));
+        document.body.classList.add("com-player");
+
+        const barra = $(".player");
+        const tela = $(".reproducao");
+        ui = {
+            barra, tela,
+            capa: $(".player-capa", barra),
+            titulo: $(".player-textos strong", barra),
+            artista: $(".player-textos span", barra),
+            abrir: $(".player-abrir", barra),
+            play: $(".player-play", barra),
+            aleatorio: $('[data-acao="aleatorio"]', barra),
+            anterior: $('[data-acao="anterior"]', barra),
+            voltar: $('[data-acao="voltar"]', barra),
+            avancar: $('[data-acao="avancar"]', barra),
+            proxima: $('[data-acao="proxima"]', barra),
+            repetir: $('[data-acao="repetir"]', barra),
+            tempoAtual: $(".player-progresso span:first-child", barra),
+            tempoTotal: $(".player-progresso span:last-child", barra),
+            progresso: $(".player-progresso .barra", barra),
+            volume: $(".barra-volume", barra),
+            blocoVolume: $(".player-volume", barra),
+            iconeVolume: $(".player-volume i", barra),
+            fechar: $(".player-fechar", barra),
+            telaFundo: $(".reproducao-fundo", tela),
+            telaCapa: $(".reproducao-capa", tela),
+            telaTitulo: $(".reproducao-textos strong", tela),
+            telaArtista: $(".reproducao-textos span", tela),
+            telaFechar: $(".reproducao-fechar", tela),
         };
 
-        const script = document.createElement('script');
-        script.src = 'https://open.spotify.com/embed/iframe-api/v1';
-        script.onerror = () => falhou();
-        document.head.appendChild(script);
-    });
-
-    return pronto;
-}
-
-async function alternar(botao) {
-    const uri = botao.dataset.tocar;
-
-    // mesma música: só pausa ou continua
-    if (uri === uriAtual && controlador && !carregando) {
-        controlador.togglePlay();
-        return;
+        ligarEventosDaBarra();
+        ui.volume.value = estado.volume;
+        mudarVolume(estado.volume);
+        renderModos();
     }
 
-    uriAtual = uri;
-    nomeAtual = botao.dataset.nome ? `"${botao.dataset.nome}"` : 'a música';
-    tocando = false;
-    carregando = true;
-    atualizarBotoes();
-    mostrarToast(`Carregando ${nomeAtual}...`, 0);
+    function renderFaixa() {
+        const f = faixaAtual();
+        ui.titulo.textContent = f.nome;
+        ui.artista.textContent = f.artista;
+        ui.capa.src = f.capa;
+        ui.abrir.setAttribute("aria-label", `Abrir tela de reprodução de ${f.nome}`);
 
-    clearTimeout(tempoLimite);
-    tempoLimite = setTimeout(falhou, 15000);
+        ui.telaFundo.src = f.capa;
+        ui.telaCapa.src = f.capa;
+        ui.telaCapa.alt = `Capa de ${f.nome}${f.artista ? `, de ${f.artista}` : ""}`;
+        ui.telaTitulo.textContent = f.nome;
+        ui.telaArtista.textContent = f.artista;
 
-    if (!controlador) {
-        await criarPlayer(uri);
-        return;
+        // volume só existe para MP3
+        const temVolume = motores[fonteDe(f)].temVolume;
+        ui.volume.disabled = !temVolume;
+        ui.blocoVolume.classList.toggle("sem-volume", !temVolume);
+        ui.blocoVolume.title = temVolume ? "" : "O volume do Spotify é controlado pelo aparelho";
+
+        // com uma faixa só (ou um álbum/playlist inteiro do Spotify) não há anterior/próxima
+        const umaSo = estado.fila.length < 2;
+        ui.anterior.disabled = umaSo && fonteDe(f) === "spotify" && !f.spotify.startsWith("spotify:track:");
+        ui.proxima.disabled = umaSo;
     }
 
-    // outra música: troca e toca (o listener 'ready' dá o play quando ela carregar)
-    controlador.loadUri(uri);
-}
+    function renderPlay() {
+        if (!ui) return;
+        const icone = estado.carregando ? "fa-solid fa-spinner fa-spin"
+            : estado.tocando ? "fa-solid fa-pause" : "fa-solid fa-play";
+        $("i", ui.play).className = icone;
+        ui.play.setAttribute("aria-label", estado.tocando ? "Pausar" : "Tocar");
+        atualizarBotoesDaPagina();
+    }
 
-function falhou() {
-    carregando = false;
-    tocando = false;
-    atualizarBotoes();
-    mostrarToast('Não foi possível tocar agora. Tente de novo.', 4000);
-}
+    function renderProgresso() {
+        if (!ui) return;
+        const dur = Math.floor(estado.duracao);
+        ui.tempoTotal.textContent = formatar(dur);
+        ui.progresso.max = dur || 1;
+        ui.progresso.disabled = !dur; // sem duração conhecida não dá para buscar
 
-// deixa como "pausar" só o botão da música que está tocando; o resto volta pra "play"
-function atualizarBotoes() {
-    document.querySelectorAll('[data-tocar]').forEach(botao => {
-        const esse = botao.dataset.tocar === uriAtual;
-        const icone = botao.querySelector('i');
-        const texto = botao.querySelector('span');
+        if (!arrastando) {
+            ui.progresso.value = Math.floor(estado.posicao);
+            ui.tempoAtual.textContent = formatar(estado.posicao);
+        }
+        pintarBarra(ui.progresso, Number(ui.progresso.value), dur || 1);
+    }
 
-        if (icone) {
-            icone.className = esse && carregando ? 'fa-solid fa-spinner fa-spin'
-                : esse && tocando ? 'fa-solid fa-pause'
-                : 'fa-solid fa-play';
+    function renderModos() {
+        ui.aleatorio.classList.toggle("ativo", estado.aleatorio);
+        ui.aleatorio.setAttribute("aria-pressed", String(estado.aleatorio));
+        ui.repetir.classList.toggle("ativo", estado.repetir);
+        ui.repetir.setAttribute("aria-pressed", String(estado.repetir));
+    }
+
+    // os botões de play da página mostram ⏸ / carregando só se forem da faixa (ou da fila) que está tocando
+    function atualizarBotoesDaPagina() {
+        const f = faixaAtual();
+        const chave = f ? chaveDe(f) : null;
+
+        document.querySelectorAll(SELETOR_BOTAO).forEach((botao) => {
+            const esse = botao.dataset.filaDe
+                ? botao.dataset.filaDe === estado.origem
+                : chaveDe(faixaDoBotao(botao)) === chave;
+
+            const icone = botao.querySelector("i");
+            const texto = botao.querySelector("span");
+            const carregando = esse && estado.carregando;
+            const tocando = esse && estado.tocando && !carregando;
+
+            if (icone) {
+                icone.className = carregando ? "fa-solid fa-spinner fa-spin"
+                    : tocando ? "fa-solid fa-pause"
+                    : "fa-solid fa-play";
+            }
+
+            // guarda o texto original ("Ouvir agora") para devolver depois.
+            // Só em botão com ícone: nos cards de humor o "Alegre" continua "Alegre", o card só fica destacado
+            if (texto && icone) {
+                texto.dataset.original ??= texto.textContent;
+                texto.textContent = carregando ? "Carregando..." : tocando ? "Pausar" : texto.dataset.original;
+            }
+
+            botao.classList.toggle("tocando", tocando || carregando);
+            botao.setAttribute("aria-pressed", String(tocando));
+        });
+    }
+
+    // =====================================================
+    // NAVEGAÇÃO ENTRE FAIXAS
+    // =====================================================
+    function irPara(indice, tocar = true, posicao = 0) {
+        if (fonteAtual && estado.carregada) motor().parar(); // para a faixa anterior (de qualquer fonte)
+
+        estado.atual = indice;
+        fonteAtual = fonteDe(faixaAtual());
+        estado.posicao = posicao;
+        estado.duracao = 0;
+        estado.tocando = false;
+        estado.carregando = false;
+        estado.carregada = false;
+
+        criarBarra();
+        renderFaixa();
+        renderPlay();
+        renderProgresso();
+        salvar();
+
+        if (tocar) tocarAtual();
+    }
+
+    // entrega a faixa ao motor só na hora de tocar (assim o Spotify não carrega à toa ao trocar de página)
+    function tocarAtual() {
+        if (!estado.carregada) {
+            motor().volume(estado.volume);
+            motor().carregar(faixaAtual(), estado.posicao);
+            estado.carregada = true;
+        }
+        motor().tocar();
+    }
+
+    function proximoIndice() {
+        const n = estado.fila.length;
+        if (estado.aleatorio && n > 1) {
+            let i;
+            do { i = Math.floor(Math.random() * n); } while (i === estado.atual);
+            return i;
+        }
+        return (estado.atual + 1) % n;
+    }
+
+    function terminouFaixa() {
+        const ultima = estado.atual === estado.fila.length - 1;
+        if (!estado.aleatorio && ultima && !estado.repetir) irPara(0, false); // fim da fila: volta ao início, parado
+        else irPara(proximoIndice());
+    }
+
+    function alternarPlay() {
+        if (estado.carregando) return;
+        if (estado.tocando) motor().pausar();
+        else tocarAtual();
+    }
+
+    function mudarVolume(v) {
+        estado.volume = v;
+        pintarBarra(ui.volume, v, 100);
+        ui.iconeVolume.className = v === 0 ? "fa-solid fa-volume-xmark"
+            : v < 50 ? "fa-solid fa-volume-low"
+            : "fa-solid fa-volume-high";
+        if (fonteAtual) motor().volume(v);
+    }
+
+    // fecha o player: para a música, some com a barra e esquece a fila
+    function fecharPlayer() {
+        if (fonteAtual && estado.carregada) motor().parar();
+        fecharTela();
+        ui.barra.remove();
+        ui.tela.remove();
+        ui = null;
+        fonteAtual = null;
+        estado.fila = [];
+        estado.origem = null;
+        estado.tocando = false;
+        estado.carregando = false;
+        document.body.classList.remove("com-player");
+        sessionStorage.removeItem(CHAVE_SESSAO);
+        atualizarBotoesDaPagina();
+    }
+
+    // =====================================================
+    // TELA DE REPRODUÇÃO (capa grande, vinda de pages/reproducao)
+    // É uma camada por cima da página, e não outra página, para a música não parar.
+    // =====================================================
+    function abrirTela() {
+        ui.tela.hidden = false;
+        document.body.classList.add("reproducao-aberta");
+        ui.telaFechar.focus();
+    }
+
+    function fecharTela() {
+        if (!ui || ui.tela.hidden) return;
+        ui.tela.hidden = true;
+        document.body.classList.remove("reproducao-aberta");
+        ui.abrir.focus();
+    }
+
+    // =====================================================
+    // EVENTOS
+    // =====================================================
+    function ligarEventosDaBarra() {
+        ui.play.addEventListener("click", alternarPlay);
+        ui.proxima.addEventListener("click", () => irPara(proximoIndice(), estado.tocando));
+
+        ui.anterior.addEventListener("click", () => {
+            // passou de 3 s (ou é a primeira): volta ao início da mesma faixa
+            if (estado.posicao > 3 || estado.atual === 0) motor().buscar(0);
+            else irPara(estado.atual - 1, estado.tocando);
+        });
+
+        ui.voltar.addEventListener("click", () => motor().buscar(Math.max(0, estado.posicao - 5)));
+        ui.avancar.addEventListener("click", () => {
+            if (estado.duracao && estado.posicao + 5 >= estado.duracao) terminouFaixa();
+            else motor().buscar(estado.posicao + 5);
+        });
+
+        ui.aleatorio.addEventListener("click", () => { estado.aleatorio = !estado.aleatorio; renderModos(); salvar(); });
+        ui.repetir.addEventListener("click", () => { estado.repetir = !estado.repetir; renderModos(); salvar(); });
+
+        // barra: enquanto arrasta só mostra o tempo; ao soltar, busca de verdade
+        ui.progresso.addEventListener("input", () => {
+            arrastando = true;
+            const v = Number(ui.progresso.value);
+            ui.tempoAtual.textContent = formatar(v);
+            pintarBarra(ui.progresso, v, Number(ui.progresso.max));
+        });
+        ui.progresso.addEventListener("change", () => {
+            arrastando = false;
+            motor().buscar(Number(ui.progresso.value));
+        });
+
+        ui.volume.addEventListener("input", () => mudarVolume(Number(ui.volume.value)));
+
+        ui.abrir.addEventListener("click", abrirTela);
+        ui.telaFechar.addEventListener("click", fecharTela);
+        ui.fechar.addEventListener("click", fecharPlayer);
+    }
+
+    // clique em qualquer botão de play da página
+    document.addEventListener("click", (evento) => {
+        // botão de formulário dentro da linha (o "+" de adicionar à playlist) não é play: deixa o formulário enviar
+        if (evento.target.closest("form")) return;
+
+        // clicar em qualquer parte da linha de uma lista (Top 10, busca) também toca, não só no ▶
+        const botao = evento.target.closest(SELETOR_BOTAO)
+            ?? evento.target.closest(".top-item")?.querySelector(SELETOR_BOTAO);
+        if (!botao) return;
+
+        evento.preventDefault();
+
+        // play grande: toca a fila inteira do elemento apontado (ou pausa/continua se já for ela)
+        if (botao.dataset.filaDe) {
+            if (estado.origem === botao.dataset.filaDe && ui) return alternarPlay();
+
+            const container = document.querySelector(botao.dataset.filaDe);
+            const botoes = container ? botoesDaFila(container) : [];
+            if (botoes.length === 0) return;
+
+            estado.fila = botoes.map(faixaDoBotao);
+            estado.origem = botao.dataset.filaDe;
+            irPara(estado.aleatorio ? Math.floor(Math.random() * botoes.length) : 0);
+            return;
         }
 
-        // guarda o texto original ("Ouvir agora") pra devolver depois.
-        // Só em botão com ícone: nos cards de humor o "Alegre" continua "Alegre", o card só fica destacado
-        if (texto && icone) {
-            texto.dataset.original ??= texto.textContent;
-            texto.textContent = esse && carregando ? 'Carregando...'
-                : esse && tocando ? 'Pausar'
-                : texto.dataset.original;
+        // mesma faixa que já está no player: só pausa ou continua
+        const faixa = faixaDoBotao(botao);
+        if (ui && faixaAtual() && chaveDe(faixa) === chaveDe(faixaAtual())) {
+            alternarPlay();
+            return;
         }
 
-        botao.classList.toggle('tocando', esse && (tocando || carregando));
-        botao.setAttribute('aria-pressed', esse && tocando);
+        // faixa dentro de uma lista (data-fila): a fila vira a lista toda, começando nela
+        const container = botao.closest("[data-fila]");
+        if (container) {
+            const botoes = botoesDaFila(container);
+            estado.fila = botoes.map(faixaDoBotao);
+            estado.origem = container.id ? `#${container.id}` : null;
+            irPara(botoes.indexOf(botao));
+        } else {
+            estado.fila = [faixa];
+            estado.origem = null;
+            irPara(0);
+        }
     });
-}
 
-document.addEventListener('click', evento => {
-    // botão de formulário dentro da linha (o "+" de adicionar à playlist) não é play: deixa o formulário enviar
-    if (evento.target.closest('form')) return;
+    // atalhos: espaço = play/pause, setas = ±5 s, Esc fecha a tela de reprodução
+    document.addEventListener("keydown", (e) => {
+        if (!ui) return;
+        if (e.key === "Escape") return fecharTela();
+        if (e.target.closest("input, button, a, textarea, select, [contenteditable]")) return;
+        if (e.code === "Space") { e.preventDefault(); alternarPlay(); }
+        if (e.code === "ArrowLeft") ui.voltar.click();
+        if (e.code === "ArrowRight") ui.avancar.click();
+    });
 
-    // clicar em qualquer parte da linha de uma lista (Top 10, busca) também toca, não só no ▶
-    const botao = evento.target.closest('[data-tocar]') ?? evento.target.closest('.top-item')?.querySelector('[data-tocar]');
-    if (!botao) return;
+    // =====================================================
+    // TROCA DE PÁGINA
+    // O site recarrega a cada página, então a música para. Guardamos fila e posição
+    // na sessão para a barra voltar no mesmo ponto (pausada: o navegador bloqueia autoplay).
+    // =====================================================
+    function salvar() {
+        if (!estado.fila.length) return;
+        const { fila, atual, origem, posicao, aleatorio, repetir, volume } = estado;
+        sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ fila, atual, origem, posicao, aleatorio, repetir, volume }));
+    }
 
-    evento.preventDefault();
-    alternar(botao);
-});
+    window.addEventListener("pagehide", salvar);
+
+    function restaurar() {
+        try {
+            const salvo = JSON.parse(sessionStorage.getItem(CHAVE_SESSAO));
+            if (!salvo?.fila?.length) return;
+            Object.assign(estado, salvo);
+            // a fila de outra página não tem botões aqui, então o play grande não deve parecer ativo
+            if (!estado.origem || !document.querySelector(estado.origem)) estado.origem = null;
+            irPara(Math.min(salvo.atual, salvo.fila.length - 1), false, salvo.posicao || 0);
+        } catch {
+            sessionStorage.removeItem(CHAVE_SESSAO);
+        }
+    }
+
+    restaurar();
+})();

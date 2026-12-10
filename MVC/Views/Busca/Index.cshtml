@@ -4,6 +4,9 @@
     string? busca = Context.Request.Query["q"];
     var quantidade = (int)ViewData["Quantidade"]!;
 
+    // preenchida quando a busca foi aberta pelo "Adicionar músicas" de uma playlist (BuscaController)
+    var playlist = ViewData["Playlist"] as Playlist;
+
     const string fallbackImage = "/images/user.svg";
 }
 
@@ -16,7 +19,21 @@
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" name="q" value="@busca" placeholder="Ex.: Borderline, Tame Impala">
         <button type="submit" class="btn btn-primario">Buscar</button>
+
+        @* mantém a playlist na próxima busca *@
+        @if (playlist != null)
+        {
+            <input type="hidden" name="playlist" value="@playlist.IdPlaylist">
+        }
     </form>
+
+    @if (playlist != null)
+    {
+        <p class="aviso-playlist">
+            <i class="fa-solid fa-plus"></i> Adicionando à playlist <strong>@playlist.Nome</strong>.
+            <a asp-controller="Playlist" asp-action="Detalhes" asp-route-id="@playlist.IdPlaylist">Voltar para a playlist</a>
+        </p>
+    }
 
     @if (!string.IsNullOrWhiteSpace(busca))
     {
@@ -46,6 +63,23 @@
                         <button type="button" class="top-play" data-tocar="spotify:track:@musica.SpotifyId" data-nome="@musica.Nome" aria-label="Tocar @musica.Nome">
                             <i class="fa-solid fa-play"></i>
                         </button>
+
+                        @if (playlist != null && playlist.PlaylistMusica.Any(pm => pm.IdMusica == musica.IdMusica))
+                        {
+                            <span class="top-adicionada" title="Já está na playlist"><i class="fa-solid fa-check"></i></span>
+                        }
+                        else if (playlist != null)
+                        {
+                            <form asp-controller="Playlist" asp-action="AdicionarMusica" method="post">
+                                <input type="hidden" name="idPlaylist" value="@playlist.IdPlaylist">
+                                <input type="hidden" name="idMusica" value="@musica.IdMusica">
+                                <input type="hidden" name="q" value="@busca">
+                                <input type="hidden" name="quantidade" value="@quantidade">
+                                <button type="submit" class="top-adicionar" aria-label="Adicionar @musica.Nome à playlist" title="Adicionar à playlist">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </form>
+                        }
                     </li>
                 }
             </ol>
@@ -54,7 +88,7 @@
             @if (Model.Count >= quantidade && quantidade < 100)
             {
                 <div class="mostrar-mais">
-                    <a asp-action="Index" asp-route-q="@busca" asp-route-quantidade="@(quantidade + 10)" asp-fragment="musica-@quantidade"
+                    <a asp-action="Index" asp-route-q="@busca" asp-route-quantidade="@(quantidade + 10)" asp-route-playlist="@playlist?.IdPlaylist" asp-fragment="musica-@quantidade"
                         class="btn btn-secundario">Mostrar mais</a>
                 </div>
             }

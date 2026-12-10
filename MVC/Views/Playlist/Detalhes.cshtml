@@ -11,6 +11,7 @@
     // Include(p => p.PlaylistMusica).ThenInclude(pm => pm.IdMusicaNavigation).ThenInclude(m => m.IdAlbumNavigation).ThenInclude(a => a.IdArtista)
     var faixas = Model.PlaylistMusica.OrderBy(pm => pm.DataAdicao).ToList();
     var tempo = TimeSpan.FromSeconds(faixas.Sum(pm => pm.IdMusicaNavigation.Duracao));
+    var primeiraDoSpotify = faixas.Select(pm => pm.IdMusicaNavigation).FirstOrDefault(m => m.SpotifyId != null);
     var duracaoTotal = tempo.TotalHours >= 1 ? $"{(int)tempo.TotalHours} h {tempo.Minutes} min" : $"{tempo.Minutes} min";
 
     // só o dono vê os botões de editar, excluir e remover (o controller também precisa conferir isso)
@@ -65,12 +66,14 @@
             </p>
 
             <div class="acoes">
-                <button type="button" class="btn-play" aria-label="Tocar playlist">
-                    <i class="fa-solid fa-play"></i>
-                </button>
-                <button type="button" class="btn-icone" aria-label="Modo aleatório" title="Modo aleatório">
-                    <i class="fa-solid fa-shuffle"></i>
-                </button>
+                @* a playlist é nossa (não existe no Spotify), então o play grande toca a primeira música *@
+                @if (primeiraDoSpotify != null)
+                {
+                    <button type="button" class="btn-play" aria-label="Tocar playlist"
+                        data-tocar="spotify:track:@primeiraDoSpotify.SpotifyId" data-nome="@primeiraDoSpotify.Nome">
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                }
 
                 @if (ehDono)
                 {
@@ -78,7 +81,8 @@
                         <i class="fa-solid fa-pen"></i> Editar
                     </a>
 
-                    <form asp-controller="Playlist" asp-action="Excluir" asp-route-id="@Model.IdPlaylist" method="post">
+                    <form asp-controller="Playlist" asp-action="Excluir" asp-route-id="@Model.IdPlaylist" method="post"
+                        onsubmit="return confirm('Deseja realmente excluir esta playlist?')">
                         <button type="submit" class="btn-icone btn-excluir" aria-label="Excluir playlist" title="Excluir playlist">
                             <i class="fa-regular fa-trash-can"></i>
                         </button>
@@ -106,7 +110,7 @@
 
                 @if (ehDono)
                 {
-                    <a asp-controller="Busca" asp-action="Index" class="btn btn-primario btn-acao">
+                    <a asp-controller="Busca" asp-action="Index" asp-route-playlist="@Model.IdPlaylist" class="btn btn-primario btn-acao">
                         <i class="fa-solid fa-plus"></i> Adicionar músicas
                     </a>
                 }
@@ -134,7 +138,7 @@
                         <tr>
                             <td class="col-numero">
                                 <span class="numero">@(i + 1)</span>
-                                <button type="button" class="faixa-play" aria-label="Tocar @musica.Nome"><i class="fa-solid fa-play"></i></button>
+                                <button type="button" class="faixa-play" data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-nome="@musica.Nome" aria-label="Tocar @musica.Nome"><i class="fa-solid fa-play"></i></button>
                             </td>
                             <td>
                                 <div class="faixa">

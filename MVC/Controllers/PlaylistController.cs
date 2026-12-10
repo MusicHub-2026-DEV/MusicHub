@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusicHub.Data;
 using MusicHub.Models;
+using MusicHub.Services;
+using MusicHub.ViewModels;
 
 namespace MusicHub.Controllers;
 
@@ -12,11 +14,19 @@ namespace MusicHub.Controllers;
 [Authorize]
 public class PlaylistController : Controller
 {
-    private readonly AppDbContext _context;
+    // capa da playlist: mesmos formatos aceitos na foto do usuário (LoginController) e no máximo 5 MB
+    private static readonly string[] ExtensoesCapa = { ".jpg", ".jpeg", ".png", ".webp" };
+    private const long TamanhoMaxCapa = 5 * 1024 * 1024;
 
-    public PlaylistController(AppDbContext context)
+    private readonly AppDbContext _context;
+    private readonly CatalogoService _catalogo;
+    private readonly IWebHostEnvironment _env;
+
+    public PlaylistController(AppDbContext context, CatalogoService catalogo, IWebHostEnvironment env)
     {
         _context = context;
+        _catalogo = catalogo;
+        _env = env;
     }
 
     // o id do usuário logado foi guardado no login (ClaimTypes.NameIdentifier, na LoginController)
@@ -52,6 +62,135 @@ public class PlaylistController : Controller
 
         return View(playlist);
     }
+
+    // GET /Playlist/Criar → tela de nova playlist (as músicas são buscadas pelo JS em BuscarMusicas)
+    [HttpGet]
+    public IActionResult Criar()
+    {
+        return View(new CriarPlaylistViewModel());
+    }
+
+    // POST /Playlist/Criar → o formulário vem em multipart/form-data por causa da capa
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Criar(CriarPlaylistViewModel model)
+    {
+        model.Nome = model.Nome?.Trim() ?? string.Empty;
+        model.Descricao = string.IsNullOrWhiteSpace(model.Descricao) ? null : model.Descricao.Trim();
+
+        // espaços em branco passam no [Required] do model binding, então confere de novo depois do Trim
+        if (model.Nome.Length == 0)
+        {
+            ModelState.AddModelError(nameof(model.Nome), "Dê um nome para a sua playlist.");
+        }
+
+        string? extensaoCapa = null;
+        if (model.Capa != null)
+        {
+            extensaoCapa = Path.GetExtension(model.Capa.FileName).ToLowerInvariant();
+
+            if (!ExtensoesCapa.Contains(extensaoCapa) || !model.Capa.ContentType.StartsWith("image/"))
+            {
+                ModelState.AddModelError(nameof(model.Capa), "Use uma imagem PNG, JPG ou WEBP.");
+            }
+            else if (model.Capa.Length > TamanhoMaxCapa)
+            {
+                ModelState.AddModelError(nameof(model.Capa), "A imagem deve ter no máximo 5 MB.");
+            }
+        }
+
+        // só entram músicas que existem e aparecem no site; ids repetidos ou inventados são ignorados
+        var musicas = await MusicasPorIdAsync(model.Musicas);
+
+        if (!ModelState.IsValid)
+        {
+            // o navegador não deixa devolver o arquivo da capa, então o usuário escolhe de novo
+            model.MusicasSelecionadas = musicas;
+            return View(model);
+        }
+
+        var playlist = new Playlist
+        {
+            IdUsuario = IdUsuarioLogado,
+            Nome = model.Nome,
+            Descricao = model.Descricao,
+            Publico = model.Publico,
+        };
+
+        if (model.Capa != null)
+        {
+            var pasta = Path.Combine(_env.WebRootPath, "images", "playlists");
+            Directory.CreateDirectory(pasta);
+
+            // nome aleatório: nunca usa o nome que veio do usuário no caminho do arquivo
+            var nomeArquivo = Guid.NewGuid() + extensaoCapa;
+
+            using (var stream = new FileStream(Path.Combine(pasta, nomeArquivo), FileMode.Create))
+            {
+                await model.Capa.CopyToAsync(stream);
+            }
+
+            playlist.CaminhoFoto = "/images/playlists/" + nomeArquivo;
+        }
+
+        // A tela da playlist ordena pela DataAdicao, que no banco só guarda segundos (DATETIME2(0)).
+        // Somando 1 segundo por música, a ordem em que o usuário adicionou fica guardada.
+        var agora = DateTime.Now;
+        for (var i = 0; i < musicas.Count; i++)
+        {
+            playlist.PlaylistMusica.Add(new PlaylistMusica { IdMusica = musicas[i].Id, DataAdicao = agora.AddSeconds(i) });
+        }
+
+        _context.Playlist.Add(playlist);
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Detalhes), new { id = playlist.IdPlaylist });
+    }
+
+    // GET /Playlist/BuscarMusicas?q=... → JSON usado pela lista "Adicionar músicas" do Criar.
+    // Sem texto: as mais curtidas, pra tela não começar vazia.
+    [HttpGet]
+    public async Task<IActionResult> BuscarMusicas(string? q)
+    {
+        q = q?.Trim();
+
+        var musicas = string.IsNullOrEmpty(q)
+            ? await _catalogo.MaisCurtidasAsync(20)
+            : await _catalogo.BuscarMusicasAsync(q, 20);
+
+        return Json(musicas.Select(ParaResumo));
+    }
+
+    // Busca as músicas pelos ids, sem repetir e na mesma ordem dos ids.
+    // Mesmo filtro do CatalogoService: música e álbum não excluídos e álbum já lançado.
+    private async Task<List<MusicaResumo>> MusicasPorIdAsync(List<int> ids)
+    {
+        ids = ids.Distinct().ToList();
+        if (ids.Count == 0) return new List<MusicaResumo>();
+
+        var encontradas = await _context.Musica
+            .AsNoTracking()
+            .Include(m => m.IdAlbumNavigation)
+            .ThenInclude(a => a.IdArtista)
+            .Where(m => ids.Contains(m.IdMusica) && !m.Excluido && m.IdAlbumNavigation.Lancado && !m.IdAlbumNavigation.Excluido)
+            .ToListAsync();
+
+        return ids
+            .Select(id => encontradas.FirstOrDefault(m => m.IdMusica == id))
+            .Where(m => m != null)
+            .Select(m => ParaResumo(m!))
+            .ToList();
+    }
+
+    private static MusicaResumo ParaResumo(Musica m) => new()
+    {
+        Id = m.IdMusica,
+        Nome = m.Nome,
+        Artistas = m.IdAlbumNavigation.NomesArtistas,
+        Capa = m.IdAlbumNavigation.CaminhoCapa,
+        Duracao = m.Duracao,
+        Explicito = m.Explicito,
+    };
 
     // POST /Playlist/Excluir/5 → não apaga do banco, só marca como excluída (igual artista e usuário)
     [HttpPost]

@@ -1,0 +1,167 @@
+@model MusicHub.ViewModels.CriarPlaylistViewModel
+@{
+    ViewData["Title"] = "Criar playlist";
+    ViewData["ActiveMenu"] = "Playlists";
+
+    // erro da capa vindo do controller (formato ou tamanho); o JS também confere antes de enviar
+    var erroCapa = ViewData.ModelState[nameof(Model.Capa)]?.Errors.FirstOrDefault()?.ErrorMessage;
+    var erroNome = ViewData.ModelState[nameof(Model.Nome)]?.Errors.Count > 0;
+}
+
+@section Styles {
+    @* reaproveita hero, tabela de faixas, etiqueta, meta etc. da tela da playlist *@
+    <link rel="stylesheet" href="~/css/playlistView.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/criarPlaylist.css" asp-append-version="true" />
+}
+
+<form asp-controller="Playlist" asp-action="Criar" method="post" enctype="multipart/form-data" id="formPlaylist"
+    data-url-busca="@Url.Action("BuscarMusicas", "Playlist")">
+
+    @* ================= HERO: capa + dados da playlist ================= *@
+    <section class="hero">
+        <div class="fundo" aria-hidden="true">
+            <img src="" alt="" class="fundo-capa" id="fundoCapa" hidden>
+            <span class="bola b1"></span>
+            <span class="bola b2"></span>
+        </div>
+
+        <div class="container hero-conteudo">
+            <div class="capa-bloco">
+                <button type="button" class="capa capa-botao" id="btnCapa" aria-label="Alterar foto de capa">
+                    <img id="capaImg" alt="Capa da playlist" hidden>
+                    <span class="capa-vazia" id="capaVazia"><i class="fa-solid fa-music"></i></span>
+                    <span class="capa-overlay">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Alterar foto</span>
+                    </span>
+                </button>
+                <input type="file" asp-for="Capa" id="inputCapa" accept="image/png, image/jpeg, image/webp" hidden>
+
+                <button type="button" class="remover-capa" id="btnRemoverCapa" hidden>
+                    <i class="fa-regular fa-trash-can"></i> Remover foto
+                </button>
+                <p class="erro" id="erroCapa" role="alert" hidden="@(erroCapa == null)">@erroCapa</p>
+            </div>
+
+            <div class="hero-texto">
+                <a asp-controller="Playlist" asp-action="Index" class="voltar">
+                    <i class="fa-solid fa-arrow-left"></i> Minhas playlists
+                </a>
+
+                <span class="etiqueta"><i class="fa-solid fa-plus"></i> Nova playlist</span>
+
+                <div class="campo">
+                    <input type="text" asp-for="Nome" class="campo-nome @(erroNome ? "invalido" : null)" id="nomePlaylist"
+                        placeholder="Nome da playlist" maxlength="60" aria-label="Nome da playlist" autocomplete="off">
+                    <span class="contador" id="contNome">0/60</span>
+                </div>
+                <span asp-validation-for="Nome" class="erro"></span>
+
+                <div class="campo">
+                    <input type="text" asp-for="Descricao" class="campo-descricao" id="descPlaylist"
+                        placeholder="Adicione uma descrição (opcional)" maxlength="150"
+                        aria-label="Descrição da playlist" autocomplete="off">
+                    <span class="contador" id="contDesc">0/150</span>
+                </div>
+                <span asp-validation-for="Descricao" class="erro"></span>
+
+                <p class="meta">
+                    <span class="avatar"><i class="fa-solid fa-user"></i></span>
+                    <strong>Você</strong>
+                    <span id="metaQtd">0 músicas</span>
+                    <span id="metaMin">0 min</span>
+                </p>
+
+                <fieldset class="visibilidade">
+                    <legend class="sr-only">Visibilidade da playlist</legend>
+                    <label class="opcao">
+                        <input type="radio" asp-for="Publico" value="false">
+                        <span><i class="fa-solid fa-lock"></i> Privada</span>
+                    </label>
+                    <label class="opcao">
+                        <input type="radio" asp-for="Publico" value="true">
+                        <span><i class="fa-solid fa-earth-americas"></i> Pública</span>
+                    </label>
+                </fieldset>
+
+                <div class="acoes">
+                    <button type="submit" class="btn btn-primario btn-acao" id="btnSalvar">
+                        <i class="fa-solid fa-check"></i> <span>Salvar playlist</span>
+                    </button>
+                    <a asp-controller="Playlist" asp-action="Index" class="btn btn-secundario btn-acao">Cancelar</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="container">
+        @* ================= MÚSICAS DA PLAYLIST ================= *@
+        <section class="secao">
+            <div class="barra-ferramentas">
+                <h2>Músicas da playlist</h2>
+            </div>
+
+            <div class="tabela-container">
+                <table class="tabela-musicas">
+                    <thead>
+                        <tr>
+                            <th class="col-numero">#</th>
+                            <th>Título</th>
+                            <th class="col-duracao"><i class="fa-regular fa-clock" aria-label="Duração"></i></th>
+                            <th class="col-acoes"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaPlaylist"></tbody>
+                </table>
+
+                <div class="vazio" id="vazioPlaylist">
+                    <i class="fa-solid fa-compact-disc"></i>
+                    <h3>Sua playlist está vazia</h3>
+                    <p>Adicione músicas na lista abaixo.</p>
+                </div>
+            </div>
+
+            @* o JS cria aqui um <input type="hidden" name="Musicas"> por música, na ordem da playlist *@
+            <div id="inputsMusicas" hidden></div>
+        </section>
+
+        @* ================= ADICIONAR MÚSICAS ================= *@
+        <section class="secao">
+            <div class="barra-ferramentas">
+                <h2>Adicionar músicas</h2>
+
+                <div class="ferramentas">
+                    <div class="busca busca-faixas">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m21 21-4.34-4.34" />
+                            <circle cx="11" cy="11" r="8" />
+                        </svg>
+                        @* sem name: a busca não vai junto no formulário *@
+                        <input type="search" id="buscaMusica" placeholder="Buscar músicas ou artistas"
+                            aria-label="Buscar músicas para adicionar" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <div class="tabela-container">
+                <table class="tabela-musicas">
+                    <tbody id="listaBusca"></tbody>
+                </table>
+
+                <div class="vazio" id="vazioBusca" hidden>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <h3 id="vazioBuscaTitulo">Nenhuma música encontrada</h3>
+                    <p id="vazioBuscaTexto">Tente buscar por outro nome ou artista.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</form>
+
+@* músicas que já estavam escolhidas quando o formulário voltou com erro *@
+<script type="application/json" id="musicasIniciais">@Json.Serialize(Model.MusicasSelecionadas)</script>
+
+@section Scripts {
+    <script src="~/js/criarPlaylist.js" asp-append-version="true"></script>
+}

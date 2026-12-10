@@ -99,7 +99,14 @@
         </div>
     </footer>
 
+    @* player provisório do Spotify (fica fora da tela); os botões com data-tocar controlam ele pelo player.js *@
+    <div class="player-escondido" aria-hidden="true"><div id="player-spotify"></div></div>
+
+    @* toast do Diogo, global: qualquer JS chama mostrarToast("mensagem") (fica no site.js). O role="status" faz o leitor de tela anunciar *@
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/player.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

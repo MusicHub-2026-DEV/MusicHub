@@ -77,6 +77,31 @@ public class CatalogoService
             .FirstOrDefaultAsync(a => a.IdAlbum == id && !a.Excluido);
     }
 
+    // Tela do álbum, "Mais de [artista]": outros álbuns de qualquer um dos artistas deste, mais novos primeiro
+    public async Task<List<Album>> MaisDoArtistaAsync(Album album, int quantidade)
+    {
+        var artistas = album.IdArtista.Select(a => a.IdArtista).ToList();
+
+        return await Albuns()
+            .Where(a => a.IdAlbum != album.IdAlbum && a.IdArtista.Any(ar => artistas.Contains(ar.IdArtista)))
+            .OrderByDescending(a => a.DataLancamento)
+            .Take(quantidade)
+            .ToListAsync();
+    }
+
+    // Tela do álbum, "Relacionados": mesmo gênero, de outros artistas (os do artista já estão no "Mais de"), mais curtidos primeiro
+    public async Task<List<Album>> RelacionadosAsync(Album album, int quantidade)
+    {
+        var artistas = album.IdArtista.Select(a => a.IdArtista).ToList();
+
+        return await Albuns()
+            .Where(a => a.IdGenero == album.IdGenero && !a.IdArtista.Any(ar => artistas.Contains(ar.IdArtista)))
+            .OrderByDescending(a => a.IdUsuario.Count)
+            .ThenByDescending(a => a.DataLancamento)
+            .Take(quantidade)
+            .ToListAsync();
+    }
+
     // Busca pelo nome da música, do álbum ou do artista. quantidade: 10, 20, 30... (botão "Mostrar mais")
     public async Task<List<Musica>> BuscarMusicasAsync(string busca, int quantidade = 10)
     {

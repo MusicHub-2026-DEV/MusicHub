@@ -27,9 +27,13 @@
 <main class="container">
     <section class="artist-intro">
         <div class="artist-actions">
-            <button type="button" class="btn btn-primario">
-                <i class="fa-solid fa-play"></i> Ouvir
-            </button>
+            @* toca o artista no Spotify; artista criado só no banco ainda não tem o que tocar *@
+            @if (Model.Artist.SpotifyId != null)
+            {
+                <button type="button" class="btn btn-primario" data-tocar="spotify:artist:@Model.Artist.SpotifyId" data-nome="@Model.Artist.Nome">
+                    <i class="fa-solid fa-play"></i> <span>Ouvir</span>
+                </button>
+            }
             <button type="button" class="btn btn-secundario btn-follow" aria-pressed="false">
                 <i class="fa-solid fa-plus"></i> <span>Seguir</span>
             </button>

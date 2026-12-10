@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MusicHub.Data;
 using MusicHub.Models;
+using MusicHub.Services;
 using MusicHub.Services.Spotify;
 
 // O TraversePath faz com que o Env seja procurado tanto aqui na pasta do /MVC mas se não encontrar ele procura nas outras também até encontrar.
@@ -32,7 +33,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 
+// O Spotify só é usado no admin, em "Importar do Spotify"
 builder.Services.AddHttpClient<SpotifyService>();
+
+// A CatalogoService é a que as telas usam: lê o catálogo só do banco
+builder.Services.AddScoped<CatalogoService>();
 
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 

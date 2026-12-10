@@ -8,7 +8,7 @@ public class ArtistaViewModel
 
     public int Followers { get; set; }
 
-    // Foto final exibida na tela (banco ou Spotify, conforme a regra do controller)
+    // Foto exibida na tela (a CaminhoFoto do artista)
     public string? Foto { get; set; }
 
     public List<Musica> TopTracks { get; set; } = new();

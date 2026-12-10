@@ -1,14 +1,20 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using MusicHub.ViewModels;
+using MusicHub.Models;
 
 namespace MusicHub.Services.Spotify;
 
+// Única classe que conversa com o Spotify. Ela devolve Artista, Album e Musica (os mesmos models do banco),
+// só que sem salvar: o Id fica 0 e o SpotifyId vem preenchido. Quem salva é o "Importar do Spotify" do admin
+// (ImportarAdminController). As telas do site NÃO usam esta classe: elas leem do banco pela CatalogoService.
 public class SpotifyService
 {
     private static string? _token;
     private static DateTime _expiesIn;
+
+    // até quando o Spotify mandou a gente esperar depois de um 429 (static: vale pro site todo, igual o token)
+    private static DateTime _bloqueadoAte;
 
     // Isso converte a API pra que por exemplo: um campo do json que viria como acess_token vira AcessToken igual do SpotifyDtos
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -56,43 +62,111 @@ public class SpotifyService
         return _token;
     }
 
-    // Retorna null se o artista não existir no Spotify (ex.: SpotifyId errado no cadastro)
-    public async Task<SpotifyArtistDetail?> GetArtistAsync(string spotifyId)
+    private async Task<T?> GetAsync<T>(string caminho)
     {
-        var token = await GetTokenAsync();
-        var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.spotify.com/v1/artists/{Uri.EscapeDataString(spotifyId)}");
+        // depois de um 429 o Spotify diz quanto tempo esperar; tentar antes disso só aumenta o bloqueio,
+        // então nem chamamos (a tela de importação mostra essa mensagem pro admin)
+        if (DateTime.UtcNow < _bloqueadoAte)
+            throw new HttpRequestException($"Spotify bloqueado por excesso de requisições até {_bloqueadoAte:HH:mm} (UTC)");
 
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.spotify.com/v1/{caminho}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await GetTokenAsync());
 
         var response = await _http.SendAsync(request);
 
-        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return default;
+
+        // 429 = "Too Many Requests": o header Retry-After diz quantos segundos ficar sem chamar
+        if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+            _bloqueadoAte = DateTime.UtcNow + (response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(30));
 
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<SpotifyArtistDetail>(JsonOptions);
+        return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
     }
 
-    public async Task<List<MusicaViewModel>> SearchTracksAsync(string query)
+    // Custa 1 da cota por busca (10 resultados, o máximo que o Spotify deixa no nosso modo)
+    public async Task<List<Musica>> SearchTracksAsync(string busca)
     {
-        var token = await GetTokenAsync();
-        var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.spotify.com/v1/search?type=track&limit=10&q={Uri.EscapeDataString(query)}");
+        var resposta = await GetAsync<SpotifySearchResponse>($"search?type=track&limit=10&q={Uri.EscapeDataString(busca)}");
 
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        
-        var response = await _http.SendAsync(request);
+        return resposta?.Tracks?.Items.Select(t => ParaMusica(t)).ToList() ?? new();
+    }
 
-        response.EnsureSuccessStatusCode();
+    // Só para pegar a foto dos artistas. Atenção: aqui o Spotify cobra 1 da cota POR ARTISTA, não por chamada
+    public async Task<List<Artista>> GetArtistsAsync(IEnumerable<string> ids)
+    {
+        var artistas = new List<Artista>();
 
-        var searchResponse = await response.Content.ReadFromJsonAsync<SpotifySearchResponse>(JsonOptions);
-
-        return searchResponse!.Tracks.Items.Select(t => new MusicaViewModel
+        foreach (var grupo in ids.Distinct().Chunk(20))
         {
-            Name = t.Name,
-            Artist = string.Join(", ", t.Artists.Select(a => a.Name)),
-            Cover = t.Album.Images.FirstOrDefault()?.Url,
-            DurationMs = t.DurationMs,
-            SpotifyUri = t.Uri
-        }).ToList();
+            var resposta = await GetAsync<SpotifyArtistsResponse>($"artists?ids={string.Join(",", grupo)}");
+            artistas.AddRange(resposta?.Artists.Where(a => a != null).Select(a => ParaArtista(a!)) ?? []);
+        }
+
+        return artistas;
+    }
+
+    // Custa 1 da cota e já vem com as músicas do álbum
+    public async Task<Album?> GetAlbumAsync(string spotifyId)
+    {
+        var resposta = await GetAsync<SpotifyAlbum>($"albums/{Uri.EscapeDataString(spotifyId)}");
+
+        return resposta == null ? null : ParaAlbum(resposta);
+    }
+
+    private static Artista ParaArtista(SpotifyArtist a) => new()
+    {
+        Nome = a.Name,
+        SpotifyId = a.Id,
+        CaminhoFoto = a.Images.FirstOrDefault()?.Url
+    };
+
+    private static Album ParaAlbum(SpotifyAlbum a)
+    {
+        var album = new Album
+        {
+            Nome = a.Name,
+            SpotifyId = a.Id,
+            CaminhoCapa = a.Images.FirstOrDefault()?.Url,
+            DataLancamento = ParaData(a.ReleaseDate),
+            Lancado = true,
+
+            Tipo = a.AlbumType switch
+            {
+                "single" => "Single",
+                "compilation" => "Coletanea",
+                _ => "Album"
+            },
+
+            IdArtista = a.Artists.Select(ParaArtista).ToList()
+        };
+        album.Musica = a.Tracks?.Items.Select(t => ParaMusica(t, album)).ToList() ?? new();
+
+        return album;
+    }
+
+    private static Musica ParaMusica(SpotifyTrack t, Album? album = null) => new()
+    {
+        Nome = t.Name,
+        SpotifyId = t.Id,
+        NumeroFaixa = t.TrackNumber,
+        Duracao = t.DurationMs / 1000,
+        Explicito = t.Explicit,
+        IdAlbumNavigation = album ?? (t.Album != null ? ParaAlbum(t.Album) : new Album { Nome = "" })
+    };
+
+    private static DateOnly? ParaData(string? data)
+    {
+        if (data == null) return null;
+
+        var completa = data.Length switch
+        {
+            4 => data + "-01-01",
+            7 => data + "-01",
+            _ => data
+        };
+
+        return DateOnly.TryParse(completa, out var resultado) ? resultado : null;
     }
 }

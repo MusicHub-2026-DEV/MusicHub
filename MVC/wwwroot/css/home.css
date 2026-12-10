@@ -535,3 +535,51 @@ body {
         flex: 1 1 calc(50% - 6px);
     }
 }
+
+/* o ▶ do Top 10 virou botão: tira o visual padrão de botão do navegador */
+button.top-play {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: inherit;
+}
+
+/* a música que está tocando fica com o ⏸ sempre visível, não só no hover */
+.top-play.tocando {
+    opacity: 1;
+}
+
+/* os cards de humor viraram botão (tocam uma playlist): tira o visual padrão de botão */
+button.vibe {
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* humor que está tocando: borda roxa e foto acesa */
+.vibe.tocando {
+    outline: 2px solid var(--roxo-hover);
+}
+
+.vibe.tocando img {
+    filter: brightness(0.85);
+}
+
+/* busca: a mesma lista do Top 10, mas numa coluna só (a quantidade muda com o "Mostrar mais") */
+.lista-busca {
+    grid-template-rows: none;
+    grid-auto-flow: row;
+}
+
+.top-duracao {
+    font-size: 0.85em;
+    color: var(--texto-fraco);
+}
+
+/* linha da música que está tocando fica destacada */
+.top-item:has(.tocando) {
+    background-color: var(--superficie);
+}

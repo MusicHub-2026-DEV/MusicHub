@@ -59,6 +59,10 @@
                         <span class="nav-icone"><i class="fa-solid fa-list-music"></i></span>
                         <span class="nav-texto">Playlists</span>
                     </a>
+                    <a asp-controller="ImportarAdmin" asp-action="Index" class="@(activeMenu == "Importar" ? "ativo" : null)">
+                        <span class="nav-icone"><i class="fa-brands fa-spotify"></i></span>
+                        <span class="nav-texto">Importar do Spotify</span>
+                    </a>
                 </nav>
             </div>
 

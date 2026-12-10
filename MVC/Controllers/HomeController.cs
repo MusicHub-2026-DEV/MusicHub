@@ -1,42 +1,30 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MusicHub.Data;
-using MusicHub.Models;
+using MusicHub.Services;
 using MusicHub.ViewModels;
 
 namespace MusicHub.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly CatalogoService _catalogo;
 
-    public HomeController(AppDbContext context)
+    public HomeController(CatalogoService catalogo)
     {
-        _context = context;
+        _catalogo = catalogo;
     }
 
     public async Task<IActionResult> Index()
     {
-        var albums = _context.Album
-            .AsNoTracking()
-            .Include(a => a.IdArtistaNavigation)
-            .Where(a => a.Lancado && !a.Excluido);
-
         var model = new HomeViewModel
         {
-            TopTracks = await _context.Musica
-                .AsNoTracking()
-                .Include(m => m.IdAlbumNavigation)
-                .ThenInclude(a => a.IdArtistaNavigation)
-                .Where(m => !m.Excluido && m.IdAlbumNavigation.Lancado && !m.IdAlbumNavigation.Excluido)
-                .OrderByDescending(m => m.IdUsuario.Count)
-                .Take(10)
-                .ToListAsync(),
+            Hits = await _catalogo.MaisCurtidasAsync(4),
 
-            Trending = await albums.OrderByDescending(a => a.IdUsuario.Count).Take(4).ToListAsync(),
+            TopTracks = await _catalogo.MaisCurtidasAsync(10),
 
-            Releases = await albums.OrderByDescending(a => a.DataLancamento).Take(4).ToListAsync()
+            Trending = await _catalogo.AlbunsEmAltaAsync(4),
+
+            Releases = (await _catalogo.ListarAlbunsAsync(null)).Take(4).ToList()
         };
 
         return View(model);

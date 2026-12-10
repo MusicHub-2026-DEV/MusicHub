@@ -19,7 +19,7 @@ public partial class Artista
 
     public bool Excluido { get; set; }
 
-    public virtual ICollection<Album> Album { get; set; } = new List<Album>();
+    public virtual ICollection<Album> IdAlbum { get; set; } = new List<Album>();
 
     public virtual ICollection<Usuario> IdUsuario { get; set; } = new List<Usuario>();
 }

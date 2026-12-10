@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 
 # arquivos zip de referência (não sobem para o repositório)
 *.zip
+
+MVC/wwwroot/images/users/
+MVC/wwwroot/images/playlists/

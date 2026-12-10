@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusicHub.Data;
-using MusicHub.Models;
+using MusicHub.Services;
 using MusicHub.ViewModels;
 
 namespace MusicHub.Controllers;
@@ -9,41 +9,34 @@ namespace MusicHub.Controllers;
 public class ArtistaController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly CatalogoService _catalogo;
 
-    public ArtistaController(AppDbContext context)
+    public ArtistaController(AppDbContext context, CatalogoService catalogo)
     {
         _context = context;
+        _catalogo = catalogo;
     }
 
     public async Task<IActionResult> Index(int id)
     {
-        var model = await _context.Artista
-            .AsNoTracking()
-            .Where(a => a.IdArtista == id && !a.Excluido)
-            .Select(a => new ArtistaViewModel { Artist = a, Followers = a.IdUsuario.Count })
-            .FirstOrDefaultAsync();
+        var model = await _catalogo.ObterArtistaAsync(id);
 
         if (model == null)
         {
             return NotFound();
         }
 
-        model.Albums = await _context.Album
-            .AsNoTracking()
-            .Where(a => a.IdArtista == id && a.Lancado && !a.Excluido)
-            .OrderByDescending(a => a.DataLancamento)
-            .ToListAsync();
+        return View(model);
+    }
 
-        var albumIds = model.Albums.Select(a => a.IdAlbum).ToList();
-
-        model.TopTracks = await _context.Musica
-            .AsNoTracking()
-            .Include(m => m.IdAlbumNavigation)
-            .Where(m => !m.Excluido && albumIds.Contains(m.IdAlbum))
-            .OrderByDescending(m => m.IdUsuario.Count)
-            .ThenBy(m => m.NumeroFaixa)
-            .Take(5)
-            .ToListAsync();
+    public async Task<IActionResult> Lista(int? genero)
+    {
+        var model = new ArtistasViewModel
+        {
+            Artistas = await _catalogo.ListarArtistasAsync(genero),
+            Generos = await _context.Genero.AsNoTracking().OrderBy(g => g.Nome).ToListAsync(),
+            GeneroSelecionado = genero
+        };
 
         return View(model);
     }

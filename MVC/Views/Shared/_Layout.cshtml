@@ -19,25 +19,50 @@
             <img src="~/images/logo.png" alt="Music Hub" class="logo">
         </a>
 
-        @* pages not migrated to MVC yet point to # *@
         <nav class="menu">
-            <a asp-controller="Home" asp-action="Index" class="@(activeMenu == "Home" ? "ativo" : null)">Home</a>
-            <a asp-controller="Playlist" asp-action="Index" class="@(activeMenu == "Playlists" ? "ativo" : null)">Playlists</a>
-            <a asp-controller="Artista" asp-action="Index" class="@(activeMenu == "Artistas" ? "ativo" : null)">Artistas</a>
+            <a asp-controller="Home" asp-action="Index" class="@(activeMenu == "Home" ? "ativo" : null)">Início</a>
+            <a asp-controller="Artista" asp-action="Lista" class="@(activeMenu == "Artistas" ? "ativo" : null)">Artistas</a>
+            <a asp-controller="Album" asp-action="Lista" class="@(activeMenu == "Albuns" ? "ativo" : null)">Álbuns</a>
+
+            @* a playlist é sempre do usuário, então o menu só aparece para quem está logado *@
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Playlist" asp-action="Index" class="@(activeMenu == "Playlists" ? "ativo" : null)">Minhas playlists</a>
+            }
         </nav>
 
-        <div class="busca">
+        @* a busca do header usa a mesma página de busca do Spotify *@
+        <form class="busca" asp-controller="Busca" asp-action="Index" method="get" role="search">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m21 21-4.34-4.34" />
                 <circle cx="11" cy="11" r="8" />
             </svg>
-            <input type="text" placeholder="Buscar músicas, artistas...">
-        </div>
+            <input type="text" name="q" value="@Context.Request.Query["q"]" placeholder="Buscar músicas, artistas..." aria-label="Buscar músicas">
+        </form>
 
         <span></span>
 
-        <a asp-controller="Login" asp-action="Index" class="btn-entrar">Entrar</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="usuario-logado">
+                @if (User.IsInRole("Administrador"))
+                {
+                    <a asp-controller="ArtistaAdmin" asp-action="Index" class="link-admin">Painel admin</a>
+                }
+
+                @* o nome vem da claim ClaimTypes.Name, gravada no login *@
+                <strong>@User.Identity.Name</strong>
+
+                <form asp-controller="Login" asp-action="Logout" method="post">
+                    <button type="submit" class="btn-entrar">Sair</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <a asp-controller="Login" asp-action="Index" class="btn-entrar">Entrar</a>
+        }
     </header>
 
     @RenderBody()
@@ -74,7 +99,14 @@
         </div>
     </footer>
 
+    @* player provisório do Spotify (fica fora da tela); os botões com data-tocar controlam ele pelo player.js *@
+    <div class="player-escondido" aria-hidden="true"><div id="player-spotify"></div></div>
+
+    @* toast do Diogo, global: qualquer JS chama mostrarToast("mensagem") (fica no site.js). O role="status" faz o leitor de tela anunciar *@
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/player.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

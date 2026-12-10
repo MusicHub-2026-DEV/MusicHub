@@ -35,14 +35,14 @@
         </div>
 
         <div class="hits">
-            @for (var i = 0; i < Math.Min(4, Model.TopTracks.Count); i++)
+            @for (var i = 0; i < Model.Hits.Count; i++)
             {
-                var track = Model.TopTracks[i];
+                var track = Model.Hits[i];
                 var album = track.IdAlbumNavigation;
-                <a asp-controller="Artista" asp-action="Index" asp-route-id="@album.IdArtista" class="hit">
+                <a asp-controller="Artista" asp-action="Index" asp-route-id="@album.PrimeiroArtista?.IdArtista" class="hit">
                     <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="Capa de @track.Nome">
                     <strong>@track.Nome</strong>
-                    <span>@album.IdArtistaNavigation.Nome · #@(i + 1)</span>
+                    <span>@album.NomesArtistas</span>
                 </a>
             }
         </div>
@@ -62,10 +62,19 @@
                         <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
                         <div class="slide-info">
                             <h2>@album.Nome</h2>
-                            <p>@album.IdArtistaNavigation.Nome</p>
-                            <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="btn btn-primario">
-                                <i class="fa-solid fa-play"></i> Ouvir agora
-                            </a>
+                            <p>@album.NomesArtistas</p>
+                            @if (album.SpotifyId != null)
+                            {
+                                <button type="button" class="btn btn-primario" data-tocar="spotify:album:@album.SpotifyId" data-nome="@album.Nome">
+                                    <i class="fa-solid fa-play"></i> <span>Ouvir agora</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="btn btn-primario">
+                                    <i class="fa-solid fa-play"></i> Ouvir agora
+                                </a>
+                            }
                         </div>
                     </div>
                 }
@@ -86,7 +95,7 @@
     @if (Model.TopTracks.Count > 0)
     {
         <section class="secao revelar">
-            <h2 class="titulo-secao">Top 10 hits do momento</h2>
+            <h2 class="titulo-secao">Top 10 mais curtidas</h2>
 
             <ol class="top10">
                 @for (var i = 0; i < Model.TopTracks.Count; i++)
@@ -97,9 +106,14 @@
                         <img src="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
                         <div class="top-textos">
                             <strong>@track.Nome</strong>
-                            <span>@track.IdAlbumNavigation.IdArtistaNavigation.Nome</span>
+                            <span>@track.IdAlbumNavigation.NomesArtistas</span>
                         </div>
-                        <i class="fa-solid fa-play top-play"></i>
+                        @if (track.SpotifyId != null)
+                        {
+                            <button type="button" class="top-play" data-tocar="spotify:track:@track.SpotifyId" data-nome="@track.Nome" aria-label="Tocar @track.Nome">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                        }
                     </li>
                 }
             </ol>
@@ -109,11 +123,12 @@
     <section class="secao revelar">
         <h2 class="titulo-secao">Uma música para cada versão sua</h2>
 
+        @* cada humor toca uma playlist pronta do Spotify no player (não precisa de tela nova) *@
         <div class="vibes">
-            <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=600&q=80" alt=""><span>Alegre</span></a>
-            <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1763665636982-144fae0b9312?w=600&q=80" alt=""><span>Triste</span></a>
-            <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1501772418-b33899635bca?w=600&q=80" alt=""><span>Cansado</span></a>
-            <a href="#" class="vibe"><img src="https://images.unsplash.com/photo-1758521959972-83d0bd10a152?w=600&q=80" alt=""><span>Fit</span></a>
+            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DXdPec7aLTmlC" data-nome="músicas alegres"><img src="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=600&q=80" alt=""><span>Alegre</span></button>
+            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DX3YSRoSdA634" data-nome="músicas tristes"><img src="https://images.unsplash.com/photo-1763665636982-144fae0b9312?w=600&q=80" alt=""><span>Triste</span></button>
+            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DX4sWSpwq3LiO" data-nome="músicas pra relaxar"><img src="https://images.unsplash.com/photo-1501772418-b33899635bca?w=600&q=80" alt=""><span>Cansado</span></button>
+            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DX76Wlfdnj7AP" data-nome="músicas pra treinar"><img src="https://images.unsplash.com/photo-1758521959972-83d0bd10a152?w=600&q=80" alt=""><span>Fit</span></button>
         </div>
     </section>
 
@@ -127,7 +142,7 @@
                 {
                     <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">
                         <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
-                        <div class="textos"><h3>@album.Nome</h3><p>@album.IdArtistaNavigation.Nome</p></div>
+                        <div class="textos"><h3>@album.Nome</h3><p>@album.NomesArtistas</p></div>
                     </a>
                 }
             </div>

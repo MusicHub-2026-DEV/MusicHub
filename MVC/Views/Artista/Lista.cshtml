@@ -1,0 +1,46 @@
+@model ArtistasViewModel
+@{
+    ViewData["Title"] = "Artistas";
+    ViewData["ActiveMenu"] = "Artistas";
+
+    const string fallbackImage = "/images/user.svg";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/catalogo.css" asp-append-version="true" />
+}
+
+<main class="container">
+    <section class="secao revelar">
+        <h1 class="titulo-secao">Artistas</h1>
+
+        @* o artista não tem gênero próprio: ele aparece no gênero dos álbuns dele *@
+        <nav class="generos" aria-label="Filtrar por gênero">
+            <a asp-action="Lista" class="genero @(Model.GeneroSelecionado == null ? "ativo" : null)">Todos</a>
+
+            @foreach (var genero in Model.Generos)
+            {
+                <a asp-action="Lista" asp-route-genero="@genero.IdGenero"
+                    class="genero @(Model.GeneroSelecionado == genero.IdGenero ? "ativo" : null)">@genero.Nome</a>
+            }
+        </nav>
+
+        @if (Model.Artistas.Count == 0)
+        {
+            <p>Nenhum artista encontrado.</p>
+        }
+
+        <div class="cards-grid">
+            @foreach (var artista in Model.Artistas)
+            {
+                <a asp-controller="Artista" asp-action="Index" asp-route-id="@artista.IdArtista" class="card-simples">
+                    <img src="@(artista.CaminhoFoto ?? fallbackImage)" alt="Foto de @artista.Nome">
+                    <div class="textos">
+                        <h3>@artista.Nome</h3>
+                        <p>Artista</p>
+                    </div>
+                </a>
+            }
+        </div>
+    </section>
+</main>

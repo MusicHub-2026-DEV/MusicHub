@@ -60,8 +60,7 @@ CREATE UNIQUE INDEX UX_Artista_SpotifyId ON Artista (SpotifyId) WHERE SpotifyId 
 GO
 CREATE TABLE Album (
     IdAlbum         INT IDENTITY(1,1) NOT NULL,
-    IdArtista       INT          NOT NULL,
-    IdGenero        INT          NOT NULL,
+    IdGenero       INT          NOT NULL,
     Nome            VARCHAR(120) NOT NULL,
     Tipo            VARCHAR(20)  NOT NULL CONSTRAINT DF_Album_Tipo DEFAULT 'Album',
     DataLancamento  DATE         NULL,
@@ -72,13 +71,23 @@ CREATE TABLE Album (
     Excluido        BIT          NOT NULL CONSTRAINT DF_Album_Excluido DEFAULT 0,
 
     CONSTRAINT PK_Album PRIMARY KEY (IdAlbum),
-    CONSTRAINT FK_Album_Artista FOREIGN KEY (IdArtista) REFERENCES Artista (IdArtista),
     CONSTRAINT FK_Album_Genero  FOREIGN KEY (IdGenero)  REFERENCES Genero (IdGenero),
     CONSTRAINT CK_Album_Tipo CHECK (Tipo IN ('Album', 'EP', 'Single', 'Coletanea'))
 );
 GO
 
 CREATE UNIQUE INDEX UX_Album_SpotifyId ON Album (SpotifyId) WHERE SpotifyId IS NOT NULL;
+GO
+
+-- Um álbum pode ter vários artistas (feat, dupla, coletânea) e um artista vários álbuns
+CREATE TABLE AlbumArtista (
+    IdAlbum    INT NOT NULL,
+    IdArtista  INT NOT NULL,
+
+    CONSTRAINT PK_AlbumArtista PRIMARY KEY (IdAlbum, IdArtista),
+    CONSTRAINT FK_AlbumArtista_Album   FOREIGN KEY (IdAlbum)   REFERENCES Album (IdAlbum),
+    CONSTRAINT FK_AlbumArtista_Artista FOREIGN KEY (IdArtista) REFERENCES Artista (IdArtista)
+);
 GO
 CREATE TABLE Musica (
     IdMusica      INT IDENTITY(1,1) NOT NULL,

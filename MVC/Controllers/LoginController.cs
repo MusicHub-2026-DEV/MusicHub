@@ -1,0 +1,189 @@
+using System.Security.Claims;
+using MusicHub.Data;
+using MusicHub.Models;
+using MusicHub.ViewModels;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+
+namespace MusicHub.Controllers
+{
+    public class LoginController : Controller
+    {
+        private readonly AppDbContext _context;
+        private readonly IWebHostEnvironment _env;
+        private readonly IPasswordHasher<Usuario> _passwordHasher;
+
+        public LoginController(AppDbContext context, IWebHostEnvironment env, IPasswordHasher<Usuario> passwordHasher)
+        {
+            _context = context;
+            _env = env;
+            _passwordHasher = passwordHasher;
+        }
+
+        [HttpGet]
+        public IActionResult Index()
+        {
+            return View(new LoginCadastroViewModel());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Index([Bind(Prefix = "Login")] LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(new LoginCadastroViewModel { Login = model });
+            }
+
+            Usuario usuario = await _context.Usuario
+                .FirstOrDefaultAsync(u => u.Email == model.Email && u.Excluido == false);
+
+            if (usuario == null)
+            {
+                ModelState.AddModelError("", "E-mail ou senha inválidos.");
+                return View(new LoginCadastroViewModel { Login = model });
+            }
+
+            var resultadoSenha = _passwordHasher.VerifyHashedPassword(
+                usuario,
+                usuario.Senha,
+                model.Senha
+            );
+
+            if (resultadoSenha == PasswordVerificationResult.Failed)
+            {
+                ModelState.AddModelError("", "E-mail ou senha inválidos.");
+                return View(new LoginCadastroViewModel { Login = model });
+            }
+
+            if (resultadoSenha == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                usuario.Senha = _passwordHasher.HashPassword(usuario, model.Senha);
+
+                await _context.SaveChangesAsync();
+            }
+
+            bool administrador = await _context.Administrador
+                .AnyAsync(a => a.IdUsuario == usuario.IdUsuario);
+
+            string tipoUsuario = administrador ? "Administrador" : "Usuario";
+
+            await EntrarAsync(usuario, tipoUsuario);
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        private async Task EntrarAsync(Usuario usuario, string tipoUsuario)
+        {
+            var claims = new List<Claim>
+            {
+            new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
+
+            new Claim(ClaimTypes.Name, usuario.Nome),
+
+            new Claim(ClaimTypes.Email, usuario.Email),
+
+            new Claim(ClaimTypes.Role, tipoUsuario)
+            };
+
+            var identidade = new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+
+            var principal = new ClaimsPrincipal(identidade);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                principal
+            );
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Cadastrar([Bind(Prefix = "Cadastro")] CadastrarViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View("Index", new LoginCadastroViewModel { Cadastro = model });
+            }
+
+            var userExiste = await _context.Usuario
+                .AnyAsync(u => u.Email == model.Email);
+
+            if (userExiste)
+            {
+                ModelState.AddModelError("Cadastro.Email", "Este e-mail já está cadastrado.");
+                return View("Index", new LoginCadastroViewModel { Cadastro = model });
+            }
+
+            if (model.Foto != null)
+            {
+                var extensao = Path.GetExtension(model.Foto.FileName).ToLower();
+
+                string[] valid = { ".jpg", ".jpeg", ".png", ".webp" };
+
+                if (!valid.Contains(extensao))
+                {
+                    ModelState.AddModelError("Cadastro.Foto", "Formato de imagem inválido");
+                    return View("Index", new LoginCadastroViewModel { Cadastro = model });
+                }
+            }
+
+            Usuario user = new Usuario
+            {
+                Nome = model.Nome,
+                Email = model.Email,
+                DataCadastro = DateTime.Now,
+                Excluido = false
+            };
+
+            user.Senha = _passwordHasher.HashPassword(user, model.Senha);
+
+            if (model.Foto != null)
+            {
+                var folder = Path.Combine(_env.WebRootPath, "images", "users");
+
+                Directory.CreateDirectory(folder);
+
+                var extension = Path.GetExtension(model.Foto.FileName).ToLower();
+                var fileName = Guid.NewGuid().ToString() + extension;
+
+                var dir = Path.Combine(folder, fileName);
+
+                using (var stream = new FileStream(dir, FileMode.Create))
+                {
+                    await model.Foto.CopyToAsync(stream);
+                }
+
+                user.CaminhoFoto = "/images/users/" + fileName;
+            }
+
+            _context.Usuario.Add(user);
+
+            await _context.SaveChangesAsync();
+
+            await EntrarAsync(user, "Usuario");
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+
+            return RedirectToAction("Index", "Login");
+        }
+
+        [HttpGet]
+        public IActionResult AcessoNegado()
+        {
+            return View();
+        }
+    }
+}

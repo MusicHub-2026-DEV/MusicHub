@@ -740,3 +740,78 @@
         gap: 12px 20px;
     }
 }
+
+/* ================= USUÁRIO LOGADO NO CABEÇALHO ================= */
+.usuario-logado {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.usuario-logado strong {
+    color: var(--texto);
+    font-size: 14px;
+}
+
+.link-admin {
+    color: var(--texto-suave);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.link-admin:hover {
+    color: var(--roxo-hover);
+}
+
+/* player provisório do Spotify: fica invisível no canto da tela.
+   Não dá pra jogar ele pra fora da tela: o Spotify cria o iframe com loading="lazy",
+   e iframe "lazy" fora da tela nunca carrega (aí a música nunca toca) */
+.player-escondido {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 300px;
+    height: 80px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* toast do Diogo (era das páginas albumView, criarPlaylist e reproducao), agora global pro site todo.
+   Para usar em qualquer JS: mostrarToast("mensagem") (está no site.js).
+   Mudou só o visual: fundo roxo e sombra, porque o cinza sumia no fundo escuro */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    z-index: 1000;
+
+    max-width: calc(100vw - 32px);
+    padding: 16px 28px;
+    border-radius: 12px;
+    background-color: var(--roxo-primario);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12);
+
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.toast.visivel {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+
+.mostrar-mais {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+}

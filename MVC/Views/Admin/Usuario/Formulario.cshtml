@@ -8,8 +8,8 @@
 
     var temErroGeral = ViewData.ModelState.TryGetValue(string.Empty, out var erroGeral) && erroGeral.Errors.Count > 0;
     var acao = Model.EhEdicao
-        ? Url.Action("Editar", "Usuario", new { id = Model.IdUsuario })
-        : Url.Action("Adicionar", "Usuario");
+        ? Url.Action("Editar", "UsuarioAdmin", new { id = Model.IdUsuario })
+        : Url.Action("Adicionar", "UsuarioAdmin");
 }
 
 @section Styles {
@@ -18,7 +18,7 @@
 
 <main class="admin-main">
 
-    <a asp-controller="Usuario" asp-action="Index" class="voltar">
+    <a asp-controller="UsuarioAdmin" asp-action="Index" class="voltar">
         <i class="fa-solid fa-arrow-left-long"></i> Voltar para usuários
     </a>
 
@@ -116,7 +116,7 @@
         </div>
 
         <div class="cadastro-acoes">
-            <a asp-controller="Usuario" asp-action="Index" class="btn btn-secundario">Cancelar</a>
+            <a asp-controller="UsuarioAdmin" asp-action="Index" class="btn btn-secundario">Cancelar</a>
             <button type="submit" class="btn btn-primario">
                 <i class="fa-solid fa-check"></i> @(Model.EhEdicao ? "Salvar alterações" : "Cadastrar usuário")
             </button>

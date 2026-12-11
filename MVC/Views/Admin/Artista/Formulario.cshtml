@@ -22,7 +22,7 @@
         <i class="fa-solid fa-arrow-left-long"></i> Voltar para artistas
     </a>
 
-    <form class="cadastro" method="post" action="@acao" asp-antiforgery="true">
+    <form class="cadastro" method="post" action="@acao" enctype="multipart/form-data" asp-antiforgery="true">
 
         @if (temErroGeral)
         {
@@ -57,9 +57,10 @@
                         </div>
 
                         <div class="form-campo form-campo-cheio">
-                            <label asp-for="SpotifyId">ID do Spotify</label>
-                            <input asp-for="SpotifyId" class="form-controle" maxlength="30" placeholder="Opcional">
-                            <span asp-validation-for="SpotifyId" class="form-erro"></span>
+                            <label asp-for="LinkSpotify">Link ou ID do Spotify</label>
+                            <input asp-for="LinkSpotify" class="form-controle" maxlength="255" placeholder="https://open.spotify.com/artist/... ou ID">
+                            <p class="form-dica">Opcional. Cole o link do artista ou só o ID (22 caracteres).</p>
+                            <span asp-validation-for="LinkSpotify" class="form-erro"></span>
                         </div>
                     </div>
                 </section>
@@ -67,6 +68,31 @@
 
             <!-- ============ Coluna lateral ============ -->
             <aside class="cadastro-coluna">
+
+                <section class="painel-card">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Foto</h2>
+                            <p>@(Model.EhEdicao ? "Envie uma nova para substituir a atual" : "Imagem exibida na página do artista")</p>
+                        </div>
+                    </header>
+
+                    <div class="form-campo">
+                        <label class="upload" for="foto">
+                            @if (!string.IsNullOrWhiteSpace(Model.CaminhoFoto))
+                            {
+                                <span class="upload-icone upload-icone-avatar"><img src="@Url.Content(Model.CaminhoFoto)" alt="Foto atual de @Model.Nome"></span>
+                            }
+                            else
+                            {
+                                <span class="upload-icone"><i class="fa-solid fa-image"></i></span>
+                            }
+                            <span class="upload-texto"><strong>Escolher foto</strong><small>JPG, PNG ou WEBP, até 5 MB</small></span>
+                            <input asp-for="Foto" type="file" id="foto" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                        </label>
+                        <span asp-validation-for="Foto" class="form-erro"></span>
+                    </div>
+                </section>
 
                 <section class="painel-card">
                     <header class="painel-topo">

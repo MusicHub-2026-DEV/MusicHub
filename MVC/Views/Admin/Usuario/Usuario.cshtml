@@ -1,4 +1,4 @@
-@model List<Usuario>
+@model UsuarioAdminViewModel
 
 @{
     Layout = "_LayoutAdmin";
@@ -7,16 +7,6 @@
     ViewData["ActiveMenu"] = "Usuarios";
 
     var ptBR = new System.Globalization.CultureInfo("pt-BR");
-
-    string? busca = ViewBag.Busca;
-    string? status = ViewBag.Status;
-    string ordem = ViewBag.Ordem;
-    int pagina = ViewBag.Pagina;
-    int totalPaginas = ViewBag.TotalPaginas;
-    int totalTodos = ViewBag.TotalTodos;
-    int totalAtivos = ViewBag.TotalAtivos;
-    int totalInativos = ViewBag.TotalInativos;
-    int totalFiltrado = ViewBag.TotalFiltrado;
 }
 
 @section Styles {
@@ -29,17 +19,17 @@
     <section class="pagina-topo">
 
         <nav class="abas-status" aria-label="Filtrar por status">
-            <a asp-action="Index" asp-route-q="@busca" asp-route-ordem="@ordem"
-               class="@(status == null ? "ativo" : "")">Todos <em>@totalTodos.ToString("N0", ptBR)</em></a>
+            <a asp-action="Index" asp-route-q="@Model.Busca" asp-route-perfil="@Model.Perfil" asp-route-ordem="@Model.Ordem"
+               class="@(Model.Status == null ? "ativo" : "")">Todos <em>@Model.TotalTodos.ToString("N0", ptBR)</em></a>
 
-            <a asp-action="Index" asp-route-status="ativo" asp-route-q="@busca" asp-route-ordem="@ordem"
-               class="@(status == "ativo" ? "ativo" : "")">Ativos <em>@totalAtivos.ToString("N0", ptBR)</em></a>
+            <a asp-action="Index" asp-route-status="ativo" asp-route-q="@Model.Busca" asp-route-perfil="@Model.Perfil" asp-route-ordem="@Model.Ordem"
+               class="@(Model.Status == "ativo" ? "ativo" : "")">Ativos <em>@Model.TotalAtivos.ToString("N0", ptBR)</em></a>
 
-            <a asp-action="Index" asp-route-status="inativo" asp-route-q="@busca" asp-route-ordem="@ordem"
-               class="@(status == "inativo" ? "ativo" : "")">Inativos <em>@totalInativos.ToString("N0", ptBR)</em></a>
+            <a asp-action="Index" asp-route-status="inativo" asp-route-q="@Model.Busca" asp-route-perfil="@Model.Perfil" asp-route-ordem="@Model.Ordem"
+               class="@(Model.Status == "inativo" ? "ativo" : "")">Inativos <em>@Model.TotalInativos.ToString("N0", ptBR)</em></a>
         </nav>
 
-        <a asp-controller="Usuario" asp-action="Adicionar" class="btn btn-primario">
+        <a asp-controller="UsuarioAdmin" asp-action="Adicionar" class="btn btn-primario">
             <i class="fa-solid fa-plus"></i> Adicionar usuário
         </a>
 
@@ -62,32 +52,38 @@
         }
 
         <!-- FILTROS (enviados por GET para o controller) -->
-        <form class="filtros-barra" asp-action="Index" method="get" role="search">
+        <form class="filtros-barra" asp-controller="UsuarioAdmin" asp-action="Index" method="get" role="search">
 
-            @if (status != null)
+            @if (Model.Status != null)
             {
-                <input type="hidden" name="status" value="@status">
+                <input type="hidden" name="status" value="@Model.Status">
             }
 
             <label class="filtro-busca">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="search" name="q" value="@busca" placeholder="Buscar por nome ou e-mail..." aria-label="Buscar usuário">
+                <input type="search" name="q" value="@Model.Busca" placeholder="Buscar por nome ou e-mail..." aria-label="Buscar usuário">
             </label>
 
+            <select class="filtro-select" name="perfil" aria-label="Filtrar por perfil">
+                <option value="">Todos os perfis</option>
+                <option value="administrador" selected="@(Model.Perfil == "administrador")">Administradores</option>
+                <option value="usuario" selected="@(Model.Perfil == "usuario")">Usuários</option>
+            </select>
+
             <select class="filtro-select" name="ordem" aria-label="Ordenar por">
-                <option value="recentes" selected="@(ordem == "recentes")">Mais recentes</option>
-                <option value="antigos" selected="@(ordem == "antigos")">Mais antigos</option>
-                <option value="nome" selected="@(ordem == "nome")">Nome (A–Z)</option>
+                <option value="recentes" selected="@(Model.Ordem == "recentes")">Mais recentes</option>
+                <option value="antigos" selected="@(Model.Ordem == "antigos")">Mais antigos</option>
+                <option value="nome" selected="@(Model.Ordem == "nome")">Nome (A–Z)</option>
             </select>
 
             <div class="filtros-acoes">
                 <button type="submit" class="btn btn-primario">Filtrar</button>
-                <a asp-action="Index" class="btn btn-secundario">Limpar</a>
+                <a asp-controller="UsuarioAdmin" asp-action="Index" class="btn btn-secundario">Limpar</a>
             </div>
 
         </form>
 
-        @if (Model.Count == 0)
+        @if (Model.Itens.Count == 0)
         {
             <div class="estado-vazio">
                 <i class="fa-solid fa-users"></i>
@@ -104,6 +100,7 @@
                     <thead>
                         <tr>
                             <th>Usuário</th>
+                            <th class="col-perfil">Perfil</th>
                             <th class="col-data">Entrou em</th>
                             <th>Status</th>
                             <th class="col-acoes"><span class="so-leitor">Ações</span></th>
@@ -112,21 +109,8 @@
 
                     <!-- LISTAGEM -->
                     <tbody>
-                        @foreach (Usuario usuario in Model)
+                        @foreach (var usuario in Model.Itens)
                         {
-                            @* Obtem as iniciais dos dois primeiros nomes do usuário em letras maiúsculas
-                                Concat: junta as letras
-                                Split(' '): divide o nome em partes, utilizando o espaço como separador
-                                StringSplitOptions.RemoveEmptyEntries: ignora elementos vazios gerados por espaços consecutivos
-                                Take(2): seleciona os dois primeiros nomes
-                                Select(n => n[0]): obtem a primeira letra de cada nome
-                            *@
-                            var iniciais = string.Concat(
-                                    usuario.Nome.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                                    .Take(2)
-                                    .Select(n => n[0])
-                                ).ToUpper();
-
                             <tr>
 
                                 <!-- NOME, E-MAIL E FOTO -->
@@ -135,11 +119,11 @@
 
                                         @if (!string.IsNullOrWhiteSpace(usuario.CaminhoFoto))
                                         {
-                                            <img class="usuario-avatar" src="@Url.Content(usuario.CaminhoFoto)" alt="Foto do usuário" />
+                                            <img class="usuario-avatar" src="@Url.Content(usuario.CaminhoFoto)" alt="Foto de @usuario.Nome" />
                                         }
                                         else
                                         {
-                                            <div class="usuario-avatar">@iniciais</div>
+                                            <div class="usuario-avatar">@usuario.Iniciais</div>
                                         }
 
                                         <div><strong>@usuario.Nome</strong><span>@usuario.Email</span></div>
@@ -147,13 +131,24 @@
                                     </div>
                                 </td>
 
+                                <!-- PERFIL -->
+                                <td class="col-perfil" data-label="Perfil">
+                                    @if (usuario.EhAdmin)
+                                    {
+                                        <span class="selo-perfil administrador"><i class="fa-solid fa-shield-halved"></i> Administrador</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="selo-perfil">Usuário</span>
+                                    }
+                                </td>
+
                                 <!-- DATA DE CADASTRO -->
                                 <td class="col-data" data-label="Entrou em">@usuario.DataCadastro.ToString("dd/MM/yyyy")</td>
 
                                 <!-- STATUS -->
                                 <td class="col-status" data-label="Status">
-
-                                    @if (usuario.Excluido == true)
+                                    @if (usuario.Excluido)
                                     {
                                         <span class="selo-status inativo">Inativo</span>
                                     }
@@ -161,26 +156,23 @@
                                     {
                                         <span class="selo-status ativo">Ativo</span>
                                     }
-
                                 </td>
 
                                 <!-- AÇÕES -->
                                 <td class="col-acoes">
 
-                                    <a asp-controller="Usuario" asp-action="Editar" asp-route-id="@usuario.IdUsuario"
+                                    <a asp-controller="UsuarioAdmin" asp-action="Editar" asp-route-id="@usuario.IdUsuario"
                                        class="acao-icone" aria-label="Editar @usuario.Nome" title="Editar">
                                         <i class="fa-solid fa-pen"></i>
                                     </a>
 
-                                    <form asp-controller="Usuario" asp-action="Excluir" asp-route-id="@usuario.IdUsuario" method="post" class="form-acao">
-
-                                        <button type="submit" class="acao-icone perigo" disabled="@(usuario.Excluido == true)"
-                                                aria-label="Excluir @usuario.Nome" title="Excluir"
-                                                onclick="return confirm('Deseja realmente excluir este usuário?')">
+                                    @if (!usuario.Excluido)
+                                    {
+                                        <a href="#excluir-@usuario.IdUsuario" class="acao-icone perigo"
+                                           aria-label="Excluir @usuario.Nome" title="Excluir">
                                             <i class="fa-solid fa-trash"></i>
-                                        </button>
-
-                                    </form>
+                                        </a>
+                                    }
 
                                 </td>
 
@@ -196,36 +188,36 @@
         <footer class="listagem-rodape">
 
             <p class="listagem-info">
-                Mostrando <b>@ViewBag.PrimeiroItem–@ViewBag.UltimoItem</b> de <b>@totalFiltrado.ToString("N0", ptBR)</b> usuários
+                Mostrando <b>@Model.PrimeiroItem–@Model.UltimoItem</b> de <b>@Model.TotalFiltrado.ToString("N0", ptBR)</b> usuários
             </p>
 
-            @if (totalPaginas > 1)
+            @if (Model.TotalPaginas > 1)
             {
                 <nav class="paginacao" aria-label="Paginação">
 
-                    <a asp-action="Index" asp-route-pagina="@(pagina - 1)" asp-route-q="@busca" asp-route-status="@status" asp-route-ordem="@ordem"
-                       class="@(pagina == 1 ? "desabilitado" : "")" aria-label="Página anterior">
+                    <a asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-q="@Model.Busca" asp-route-status="@Model.Status" asp-route-perfil="@Model.Perfil" asp-route-ordem="@Model.Ordem"
+                       class="@(Model.Pagina == 1 ? "desabilitado" : "")" aria-label="Página anterior">
                         <i class="fa-solid fa-chevron-left"></i>
                     </a>
 
-                    @for (int p = 1; p <= totalPaginas; p++)
+                    @for (int p = 1; p <= Model.TotalPaginas; p++)
                     {
                         // Mostra a primeira, a última e até 2 páginas vizinhas da atual
-                        if (p != 1 && p != totalPaginas && Math.Abs(p - pagina) > 2)
+                        if (p != 1 && p != Model.TotalPaginas && Math.Abs(p - Model.Pagina) > 2)
                         {
-                            if (Math.Abs(p - pagina) == 3)
+                            if (Math.Abs(p - Model.Pagina) == 3)
                             {
                                 <span>…</span>
                             }
                             continue;
                         }
 
-                        <a asp-action="Index" asp-route-pagina="@p" asp-route-q="@busca" asp-route-status="@status" asp-route-ordem="@ordem"
-                           class="@(p == pagina ? "ativo" : "")">@p</a>
+                        <a asp-action="Index" asp-route-pagina="@p" asp-route-q="@Model.Busca" asp-route-status="@Model.Status" asp-route-perfil="@Model.Perfil" asp-route-ordem="@Model.Ordem"
+                           class="@(p == Model.Pagina ? "ativo" : "")">@p</a>
                     }
 
-                    <a asp-action="Index" asp-route-pagina="@(pagina + 1)" asp-route-q="@busca" asp-route-status="@status" asp-route-ordem="@ordem"
-                       class="@(pagina == totalPaginas ? "desabilitado" : "")" aria-label="Próxima página">
+                    <a asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-q="@Model.Busca" asp-route-status="@Model.Status" asp-route-perfil="@Model.Perfil" asp-route-ordem="@Model.Ordem"
+                       class="@(Model.Pagina == Model.TotalPaginas ? "desabilitado" : "")" aria-label="Próxima página">
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
 
@@ -235,5 +227,22 @@
         </footer>
 
     </section>
+
+    <!-- MODAIS DE CONFIRMAÇÃO (CSS puro, via :target) -->
+    @foreach (var usuario in Model.Itens.Where(u => !u.Excluido))
+    {
+        <div class="modal-excluir" id="excluir-@usuario.IdUsuario" role="dialog" aria-modal="true" aria-labelledby="excluir-@usuario.IdUsuario-titulo">
+            <a href="#" class="modal-fundo" aria-label="Fechar"></a>
+            <form class="modal-caixa" asp-controller="UsuarioAdmin" asp-action="Excluir" asp-route-id="@usuario.IdUsuario" method="post">
+                <div class="modal-icone"><i class="fa-solid fa-trash"></i></div>
+                <h3 id="excluir-@usuario.IdUsuario-titulo">Excluir este usuário?</h3>
+                <p><strong>@usuario.Nome</strong> ficará inativo e não poderá mais entrar. Você pode reativá-lo depois, editando o usuário.</p>
+                <div class="modal-acoes">
+                    <a href="#" class="btn btn-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-perigo">Excluir</button>
+                </div>
+            </form>
+        </div>
+    }
 
 </main>

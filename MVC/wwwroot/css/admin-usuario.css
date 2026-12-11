@@ -396,6 +396,20 @@ img.usuario-avatar { object-fit: cover; }
 .selo-status.ativo { background-color: rgba(74, 222, 128, 0.14); color: #4ADE80; }
 .selo-status.inativo { background-color: rgba(138, 138, 138, 0.18); color: var(--texto-suave); }
 
+/* Perfil do usuário (Administrador em destaque roxo) */
+.selo-perfil {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: rgba(138, 138, 138, 0.12);
+    color: var(--texto-suave);
+}
+.selo-perfil.administrador { background-color: rgba(113, 40, 204, 0.18); color: var(--roxo-hover); }
+
 .col-acoes { text-align: right; white-space: nowrap; }
 
 /* ---------- Responsivo ---------- */
@@ -428,6 +442,7 @@ img.usuario-avatar { object-fit: cover; }
     .col-usuario { order: 1; flex: 1 1 calc(100% - 90px); min-width: 0; }
     .col-acoes { order: 2; flex: none; }
     .col-status { order: 3; flex: none; font-size: 0.8rem; }
+    .col-perfil { order: 4; flex: none; }
     .usuario-celula { min-width: 0; }
     .usuario-celula strong { max-width: 100%; }
 }

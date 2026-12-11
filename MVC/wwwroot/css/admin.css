@@ -312,6 +312,16 @@
     color: #F87171;
 }
 
+/* O Sair é um <button> dentro de form (logout via POST): tira o visual padrão do botão */
+.sidebar-sair-form { flex: none; margin: 0; }
+button.sidebar-sair {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
 .sidebar-fundo {
     display: none;
 }

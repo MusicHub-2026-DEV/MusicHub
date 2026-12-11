@@ -99,8 +99,67 @@
         </div>
     </footer>
 
-    @* player provisório do Spotify (fica fora da tela); os botões com data-tocar controlam ele pelo player.js *@
+    @* o iframe do Spotify fica invisível no canto da tela; quem mostra a música é a barra do player.js *@
     <div class="player-escondido" aria-hidden="true"><div id="player-spotify"></div></div>
+
+    @* Player global (vem de pages/reproducao). O player.js copia este template para a página no primeiro play
+       (ou ao voltar de outra página com música na fila). Os botões das telas usam data-tocar / data-audio. *@
+    <template id="tpl-player">
+        @* tela de reprodução: capa grande com o fundo desfocado. Abre ao clicar na capa da barra *@
+        <section class="reproducao" aria-label="Tocando agora" hidden>
+            <img class="reproducao-fundo" src="" alt="" aria-hidden="true">
+            <button type="button" class="reproducao-fechar" aria-label="Fechar tela de reprodução" title="Fechar (Esc)">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="reproducao-conteudo">
+                <img class="reproducao-capa" src="" alt="">
+                <div class="reproducao-textos">
+                    <strong></strong>
+                    <span></span>
+                </div>
+            </div>
+        </section>
+
+        <footer class="player" aria-label="Player de música">
+            <button type="button" class="player-musica player-abrir" title="Abrir tela de reprodução">
+                <img class="player-capa" src="" alt="">
+                <span class="player-textos">
+                    <strong></strong>
+                    <span></span>
+                </span>
+            </button>
+
+            <div class="player-centro">
+                <div class="player-controles">
+                    <button type="button" class="player-btn" data-acao="aleatorio" aria-label="Aleatório" aria-pressed="false"><i class="fa-solid fa-shuffle"></i></button>
+                    <button type="button" class="player-btn" data-acao="anterior" aria-label="Anterior"><i class="fa-solid fa-backward-step"></i></button>
+                    <button type="button" class="player-btn player-pular" data-acao="voltar" aria-label="Voltar 5 segundos">
+                        <i class="fa-solid fa-rotate-left"></i><span>5</span>
+                    </button>
+                    <button type="button" class="player-btn player-play" aria-label="Tocar"><i class="fa-solid fa-play"></i></button>
+                    <button type="button" class="player-btn player-pular" data-acao="avancar" aria-label="Avançar 5 segundos">
+                        <i class="fa-solid fa-rotate-right"></i><span>5</span>
+                    </button>
+                    <button type="button" class="player-btn" data-acao="proxima" aria-label="Próxima"><i class="fa-solid fa-forward-step"></i></button>
+                    <button type="button" class="player-btn" data-acao="repetir" aria-label="Repetir" aria-pressed="false"><i class="fa-solid fa-repeat"></i></button>
+                </div>
+
+                <div class="player-progresso">
+                    <span>0:00</span>
+                    <input class="barra" type="range" min="0" max="1" value="0" aria-label="Posição da música">
+                    <span>0:00</span>
+                </div>
+            </div>
+
+            <div class="player-volume">
+                <i class="fa-solid fa-volume-low" aria-hidden="true"></i>
+                <input class="barra barra-volume" type="range" min="0" max="100" value="75" aria-label="Volume">
+                <button type="button" class="player-fechar" aria-label="Fechar player" title="Fechar player">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </footer>
+    </template>
 
     @* toast do Diogo, global: qualquer JS chama mostrarToast("mensagem") (fica no site.js). O role="status" faz o leitor de tela anunciar *@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

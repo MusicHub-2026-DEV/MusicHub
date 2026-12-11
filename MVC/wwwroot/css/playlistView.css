@@ -288,8 +288,18 @@ body {
     display: none;
 }
 
-.tabela-musicas tbody tr:hover .faixa-play {
+.tabela-musicas tbody tr:hover .faixa-play,
+.tabela-musicas tbody tr:has(.faixa-play.tocando) .faixa-play {
     display: block;
+}
+
+/* música que está tocando no player */
+.tabela-musicas tbody tr:has(.faixa-play.tocando) .numero {
+    display: none;
+}
+
+.tabela-musicas tbody tr:has(.faixa-play.tocando) .faixa strong {
+    color: var(--roxo-hover);
 }
 
 .faixa {

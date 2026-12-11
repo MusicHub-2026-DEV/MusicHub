@@ -376,12 +376,21 @@
 }
 
 /* ================= PLAYER (barra fixa embaixo, usada em várias telas) ================= */
+/* O player.js cria a barra no primeiro play (template #tpl-player do _Layout) e coloca .com-player no body */
+body.com-player {
+    padding-bottom: var(--altura-player); /* o fim da página não fica escondido atrás da barra */
+}
+
+body.com-player .toast {
+    bottom: calc(var(--altura-player) + 16px);
+}
+
 .player {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 10;
+    z-index: 950; /* acima da tela de reprodução, abaixo do toast */
 
     height: var(--altura-player); /* variável fica no base.css */
     padding: 0 50px;
@@ -401,6 +410,23 @@
     align-items: center;
     gap: 12px;
     min-width: 0; /* deixa o texto encolher e virar "..." */
+}
+
+/* capa + nome viram um botão que abre a tela de reprodução */
+.player-abrir {
+    padding: 4px;
+    margin-left: -4px;
+    border-radius: 10px;
+    text-align: left;
+    transition: background-color 0.2s;
+}
+
+.player-abrir:hover {
+    background-color: var(--superficie);
+}
+
+.player-abrir:focus-visible {
+    outline: 2px solid var(--roxo-hover);
 }
 
 .player-capa {
@@ -570,6 +596,152 @@
     width: 135px;
 }
 
+/* sem anterior/próxima (uma faixa só) ou sem duração ainda */
+.player-btn:disabled,
+.player-progresso .barra:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.player-btn:disabled:hover {
+    color: var(--texto);
+}
+
+/* o Spotify não permite controlar o volume pelo site */
+.barra-volume:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.player-volume.sem-volume i {
+    opacity: 0.4;
+}
+
+.player-fechar {
+    margin-left: 8px;
+    font-size: 16px;
+    color: var(--texto-fraco);
+    transition: color 0.2s;
+}
+
+.player-fechar:hover {
+    color: var(--texto);
+}
+
+/* ================= TELA DE REPRODUÇÃO (vem de pages/reproducao) ================= */
+/* Camada por cima da página (e não outra página) para a música não parar. Abre pela capa da barra */
+.reproducao {
+    position: fixed;
+    inset: 0 0 var(--altura-player) 0;
+    z-index: 900;
+    overflow: hidden;
+    isolation: isolate;
+
+    display: grid;
+    place-items: center;
+    padding: 72px 24px 32px;
+
+    background-color: #000;
+    animation: reproducao-entrar 0.3s ease;
+}
+
+.reproducao[hidden] {
+    display: none;
+}
+
+@keyframes reproducao-entrar {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
+
+/* a página de trás não rola enquanto a tela está aberta */
+body.reproducao-aberta {
+    overflow: hidden;
+}
+
+.reproducao-fundo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    filter: blur(8.5vmin) brightness(0.6) saturate(1.3);
+    transform: scale(1.4);
+}
+
+.reproducao-fechar {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.35);
+    font-size: 18px;
+    transition: background-color 0.2s;
+}
+
+.reproducao-fechar:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* a área da capa é o espaço que sobra entre o topo e o player */
+.reproducao-conteudo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    container-type: size;
+}
+
+.reproducao-capa {
+    /* navegadores antigos: 60% do menor lado da tela */
+    width: min(60vmin, 520px);
+    /* navegadores novos: o maior quadrado que cabe deixando espaço para o nome */
+    width: min(100cqw, calc(100cqh - 90px), 520px);
+    aspect-ratio: 1;
+    height: auto;
+
+    object-fit: cover;
+    border-radius: clamp(8px, 1.5vmin, 16px);
+    box-shadow: 0 2vmin 5vmin rgba(0, 0, 0, 0.6);
+}
+
+.reproducao-textos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    text-align: center;
+}
+
+.reproducao-textos strong,
+.reproducao-textos span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.reproducao-textos strong {
+    font-size: clamp(20px, 3vw, 28px);
+}
+
+.reproducao-textos span {
+    color: var(--texto-suave);
+}
+
 @media (max-width: 600px) {
     .cards-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -587,10 +759,25 @@
         padding: 0 16px;
     }
 
-    .player-musica,
-    .player-volume,
     .player-pular {
         display: none;
+    }
+
+    /* no celular a barra fica: capa pequena | controles | fechar */
+    .player {
+        grid-template-columns: auto 1fr auto;
+        gap: 12px;
+    }
+
+    .player-textos,
+    .player-volume i,
+    .barra-volume {
+        display: none;
+    }
+
+    .player-capa {
+        width: 48px;
+        height: 48px;
     }
 
     .player-controles {

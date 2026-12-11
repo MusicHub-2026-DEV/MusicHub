@@ -46,7 +46,8 @@
             }
 
             @* mesma lista do Top 10 da Home (classes do home.css), só que numa coluna só; clicar na linha toca a música *@
-            <ol class="top10 lista-busca">
+            @* data-fila: os resultados viram a fila do player (próxima, anterior, aleatório) *@
+            <ol class="top10 lista-busca" id="resultadosBusca" data-fila>
                 @for (var i = 0; i < Model.Count; i++)
                 {
                     var musica = Model[i];
@@ -60,7 +61,8 @@
                             <span>@musica.IdAlbumNavigation.NomesArtistas</span>
                         </div>
                         <span class="top-duracao">@TimeSpan.FromSeconds(musica.Duracao).ToString(@"m\:ss")</span>
-                        <button type="button" class="top-play" data-tocar="spotify:track:@musica.SpotifyId" data-nome="@musica.Nome" aria-label="Tocar @musica.Nome">
+                        <button type="button" class="top-play" data-tocar="spotify:track:@musica.SpotifyId" data-nome="@musica.Nome" aria-label="Tocar @musica.Nome"
+                            data-artista="@musica.IdAlbumNavigation.NomesArtistas" data-capa="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)">
                             <i class="fa-solid fa-play"></i>
                         </button>
 

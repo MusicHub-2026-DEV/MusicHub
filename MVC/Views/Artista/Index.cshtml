@@ -30,7 +30,8 @@
             @* toca o artista no Spotify; artista criado só no banco ainda não tem o que tocar *@
             @if (Model.Artist.SpotifyId != null)
             {
-                <button type="button" class="btn btn-primario" data-tocar="spotify:artist:@Model.Artist.SpotifyId" data-nome="@Model.Artist.Nome">
+                <button type="button" class="btn btn-primario" data-tocar="spotify:artist:@Model.Artist.SpotifyId" data-nome="@Model.Artist.Nome"
+                    data-artista="Artista" data-capa="@photo">
                     <i class="fa-solid fa-play"></i> <span>Ouvir</span>
                 </button>
             }

@@ -65,7 +65,8 @@
                             <p>@album.NomesArtistas</p>
                             @if (album.SpotifyId != null)
                             {
-                                <button type="button" class="btn btn-primario" data-tocar="spotify:album:@album.SpotifyId" data-nome="@album.Nome">
+                                <button type="button" class="btn btn-primario" data-tocar="spotify:album:@album.SpotifyId" data-nome="@album.Nome"
+                                    data-artista="@album.NomesArtistas" data-capa="@(album.CaminhoCapa ?? fallbackImage)">
                                     <i class="fa-solid fa-play"></i> <span>Ouvir agora</span>
                                 </button>
                             }
@@ -97,7 +98,8 @@
         <section class="secao revelar">
             <h2 class="titulo-secao">Top 10 mais curtidas</h2>
 
-            <ol class="top10">
+            @* data-fila: o Top 10 vira a fila do player (próxima, anterior, aleatório) *@
+            <ol class="top10" id="top10" data-fila>
                 @for (var i = 0; i < Model.TopTracks.Count; i++)
                 {
                     var track = Model.TopTracks[i];
@@ -110,7 +112,8 @@
                         </div>
                         @if (track.SpotifyId != null)
                         {
-                            <button type="button" class="top-play" data-tocar="spotify:track:@track.SpotifyId" data-nome="@track.Nome" aria-label="Tocar @track.Nome">
+                            <button type="button" class="top-play" data-tocar="spotify:track:@track.SpotifyId" data-nome="@track.Nome" aria-label="Tocar @track.Nome"
+                                data-artista="@track.IdAlbumNavigation.NomesArtistas" data-capa="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)">
                                 <i class="fa-solid fa-play"></i>
                             </button>
                         }
@@ -125,10 +128,10 @@
 
         @* cada humor toca uma playlist pronta do Spotify no player (não precisa de tela nova) *@
         <div class="vibes">
-            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DXdPec7aLTmlC" data-nome="músicas alegres"><img src="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=600&q=80" alt=""><span>Alegre</span></button>
-            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DX3YSRoSdA634" data-nome="músicas tristes"><img src="https://images.unsplash.com/photo-1763665636982-144fae0b9312?w=600&q=80" alt=""><span>Triste</span></button>
-            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DX4sWSpwq3LiO" data-nome="músicas pra relaxar"><img src="https://images.unsplash.com/photo-1501772418-b33899635bca?w=600&q=80" alt=""><span>Cansado</span></button>
-            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DX76Wlfdnj7AP" data-nome="músicas pra treinar"><img src="https://images.unsplash.com/photo-1758521959972-83d0bd10a152?w=600&q=80" alt=""><span>Fit</span></button>
+            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DXdPec7aLTmlC" data-artista="Playlist do Spotify" data-capa="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=600&q=80" data-nome="músicas alegres"><img src="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=600&q=80" alt=""><span>Alegre</span></button>
+            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DX3YSRoSdA634" data-artista="Playlist do Spotify" data-capa="https://images.unsplash.com/photo-1763665636982-144fae0b9312?w=600&q=80" data-nome="músicas tristes"><img src="https://images.unsplash.com/photo-1763665636982-144fae0b9312?w=600&q=80" alt=""><span>Triste</span></button>
+            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DX4sWSpwq3LiO" data-artista="Playlist do Spotify" data-capa="https://images.unsplash.com/photo-1501772418-b33899635bca?w=600&q=80" data-nome="músicas pra relaxar"><img src="https://images.unsplash.com/photo-1501772418-b33899635bca?w=600&q=80" alt=""><span>Cansado</span></button>
+            <button type="button" class="vibe" data-tocar="spotify:playlist:37i9dQZF1DX76Wlfdnj7AP" data-artista="Playlist do Spotify" data-capa="https://images.unsplash.com/photo-1758521959972-83d0bd10a152?w=600&q=80" data-nome="músicas pra treinar"><img src="https://images.unsplash.com/photo-1758521959972-83d0bd10a152?w=600&q=80" alt=""><span>Fit</span></button>
         </div>
     </section>
 

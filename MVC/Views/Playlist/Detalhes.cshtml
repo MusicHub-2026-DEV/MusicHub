@@ -11,7 +11,8 @@
     // Include(p => p.PlaylistMusica).ThenInclude(pm => pm.IdMusicaNavigation).ThenInclude(m => m.IdAlbumNavigation).ThenInclude(a => a.IdArtista)
     var faixas = Model.PlaylistMusica.OrderBy(pm => pm.DataAdicao).ToList();
     var tempo = TimeSpan.FromSeconds(faixas.Sum(pm => pm.IdMusicaNavigation.Duracao));
-    var primeiraDoSpotify = faixas.Select(pm => pm.IdMusicaNavigation).FirstOrDefault(m => m.SpotifyId != null);
+    // dá para tocar a faixa se ela tem MP3 próprio (CaminhoAudio) ou está no Spotify
+    var temOQueTocar = faixas.Any(pm => pm.IdMusicaNavigation.CaminhoAudio != null || pm.IdMusicaNavigation.SpotifyId != null);
     var duracaoTotal = tempo.TotalHours >= 1 ? $"{(int)tempo.TotalHours} h {tempo.Minutes} min" : $"{tempo.Minutes} min";
 
     // só o dono vê os botões de editar, excluir e remover (o controller também precisa conferir isso)
@@ -66,11 +67,10 @@
             </p>
 
             <div class="acoes">
-                @* a playlist é nossa (não existe no Spotify), então o play grande toca a primeira música *@
-                @if (primeiraDoSpotify != null)
+                @* o play grande toca a fila das músicas abaixo (player.js), desde a primeira *@
+                @if (temOQueTocar)
                 {
-                    <button type="button" class="btn-play" aria-label="Tocar playlist"
-                        data-tocar="spotify:track:@primeiraDoSpotify.SpotifyId" data-nome="@primeiraDoSpotify.Nome">
+                    <button type="button" class="btn-play" aria-label="Tocar playlist" data-fila-de="#faixasPlaylist">
                         <i class="fa-solid fa-play"></i>
                     </button>
                 }
@@ -130,7 +130,8 @@
                     </tr>
                 </thead>
 
-                <tbody>
+                @* data-fila: as músicas formam a fila do player (próxima, anterior, aleatório) *@
+                <tbody id="faixasPlaylist" data-fila>
                     @for (var i = 0; i < faixas.Count; i++)
                     {
                         var musica = faixas[i].IdMusicaNavigation;
@@ -138,7 +139,11 @@
                         <tr>
                             <td class="col-numero">
                                 <span class="numero">@(i + 1)</span>
-                                <button type="button" class="faixa-play" data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-nome="@musica.Nome" aria-label="Tocar @musica.Nome"><i class="fa-solid fa-play"></i></button>
+                                <button type="button" class="faixa-play" aria-label="Tocar @musica.Nome"
+                                    data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio"
+                                    data-nome="@musica.Nome" data-artista="@album.NomesArtistas" data-capa="@(album.CaminhoCapa ?? fallbackImage)">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
                             </td>
                             <td>
                                 <div class="faixa">

@@ -21,11 +21,8 @@
     var tempo = TimeSpan.FromSeconds(musicas.Sum(m => m.Duracao));
     var duracaoTotal = tempo.TotalHours >= 1 ? $"{(int)tempo.TotalHours} h {tempo.Minutes} min" : $"{tempo.Minutes} min";
 
-    // o play grande toca o álbum inteiro no Spotify; álbum criado só no banco toca a primeira faixa que tiver SpotifyId
-    var primeiraDoSpotify = musicas.FirstOrDefault(m => m.SpotifyId != null);
-    var uriAlbum = album.SpotifyId != null ? $"spotify:album:{album.SpotifyId}"
-        : primeiraDoSpotify != null ? $"spotify:track:{primeiraDoSpotify.SpotifyId}"
-        : null;
+    // dá para tocar a faixa se ela tem MP3 próprio (CaminhoAudio) ou está no Spotify
+    var temOQueTocar = musicas.Any(m => m.CaminhoAudio != null || m.SpotifyId != null);
 }
 
 @section Styles {
@@ -58,10 +55,10 @@
         </p>
 
         <div class="album-acoes">
-            @if (uriAlbum != null)
+            @* o play grande toca a fila das faixas abaixo (player.js), desde a primeira *@
+            @if (temOQueTocar)
             {
-                <button type="button" class="btn btn-primario btn-play" aria-label="Tocar álbum"
-                    data-tocar="@uriAlbum" data-nome="@album.Nome">
+                <button type="button" class="btn btn-primario btn-play" aria-label="Tocar álbum" data-fila-de="#faixasAlbum">
                     <i class="fa-solid fa-play"></i>
                 </button>
             }
@@ -108,16 +105,20 @@
                             <th class="col-duracao"><i class="fa-regular fa-clock" aria-label="Duração"></i></th>
                         </tr>
                     </thead>
-                    <tbody>
+                    @* data-fila: as faixas formam a fila do player (próxima, anterior, aleatório) *@
+                    <tbody id="faixasAlbum" data-fila>
                         @foreach (var musica in musicas)
                         {
                             <tr>
                                 <td class="col-numero">
                                     <span class="numero">@musica.NumeroFaixa</span>
-                                    @if (musica.SpotifyId != null)
+                                    @if (musica.CaminhoAudio != null || musica.SpotifyId != null)
                                     {
-                                        <button type="button" class="faixa-play" data-tocar="spotify:track:@musica.SpotifyId" data-nome="@musica.Nome"
-                                            aria-label="Tocar @musica.Nome"><i class="fa-solid fa-play"></i></button>
+                                        <button type="button" class="faixa-play" aria-label="Tocar @musica.Nome"
+                                            data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio"
+                                            data-nome="@musica.Nome" data-artista="@album.NomesArtistas" data-capa="@capa">
+                                            <i class="fa-solid fa-play"></i>
+                                        </button>
                                     }
                                 </td>
                                 <td>

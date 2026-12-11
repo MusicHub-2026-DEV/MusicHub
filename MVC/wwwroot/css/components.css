@@ -843,6 +843,16 @@ body.reproducao-aberta {
 }
 
 /* ================= RODAPÉ (home, minhas playlists...) ================= */
+/* rodapé sempre no fim da tela: o body do _Layout vira coluna e o conteúdo cresce para ocupar o que sobra */
+body.layout-site {
+    display: flex;
+    flex-direction: column;
+}
+
+.layout-conteudo {
+    flex: 1 0 auto;
+}
+
 .rodape {
     background-color: var(--superficie);
     border-top: 1px solid var(--borda);

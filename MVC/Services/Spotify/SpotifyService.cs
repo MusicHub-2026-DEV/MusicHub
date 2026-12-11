@@ -107,6 +107,28 @@ public class SpotifyService
         return artistas;
     }
 
+    // Custa 1 da cota. A música já vem com o álbum dela (nome, capa, data e artistas)
+    public async Task<Musica?> GetTrackAsync(string spotifyId)
+    {
+        var resposta = await GetAsync<SpotifyTrack>($"tracks/{Uri.EscapeDataString(spotifyId)}");
+
+        return resposta == null ? null : ParaMusica(resposta);
+    }
+
+    // Aceita o link (open.spotify.com/track/ID?si=...), a URI (spotify:track:ID) ou o ID puro.
+    // tipo: "track", "album" ou "artist". Não chama o Spotify, então não gasta cota.
+    public static string? ExtrairSpotifyId(string? texto, string tipo)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return null;
+
+        // procura "track/ID" ou "track:ID"; o ID do Spotify tem sempre 22 letras e números
+        var achou = System.Text.RegularExpressions.Regex.Match(texto, $@"{tipo}[/:]([A-Za-z0-9]{{22}})");
+        if (achou.Success) return achou.Groups[1].Value;
+
+        // não é link: aceita se já for o ID puro
+        return System.Text.RegularExpressions.Regex.IsMatch(texto.Trim(), "^[A-Za-z0-9]{22}$") ? texto.Trim() : null;
+    }
+
     // Custa 1 da cota e já vem com as músicas do álbum
     public async Task<Album?> GetAlbumAsync(string spotifyId)
     {
@@ -135,7 +157,6 @@ public class SpotifyService
             Tipo = a.AlbumType switch
             {
                 "single" => "Single",
-                "compilation" => "Coletanea",
                 _ => "Album"
             },
 

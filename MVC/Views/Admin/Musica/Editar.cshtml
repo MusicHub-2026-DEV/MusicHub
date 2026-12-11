@@ -25,7 +25,6 @@
 
         <div class="cadastro-grid">
 
-            <!-- ============ Coluna principal ============ -->
             <div class="cadastro-coluna">
 
                 <section class="painel-card" data-section="informacoes">
@@ -37,7 +36,6 @@
                     </header>
 
                     <div class="form-grade">
-                        <!-- TÍTULO -->
                         <div class="form-campo form-campo-cheio">
                             <label asp-for="Nome">Título <b>*</b></label>
                             <input asp-for="Nome" class="form-controle" type="text" maxlength="120" placeholder="Ex.: Borderline">
@@ -68,6 +66,7 @@
                                 }
                             </select>
                             <span asp-validation-for="IdAlbum" class="form-erro"></span>
+                            <a asp-controller="AlbumAdmin" asp-action="Cadastrar" class="form-dica-link">Álbum não está na lista? Cadastrar novo</a>
                         </div>
                     </div>
                 </section>
@@ -81,21 +80,18 @@
                     </header>
 
                     <div class="form-grade">
-                        <!-- DURAÇÃO -->
                         <div class="form-campo">
                             <label asp-for="Duracao">Duração <b>*</b></label>
                             <input asp-for="Duracao" class="form-controle" type="text" inputmode="numeric" maxlength="5" placeholder="mm:ss">
                             <span asp-validation-for="Duracao" class="form-erro"></span>
                         </div>
 
-                        <!-- Nº DA FAIXA -->
                         <div class="form-campo">
                             <label asp-for="NumeroFaixa">Nº da faixa <b>*</b></label>
                             <input asp-for="NumeroFaixa" class="form-controle" type="number" min="1" max="999" placeholder="1">
                             <span asp-validation-for="NumeroFaixa" class="form-erro"></span>
                         </div>
 
-                        <!-- EXPLÍCITO -->
                         <label class="form-switch form-campo-cheio" for="Explicito">
                             <input asp-for="Explicito" type="checkbox">
                             <span class="switch-trilho" aria-hidden="true"></span>
@@ -108,11 +104,8 @@
                 </section>
             </div>
 
-            <!-- ============ Coluna lateral ============ -->
             <aside class="cadastro-coluna">
 
-                <!-- A música tem SpotifyId OU CaminhoAudio, nunca os dois (CK_Musica_Fonte).
-                     O CSS mostra só o campo da fonte escolhida (via :has). -->
                 <section class="painel-card fonte-audio" data-section="fonte">
                     <header class="painel-topo">
                         <div>
@@ -121,7 +114,6 @@
                         </div>
                     </header>
 
-                    <!-- FONTE -->
                     <fieldset class="form-campo">
                         <legend>Fonte <b>*</b></legend>
                         <div class="segmentado segmentado-2">
@@ -131,15 +123,19 @@
                         <span asp-validation-for="Fonte" class="form-erro"></span>
                     </fieldset>
 
-                    <!-- LINK DO SPOTIFY (o controller recorta o ID, não gasta cota) -->
                     <div class="form-campo fonte-spotify">
                         <label asp-for="LinkSpotify">Link ou ID do Spotify <b>*</b></label>
                         <input asp-for="LinkSpotify" class="form-controle" type="text" placeholder="https://open.spotify.com/track/... ou ID">
+                        <div class="spotify-preencher">
+                            <button type="button" class="btn btn-secundario" data-preencher-spotify="track" data-url="@Url.Action("Preencher", "ImportarAdmin")">
+                                <i class="fa-brands fa-spotify"></i> Preencher com o Spotify
+                            </button>
+                            <p class="spotify-status" data-preencher-status role="status" aria-live="polite"></p>
+                        </div>
                         <p class="form-dica">Colou outro link? O play passa a tocar a nova faixa. O título e a duração não mudam sozinhos.</p>
                         <span asp-validation-for="LinkSpotify" class="form-erro"></span>
                     </div>
 
-                    <!-- ARQUIVO DE ÁUDIO -->
                     <div class="form-campo fonte-arquivo">
                         <label for="audio">Arquivo de áudio @if (string.IsNullOrEmpty(Model.CaminhoAudio)) { <b>*</b> }</label>
 
@@ -160,7 +156,6 @@
             </aside>
         </div>
 
-        <!-- Barra de ações -->
         <div class="cadastro-acoes">
             <a asp-action="Index" class="btn btn-secundario">Cancelar</a>
             <button type="submit" class="btn btn-primario"><i class="fa-solid fa-check"></i> Salvar alterações</button>
@@ -169,6 +164,7 @@
 </main>
 
 @section Scripts {
+    <script src="~/js/preencher_spotify.js" asp-append-version="true"></script>
     <script>
         const selectArtista = document.getElementById('artista');
         const selectAlbum = document.getElementById('album');

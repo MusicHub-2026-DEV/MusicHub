@@ -115,6 +115,105 @@ public class ImportarAdminController : Controller
         return RedirectToAction(nameof(Index), new { q });
     }
 
+    // GET /Admin/Importar/Preencher?link=...&tipo=track|album → custa 1 da cota por clique
+    // Usado pelo botão "Preencher com o Spotify" dos formulários de música e de álbum (preencher_spotify.js).
+    // Não grava nada: só devolve os dados em JSON para o formulário. Quem salva é o MusicaController / AlbumAdminController.
+    [HttpGet("Preencher")]
+    public async Task<IActionResult> Preencher(string? link, string tipo)
+    {
+        if (tipo != "track" && tipo != "album")
+            return BadRequest(new { erro = "Tipo inválido." });
+
+        var spotifyId = SpotifyService.ExtrairSpotifyId(link, tipo);
+
+        if (spotifyId == null)
+            return BadRequest(new { erro = tipo == "track" ? "Cole um link de música do Spotify." : "Cole um link de álbum do Spotify." });
+
+        try
+        {
+            return tipo == "track" ? await PreencherMusicaAsync(spotifyId) : await PreencherAlbumAsync(spotifyId);
+        }
+        catch (HttpRequestException erro)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new { erro = $"Não foi possível falar com o Spotify agora. {erro.Message}" });
+        }
+    }
+
+    private async Task<IActionResult> PreencherMusicaAsync(string spotifyId)
+    {
+        var musica = await _spotify.GetTrackAsync(spotifyId);
+
+        if (musica == null)
+            return NotFound(new { erro = "Música não encontrada no Spotify." });
+
+        var album = musica.IdAlbumNavigation;
+
+        // o álbum da música já está no banco? (pelo SpotifyId) então o formulário já seleciona ele
+        var albumDoBanco = await _context.Album
+            .Where(a => a.SpotifyId == album.SpotifyId)
+            .Select(a => new { a.IdAlbum, a.Excluido })
+            .FirstOrDefaultAsync();
+
+        // para o formulário avisar "essa música já está cadastrada" (no Editar ele ignora a própria música)
+        var idJaCadastrada = await _context.Musica
+            .Where(m => m.SpotifyId == spotifyId)
+            .Select(m => (int?)m.IdMusica)
+            .FirstOrDefaultAsync();
+
+        return Json(new
+        {
+            spotifyId,
+            nome = Cortar(musica.Nome, 120),
+            duracao = $"{musica.Duracao / 60}:{musica.Duracao % 60:00}",
+            numeroFaixa = musica.NumeroFaixa,
+            explicito = musica.Explicito,
+            idJaCadastrada,
+            album = new
+            {
+                nome = album.Nome,
+                artistas = album.NomesArtistas,
+                idAlbum = albumDoBanco is { Excluido: false } ? albumDoBanco.IdAlbum : (int?)null
+            }
+        });
+    }
+
+    private async Task<IActionResult> PreencherAlbumAsync(string spotifyId)
+    {
+        var album = await _spotify.GetAlbumAsync(spotifyId);
+
+        if (album == null)
+            return NotFound(new { erro = "Álbum não encontrado no Spotify." });
+
+        // artistas que já estão no banco (mesmo SpotifyId) são marcados no formulário;
+        // os outros voltam só com o nome, para o admin cadastrar (o formulário não cria artista)
+        var idsSpotify = album.IdArtista.Select(a => a.SpotifyId).ToList();
+        var artistasDoBanco = await _context.Artista
+            .Where(a => idsSpotify.Contains(a.SpotifyId) && !a.Excluido)
+            .Select(a => new { a.IdArtista, a.SpotifyId })
+            .ToListAsync();
+
+        var idJaCadastrado = await _context.Album
+            .Where(a => a.SpotifyId == spotifyId)
+            .Select(a => (int?)a.IdAlbum)
+            .FirstOrDefaultAsync();
+
+        return Json(new
+        {
+            spotifyId,
+            nome = Cortar(album.Nome, 120),
+            tipo = album.Tipo,
+            dataLancamento = album.DataLancamento?.ToString("yyyy-MM-dd"),
+            capa = album.CaminhoCapa,
+            faixas = album.Musica.Count,
+            idJaCadastrado,
+            artistas = album.IdArtista.Select(a => new
+            {
+                nome = a.Nome,
+                idArtista = artistasDoBanco.FirstOrDefault(b => b.SpotifyId == a.SpotifyId)?.IdArtista
+            })
+        });
+    }
+
     // Troca os artistas que vieram do Spotify pelos do banco: quem já existe (mesmo SpotifyId) é reaproveitado,
     // quem não existe é criado com a foto (o álbum do Spotify não traz a foto do artista, por isso a chamada extra)
     private async Task<List<Artista>> ArtistasDoBancoAsync(ICollection<Artista> doSpotify)

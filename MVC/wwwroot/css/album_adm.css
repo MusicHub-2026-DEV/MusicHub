@@ -1,0 +1,36 @@
+.tabela-albuns .musica-celula img {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+}
+
+.tabela-albuns .musica-celula span {
+    display: block;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tabela-albuns .col-faixas,
+.tabela-albuns .col-ano { text-align: center; }
+
+.tabela-albuns th.col-faixas,
+.tabela-albuns th.col-ano { text-align: center; }
+
+@media (max-width: 1640px) {
+    .tabela-albuns .col-fonte { display: none; }
+}
+
+@media (max-width: 1500px) {
+    .tabela-albuns .col-duracao { display: none; }
+}
+
+@media (max-width: 1280px) {
+    .tabela-albuns .col-tipo { display: none; }
+}
+
+@media (max-width: 640px) {
+    .tabela-albuns .col-faixas { display: none; }
+    .tabela-albuns .col-ano { order: 3; flex: none; font-size: 0.8rem; }
+    .tabela-albuns .musica-celula span { max-width: 100%; }
+}

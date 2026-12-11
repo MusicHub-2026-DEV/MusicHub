@@ -1,10 +1,3 @@
-/* ==========================================================================
-   ADICIONAR / EDITAR ÁLBUM (admin)
-   1. Prévia da capa escolhida, antes de enviar o formulário
-   2. Busca e contador na lista de artistas
-   ========================================================================== */
-
-// ---------- 1. Prévia da capa ----------
 const inputCapa = document.getElementById("capa");
 const preview = document.querySelector("[data-capa-preview] img");
 
@@ -14,7 +7,6 @@ if (inputCapa && preview) {
     inputCapa.addEventListener("change", () => {
         const arquivo = inputCapa.files[0];
 
-        // tirou o arquivo: volta para a capa que já estava (no Editar) ou para o vazio
         if (!arquivo) {
             preview.src = capaOriginal;
             preview.hidden = !capaOriginal;
@@ -26,7 +18,6 @@ if (inputCapa && preview) {
     });
 }
 
-// ---------- 2. Artistas ----------
 const seletor = document.querySelector("[data-artistas]");
 
 if (seletor) {
@@ -45,7 +36,6 @@ if (seletor) {
         let visiveis = 0;
 
         for (const chip of chips) {
-            // artista marcado continua visível mesmo fora da busca, para não sumir da tela
             const mostra = texto === "" || chip.dataset.nome.includes(texto) || chip.querySelector("input").checked;
             chip.hidden = !mostra;
             if (mostra) visiveis++;

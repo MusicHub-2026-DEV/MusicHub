@@ -25,7 +25,6 @@
 
         <div class="cadastro-grid">
 
-            <!-- ============ Coluna principal ============ -->
             <div class="cadastro-coluna">
 
                 <section class="painel-card" data-section="informacoes">
@@ -37,7 +36,6 @@
                     </header>
 
                     <div class="form-grade">
-                        <!-- TÍTULO -->
                         <div class="form-campo form-campo-cheio">
                             <label asp-for="Nome">Título <b>*</b></label>
                             <input asp-for="Nome" class="form-controle" type="text" maxlength="120" placeholder="Ex.: Borderline">
@@ -68,6 +66,7 @@
                                 }
                             </select>
                             <span asp-validation-for="IdAlbum" class="form-erro"></span>
+                            <a asp-controller="AlbumAdmin" asp-action="Cadastrar" class="form-dica-link">Álbum não está na lista? Cadastrar novo</a>
                         </div>
                     </div>
                 </section>
@@ -81,21 +80,18 @@
                     </header>
 
                     <div class="form-grade">
-                        <!-- DURAÇÃO -->
                         <div class="form-campo">
                             <label asp-for="Duracao">Duração <b>*</b></label>
                             <input asp-for="Duracao" class="form-controle" type="text" inputmode="numeric" maxlength="5" placeholder="mm:ss">
                             <span asp-validation-for="Duracao" class="form-erro"></span>
                         </div>
 
-                        <!-- Nº DA FAIXA -->
                         <div class="form-campo">
                             <label asp-for="NumeroFaixa">Nº da faixa <b>*</b></label>
                             <input asp-for="NumeroFaixa" class="form-controle" type="number" min="1" max="999" placeholder="1">
                             <span asp-validation-for="NumeroFaixa" class="form-erro"></span>
                         </div>
 
-                        <!-- EXPLÍCITO -->
                         <label class="form-switch form-campo-cheio" for="Explicito">
                             <input asp-for="Explicito" type="checkbox">
                             <span class="switch-trilho" aria-hidden="true"></span>
@@ -110,7 +106,6 @@
 
             <aside class="cadastro-coluna">
 
-           
                 <section class="painel-card fonte-audio" data-section="fonte">
                     <header class="painel-topo">
                         <div>
@@ -161,7 +156,6 @@
             </aside>
         </div>
 
-        <!-- Barra de ações -->
         <div class="cadastro-acoes">
             <a asp-action="Index" class="btn btn-secundario">Cancelar</a>
             <button type="submit" class="btn btn-primario"><i class="fa-solid fa-check"></i> Salvar alterações</button>

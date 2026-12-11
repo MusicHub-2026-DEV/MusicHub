@@ -157,7 +157,6 @@ public class SpotifyService
             Tipo = a.AlbumType switch
             {
                 "single" => "Single",
-                "compilation" => "Coletanea",
                 _ => "Album"
             },
 

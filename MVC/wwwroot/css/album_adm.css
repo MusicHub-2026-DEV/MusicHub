@@ -1,10 +1,3 @@
-/* ==========================================================================
-   VIEW: ÁLBUNS - LISTAGEM (admin)
-   Depende de: musica_adm.css (abas, filtros, tabela, selos, modal e mensagens)
-   Aqui fica só o que é diferente da listagem de músicas.
-   ========================================================================== */
-
-/* capa quadrada um pouco maior que a da música */
 .tabela-albuns .musica-celula img {
     width: 50px;
     height: 50px;
@@ -24,11 +17,6 @@
 .tabela-albuns th.col-faixas,
 .tabela-albuns th.col-ano { text-align: center; }
 
-
-/* ==========================================================================
-   RESPONSIVO (as colunas somem na ordem: fonte, duração, tipo)
-   ========================================================================== */
-
 @media (max-width: 1640px) {
     .tabela-albuns .col-fonte { display: none; }
 }
@@ -41,7 +29,6 @@
     .tabela-albuns .col-tipo { display: none; }
 }
 
-/* Mobile: cada linha vira um card (o resto vem do musica_adm.css) */
 @media (max-width: 640px) {
     .tabela-albuns .col-faixas { display: none; }
     .tabela-albuns .col-ano { order: 3; flex: none; font-size: 0.8rem; }

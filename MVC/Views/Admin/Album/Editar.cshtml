@@ -1,4 +1,4 @@
-@model AlbumFormAdminViewModel
+@model AlbumCadastroAdminViewModel
 
 @{
     Layout = "_LayoutAdmin";
@@ -29,7 +29,6 @@
 
         <div class="cadastro-grid">
 
-            <!-- ============ Coluna principal ============ -->
             <div class="cadastro-coluna">
 
                 <section class="painel-card" data-section="informacoes">
@@ -41,14 +40,12 @@
                     </header>
 
                     <div class="form-grade">
-                        <!-- TÍTULO -->
                         <div class="form-campo form-campo-cheio">
                             <label asp-for="Nome">Título <b>*</b></label>
                             <input asp-for="Nome" class="form-controle" type="text" maxlength="120" placeholder="Ex.: Flower Boy">
                             <span asp-validation-for="Nome" class="form-erro"></span>
                         </div>
 
-                        <!-- GÊNERO -->
                         <div class="form-campo">
                             <label asp-for="IdGenero">Gênero <b>*</b></label>
                             <select asp-for="IdGenero" class="form-controle">
@@ -62,26 +59,21 @@
                             <span asp-validation-for="IdGenero" class="form-erro"></span>
                         </div>
 
-                        <!-- DATA DE LANÇAMENTO -->
                         <div class="form-campo">
                             <label asp-for="DataLancamento">Data de lançamento</label>
                             <input asp-for="DataLancamento" class="form-controle" type="date">
                             <span asp-validation-for="DataLancamento" class="form-erro"></span>
                         </div>
 
-                        <!-- TIPO (mesmos valores do CK_Album_Tipo) -->
                         <fieldset class="form-campo form-campo-cheio">
                             <legend>Tipo de lançamento <b>*</b></legend>
-                            <div class="segmentado segmentado-4">
+                            <div class="segmentado segmentado-2">
                                 <label><input asp-for="Tipo" type="radio" value="Album" id="tipo-album"><span>Álbum</span></label>
-                                <label><input asp-for="Tipo" type="radio" value="EP" id="tipo-ep"><span>EP</span></label>
                                 <label><input asp-for="Tipo" type="radio" value="Single" id="tipo-single"><span>Single</span></label>
-                                <label><input asp-for="Tipo" type="radio" value="Coletanea" id="tipo-coletanea"><span>Coletânea</span></label>
                             </div>
                             <span asp-validation-for="Tipo" class="form-erro"></span>
                         </fieldset>
 
-                        <!-- LINK DO SPOTIFY (opcional; o controller recorta o ID, não gasta cota) -->
                         <div class="form-campo form-campo-cheio">
                             <label asp-for="LinkSpotify">Link ou ID do Spotify</label>
                             <input asp-for="LinkSpotify" class="form-controle" type="text" placeholder="https://open.spotify.com/album/... ou ID (opcional)">
@@ -97,7 +89,6 @@
                     </div>
                 </section>
 
-                <!-- ARTISTAS: álbum é N:N com artista (AlbumArtista), dá para marcar mais de um -->
                 <section class="painel-card" data-section="artistas">
                     <header class="painel-topo">
                         <div>
@@ -149,7 +140,6 @@
                     }
                     else
                     {
-                        <!-- Só leitura: cada faixa é editada na tela da música -->
                         <ol class="faixas-lista">
                             @foreach (Musica faixa in Model.Faixas)
                             {
@@ -170,7 +160,6 @@
                 </section>
             </div>
 
-            <!-- ============ Coluna lateral ============ -->
             <aside class="cadastro-coluna">
 
                 <section class="painel-card" data-section="capa">
@@ -216,7 +205,6 @@
                         </div>
                     </header>
 
-                    <!-- LANÇADO (Album.Lancado) -->
                     <label class="form-switch" for="Lancado">
                         <input asp-for="Lancado" type="checkbox">
                         <span class="switch-trilho" aria-hidden="true"></span>
@@ -229,7 +217,6 @@
             </aside>
         </div>
 
-        <!-- Barra de ações -->
         <div class="cadastro-acoes">
             <a asp-action="Index" class="btn btn-secundario">Cancelar</a>
             <button type="submit" class="btn btn-primario"><i class="fa-solid fa-check"></i> Salvar alterações</button>

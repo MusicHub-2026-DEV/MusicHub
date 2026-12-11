@@ -3,7 +3,7 @@ using MusicHub.Models;
 
 namespace MusicHub.ViewModels;
 
-public class AlbumFormAdminViewModel
+public class AlbumCadastroAdminViewModel
 {
     public int IdAlbum { get; set; }
 
@@ -19,7 +19,7 @@ public class AlbumFormAdminViewModel
     public int? IdGenero { get; set; }
 
     [Required(ErrorMessage = "Selecione o tipo.")]
-    [RegularExpression("^(Album|EP|Single|Coletanea)$", ErrorMessage = "Tipo inválido.")]
+    [RegularExpression("^(Album|Single)$", ErrorMessage = "Escolha Álbum ou Single.")]
     public string Tipo { get; set; } = "Album";
 
     public DateOnly? DataLancamento { get; set; }

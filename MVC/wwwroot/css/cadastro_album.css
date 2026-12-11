@@ -1,16 +1,7 @@
-/* ==========================================================================
-   VIEW: ADICIONAR / EDITAR ÁLBUM (admin)
-   Depende de: cadastro_musica.css (campos, switch, chips, upload, segmentado e barra de ações)
-   Aqui fica só o que é do álbum: tipo com 4 opções, artistas, capa e faixas.
-   ========================================================================== */
-
-/* asterisco de obrigatório no título de um card */
 .painel-topo h2 .obrigatorio { color: var(--roxo-hover); }
 
-/* ---------- Tipo de lançamento (4 opções) ---------- */
 .segmentado-4 { grid-template-columns: repeat(4, 1fr); }
 
-/* ---------- Artistas (chips com busca) ---------- */
 .artistas-seletor { display: flex; flex-direction: column; gap: 14px; }
 
 .artistas-topo {
@@ -55,7 +46,6 @@
     color: var(--roxo-hover);
 }
 
-/* lista com rolagem para não esticar o card quando tiver muitos artistas */
 .artistas-lista {
     max-height: 220px;
     overflow-y: auto;
@@ -65,7 +55,6 @@
 
 .artistas-lista .chip-opcao[hidden] { display: none; }
 
-/* ---------- Capa ---------- */
 .capa-preview {
     position: relative;
     aspect-ratio: 1;
@@ -91,7 +80,6 @@
 
 .capa-vazia { font-size: 2.4rem; color: var(--texto-fraco); }
 
-/* ---------- Faixas ---------- */
 .faixas-aviso {
     display: flex;
     align-items: flex-start;
@@ -153,7 +141,6 @@
 
 .faixa-dur { font-size: 0.8rem; color: var(--texto-fraco); font-variant-numeric: tabular-nums; }
 
-/* mesmo botão de ícone da listagem (musica_adm.css não é carregado aqui) */
 .faixa-item .acao-icone {
     flex: none;
     display: inline-grid;
@@ -166,11 +153,6 @@
     transition: background-color 0.2s, color 0.2s;
 }
 .faixa-item .acao-icone:hover { background-color: var(--superficie-clara); color: var(--roxo-hover); }
-
-
-/* ==========================================================================
-   RESPONSIVO
-   ========================================================================== */
 
 @media (max-width: 640px) {
     .segmentado-4 { grid-template-columns: repeat(2, 1fr); }

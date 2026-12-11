@@ -6,7 +6,6 @@
     ViewData["Subtitle"] = "Gerencie as músicas da biblioteca";
     ViewData["ActiveMenu"] = "Musicas";
 
-    // Filtros que o controller devolveu no ViewBag (para a tela manter o que foi escolhido)
     var busca = ViewBag.Busca as string;
     var generoSelecionado = ViewBag.Genero as int?;
     var fonte = ViewBag.Fonte as string;
@@ -21,7 +20,6 @@
 
 <main class="admin-main" id="view-musicas">
 
-    <!-- Bloco 1: Abas de status + botão de cadastro (status = Album.Lancado do álbum da música) -->
     <section class="pagina-topo" data-section="topo">
         <nav class="abas-status" aria-label="Filtrar por status">
             <a asp-action="Index" asp-route-q="@busca" asp-route-genero="@generoSelecionado" asp-route-fonte="@fonte" asp-route-ordem="@ordem"
@@ -37,7 +35,6 @@
         </a>
     </section>
 
-    <!-- Bloco 2: Filtros + tabela -->
     <section class="painel-card" data-section="listagem">
 
         @if (TempData["Sucesso"] != null)
@@ -54,10 +51,8 @@
             </div>
         }
 
-        <!-- FILTROS (enviados por GET para o controller; o gênero vem do álbum) -->
         <form class="filtros-barra" asp-action="Index" method="get" role="search">
 
-            <!-- filtrar não perde a aba escolhida -->
             <input type="hidden" name="status" value="@status">
 
             <label class="filtro-busca">
@@ -166,7 +161,6 @@
 
     @foreach (var musica in Model)
     {
-        <!-- Modal de confirmação (CSS puro, via :target) -->
         <div class="modal-excluir" id="excluir-@musica.IdMusica" role="dialog" aria-modal="true" aria-labelledby="excluir-@musica.IdMusica-titulo">
             <a href="#" class="modal-fundo" aria-label="Fechar"></a>
             <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="@musica.IdMusica">

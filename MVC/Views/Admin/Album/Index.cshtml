@@ -6,7 +6,6 @@
     ViewData["Subtitle"] = "Gerencie os álbuns da biblioteca";
     ViewData["ActiveMenu"] = "Albuns";
 
-    // Filtros que o controller devolveu no ViewBag (para a tela manter o que foi escolhido)
     var busca = ViewBag.Busca as string;
     var tipo = ViewBag.Tipo as string;
     var generoSelecionado = ViewBag.Genero as int?;
@@ -14,7 +13,6 @@
     var status = ViewBag.Status as string;
     var generos = ViewBag.Generos as List<Genero> ?? new List<Genero>();
 
-    // Album.Tipo guarda o valor do CK_Album_Tipo; aqui vira o texto da tela
     string NomeTipo(string t) => t switch
     {
         "Coletanea" => "Coletânea",
@@ -30,7 +28,6 @@
 
 <main class="admin-main" id="view-albuns">
 
-    <!-- Bloco 1: Abas de status (Album.Lancado) + botão de cadastro -->
     <section class="pagina-topo" data-section="topo">
         <nav class="abas-status" aria-label="Filtrar por status">
             <a asp-action="Index" asp-route-q="@busca" asp-route-tipo="@tipo" asp-route-genero="@generoSelecionado" asp-route-ordem="@ordem"
@@ -46,7 +43,6 @@
         </a>
     </section>
 
-    <!-- Bloco 2: Filtros + tabela -->
     <section class="painel-card" data-section="listagem">
 
         @if (TempData["Sucesso"] != null)
@@ -63,10 +59,8 @@
             </div>
         }
 
-        <!-- FILTROS (enviados por GET para o controller) -->
         <form class="filtros-barra" asp-action="Index" method="get" role="search">
 
-            <!-- filtrar não perde a aba escolhida -->
             <input type="hidden" name="status" value="@status">
 
             <label class="filtro-busca">
@@ -133,7 +127,6 @@
                         {
                             var album = Model[i];
 
-                            // músicas excluídas (Excluido = true) não contam
                             var faixas = album.Musica.Where(m => !m.Excluido).ToList();
                             var minutos = (int)Math.Round(faixas.Sum(m => m.Duracao) / 60.0);
 
@@ -184,7 +177,6 @@
 
     @foreach (var album in Model)
     {
-        <!-- Modal de confirmação (CSS puro, via :target) -->
         <div class="modal-excluir" id="excluir-@album.IdAlbum" role="dialog" aria-modal="true" aria-labelledby="excluir-@album.IdAlbum-titulo">
             <a href="#" class="modal-fundo" aria-label="Fechar"></a>
             <form class="modal-caixa" method="post" asp-action="Excluir" asp-route-id="@album.IdAlbum">

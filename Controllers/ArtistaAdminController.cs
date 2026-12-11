@@ -1,17 +1,13 @@
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusicHub.Data;
 using MusicHub.Models;
 using MusicHub.ViewModels;
+using MusicHub.Services.Spotify;
 
 namespace MusicHub.Controllers;
 
-/// <summary>
-/// CRUD de artistas do painel admin (/Admin/Artista).
-/// A página pública do artista continua no ArtistaController (/Artista/Index/{id}).
-/// </summary>
 [Authorize(Roles = "Administrador")]
 [Route("Admin/Artista")]
 public class ArtistaAdminController : Controller
@@ -21,7 +17,7 @@ public class ArtistaAdminController : Controller
     private const string ViewFormulario = "~/Views/Admin/Artista/Formulario.cshtml";
 
     private static readonly string[] ExtensoesFoto = [".jpg", ".jpeg", ".png", ".webp"];
-    private const long TamanhoMaximoFoto = 5 * 1024 * 1024; // 5 MB
+    private const long TamanhoMaximoFoto = 5 * 1024 * 1024;
 
     private readonly AppDbContext _context;
     private readonly IWebHostEnvironment _environment;
@@ -32,7 +28,6 @@ public class ArtistaAdminController : Controller
         _environment = environment;
     }
 
-    // GET /Admin/Artista?q=&status=&genero=&ordem=&pagina=
     [HttpGet("")]
     public async Task<IActionResult> Index(string? q, string? status, int? genero, string? ordem, int pagina = 1)
     {
@@ -48,7 +43,6 @@ public class ArtistaAdminController : Controller
             Status = status,
             Genero = genero,
             Ordem = ordem,
-            // Contagens das abas (Ativo = não excluído, Inativo = excluído)
             TotalTodos = await artistas.CountAsync(),
             TotalAtivos = await artistas.CountAsync(a => !a.Excluido),
             Generos = await _context.Genero.AsNoTracking().OrderBy(g => g.Nome).ToListAsync(),
@@ -105,14 +99,12 @@ public class ArtistaAdminController : Controller
         return View(ViewLista, model);
     }
 
-    // GET /Admin/Artista/Adicionar
     [HttpGet("Adicionar")]
     public IActionResult Adicionar()
     {
         return View(ViewFormulario, new ArtistaFormViewModel());
     }
 
-    // POST /Admin/Artista/Adicionar
     [HttpPost("Adicionar")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(TamanhoMaximoFoto + 1024 * 1024)]
@@ -139,6 +131,11 @@ public class ArtistaAdminController : Controller
         {
             artista.CaminhoFoto = await SalvarFotoAsync(model.Foto);
         }
+        else if (model.CaminhoFoto?.StartsWith("https://i.scdn.co/") == true)
+        {
+            // foto que veio do "Preencher com o Spotify" (só aceita o CDN do Spotify)
+            artista.CaminhoFoto = model.CaminhoFoto;
+        }
 
         _context.Artista.Add(artista);
         await _context.SaveChangesAsync();
@@ -147,7 +144,6 @@ public class ArtistaAdminController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET /Admin/Artista/Editar/5
     [HttpGet("Editar/{id:int}")]
     public async Task<IActionResult> Editar(int id)
     {
@@ -170,7 +166,6 @@ public class ArtistaAdminController : Controller
         });
     }
 
-    // POST /Admin/Artista/Editar/5
     [HttpPost("Editar/{id:int}")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(TamanhoMaximoFoto + 1024 * 1024)]
@@ -184,8 +179,10 @@ public class ArtistaAdminController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        model.IdArtista = id; // o id da rota é a fonte da verdade
-        model.CaminhoFoto = artista.CaminhoFoto; // a tela mostra a foto atual se voltar com erro
+        model.IdArtista = id;
+        // guarda a foto que veio do "Preencher com o Spotify" antes de trocar pela atual (usada se a tela voltar com erro)
+        var fotoDoSpotify = model.CaminhoFoto;
+        model.CaminhoFoto = artista.CaminhoFoto;
         Normalizar(model);
 
         var spotifyId = await ValidarAsync(model, idAtual: id);
@@ -200,10 +197,13 @@ public class ArtistaAdminController : Controller
         artista.SpotifyId = spotifyId;
         artista.Excluido = model.Status == "inativo";
 
-        // Sem foto nova = mantém a atual (inclusive a que veio do Importar do Spotify)
         if (model.Foto != null)
         {
             artista.CaminhoFoto = await SalvarFotoAsync(model.Foto);
+        }
+        else if (fotoDoSpotify?.StartsWith("https://i.scdn.co/") == true)
+        {
+            artista.CaminhoFoto = fotoDoSpotify;
         }
 
         await _context.SaveChangesAsync();
@@ -212,7 +212,6 @@ public class ArtistaAdminController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // POST /Admin/Artista/Excluir/5 — exclusão lógica (artista passa a Inativo)
     [HttpPost("Excluir/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Excluir(int id)
@@ -239,20 +238,18 @@ public class ArtistaAdminController : Controller
         model.LinkSpotify = string.IsNullOrWhiteSpace(model.LinkSpotify) ? null : model.LinkSpotify.Trim();
     }
 
-    // Valida o formulário e devolve o SpotifyId recortado do link (ou null se o campo veio vazio)
     private async Task<string?> ValidarAsync(ArtistaFormViewModel model, int idAtual)
     {
         string? spotifyId = null;
 
         if (model.LinkSpotify != null)
         {
-            spotifyId = ExtrairSpotifyId(model.LinkSpotify);
+            spotifyId = SpotifyService.ExtrairSpotifyId(model.LinkSpotify, "artist");
 
             if (spotifyId == null)
             {
                 ModelState.AddModelError(nameof(model.LinkSpotify), "Cole um link de artista do Spotify ou o ID (22 caracteres).");
             }
-            // O índice único do SpotifyId vale também para artistas inativos
             else if (await _context.Artista.AnyAsync(a => a.SpotifyId == spotifyId && a.IdArtista != idAtual))
             {
                 ModelState.AddModelError(nameof(model.LinkSpotify), "Já existe um artista com este Spotify.");
@@ -274,15 +271,6 @@ public class ArtistaAdminController : Controller
         }
 
         return spotifyId;
-    }
-
-    // Aceita link (open.spotify.com/artist/ID), URI (spotify:artist:ID) ou o ID puro
-    private static string? ExtrairSpotifyId(string texto)
-    {
-        var achou = Regex.Match(texto, @"artist[/:]([A-Za-z0-9]{22})");
-        if (achou.Success) return achou.Groups[1].Value;
-
-        return Regex.IsMatch(texto, "^[A-Za-z0-9]{22}$") ? texto : null;
     }
 
     // Salva a foto em wwwroot/images/artista com nome único e devolve o caminho para o banco

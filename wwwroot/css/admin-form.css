@@ -259,3 +259,22 @@ textarea.form-controle { resize: vertical; line-height: 1.5; }
     .cadastro-acoes .btn { flex: 1 1 100%; }
     .cadastro-acoes .btn-primario { order: -1; }
 }
+
+/* Botão "Preencher com o Spotify" (mesmo estilo dos formulários de música e álbum) */
+.spotify-preencher { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+.spotify-preencher .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+.spotify-preencher .btn i { color: #1DB954; }
+.spotify-preencher .btn:disabled { opacity: 0.6; cursor: wait; }
+
+.spotify-status { font-size: 0.78rem; line-height: 1.45; color: var(--texto-suave); }
+.spotify-status:empty { display: none; }
+.spotify-status strong { color: var(--texto); }
+.spotify-status.sucesso { color: #4ADE80; }
+.spotify-status.aviso { color: #FACC15; }
+.spotify-status.erro { color: #F87171; }

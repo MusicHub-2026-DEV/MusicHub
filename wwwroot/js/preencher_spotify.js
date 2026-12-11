@@ -100,9 +100,35 @@ if (botaoSpotify) {
         mostrar(mensagem, tipoMensagem);
     }
 
+    function preencherArtista(dados) {
+        const idAtual = Number(document.getElementById("IdArtista")?.value || 0);
+
+        if (dados.idJaCadastrado && dados.idJaCadastrado !== idAtual) {
+            mostrar("Esse artista já está cadastrado na biblioteca.", "erro");
+            return;
+        }
+
+        definir("Nome", dados.nome);
+        definir("LinkSpotify", "https://open.spotify.com/artist/" + dados.spotifyId);
+
+        // a foto vai como link no campo escondido; o preview troca o ícone pela foto
+        if (dados.foto) {
+            definir("CaminhoFoto", dados.foto);
+
+            const preview = document.querySelector("[data-foto-preview]");
+            if (preview) {
+                preview.classList.add("upload-icone-avatar");
+                preview.innerHTML = `<img src="${texto(dados.foto)}" alt="Foto de ${texto(dados.nome)}">`;
+            }
+        }
+
+        mostrar("Dados preenchidos. O Spotify não traz biografia: escreva se quiser, confira e salve.", "sucesso");
+    }
+
     botaoSpotify.addEventListener("click", async () => {
         if (!inputLink.value.trim()) {
-            mostrar(tipo === "track" ? "Cole o link da música primeiro." : "Cole o link do álbum primeiro.", "erro");
+            const oQue = { track: "da música", album: "do álbum", artist: "do artista" }[tipo];
+            mostrar(`Cole o link ${oQue} primeiro.`, "erro");
             inputLink.focus();
             return;
         }
@@ -121,7 +147,8 @@ if (botaoSpotify) {
             }
 
             if (tipo === "track") preencherMusica(dados);
-            else preencherAlbum(dados);
+            else if (tipo === "album") preencherAlbum(dados);
+            else preencherArtista(dados);
         } catch {
             mostrar("Não foi possível buscar no Spotify. Tente de novo.", "erro");
         } finally {

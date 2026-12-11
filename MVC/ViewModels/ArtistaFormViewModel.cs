@@ -14,8 +14,16 @@ public class ArtistaFormViewModel
     [StringLength(1000, ErrorMessage = "A biografia deve ter no máximo 1000 caracteres.")]
     public string? Biografia { get; set; }
 
-    [StringLength(30, ErrorMessage = "O ID do Spotify deve ter no máximo 30 caracteres.")]
-    public string? SpotifyId { get; set; }
+    // Link (open.spotify.com/artist/ID?si=...), URI (spotify:artist:ID) ou ID puro.
+    // O controller recorta o ID (mesma ideia do LinkSpotify da Música) — não gasta cota do Spotify.
+    [StringLength(255, ErrorMessage = "O link do Spotify deve ter no máximo 255 caracteres.")]
+    public string? LinkSpotify { get; set; }
+
+    // Foto enviada pelo admin; o controller salva em wwwroot/images/artista e grava em Artista.CaminhoFoto
+    public IFormFile? Foto { get; set; }
+
+    // Foto atual, só para mostrar na tela do Editar
+    public string? CaminhoFoto { get; set; }
 
     [RegularExpression("^(ativo|inativo)$", ErrorMessage = "Status inválido.")]
     public string Status { get; set; } = "ativo";

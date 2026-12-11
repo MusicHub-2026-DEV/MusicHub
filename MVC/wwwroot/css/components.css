@@ -641,17 +641,6 @@ body.com-player .toast {
     opacity: 0.4;
 }
 
-.player-fechar {
-    margin-left: 8px;
-    font-size: 16px;
-    color: var(--texto-fraco);
-    transition: color 0.2s;
-}
-
-.player-fechar:hover {
-    color: var(--texto);
-}
-
 /* ================= TELA DE REPRODUÇÃO (vem de pages/reproducao) ================= */
 /* Camada por cima da página (e não outra página) para a música não parar. Abre pela capa da barra */
 .reproducao {

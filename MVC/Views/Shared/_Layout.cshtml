@@ -13,7 +13,8 @@
 @{
     var activeMenu = ViewData["ActiveMenu"] as string;
 }
-<body>
+@* data-usuario: o player.js só restaura a música salva se ela for do mesmo usuário (ao logar/sair o player some) *@
+<body class="layout-site" data-usuario="@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "")">
     <header class="cabecalho">
         <a asp-controller="Home" asp-action="Index">
             <img src="~/images/logo.png" alt="Music Hub" class="logo">
@@ -154,9 +155,6 @@
             <div class="player-volume">
                 <i class="fa-solid fa-volume-low" aria-hidden="true"></i>
                 <input class="barra barra-volume" type="range" min="0" max="100" value="75" aria-label="Volume">
-                <button type="button" class="player-fechar" aria-label="Fechar player" title="Fechar player">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
             </div>
         </footer>
     </template>

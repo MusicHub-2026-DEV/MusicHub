@@ -183,3 +183,17 @@ GO
 INSERT INTO Genero (Nome) VALUES
     ('Rock'), ('Pop'), ('Hip-hop'), ('Eletrônica'), ('Latina'), ('Country'), ('Outros');
 GO
+
+-- Usuários padrão para testes (somente ambiente de desenvolvimento)
+--   admin@musichub.com   / Admin@123    -> Administrador
+--   usuario@musichub.com / Usuario@123  -> Usuário comum
+-- Senhas no formato do PasswordHasher do ASP.NET Core (V3: PBKDF2-HMACSHA512, 100.000 iterações)
+INSERT INTO Usuario (Nome, Email, Senha) VALUES
+    ('Administrador', 'admin@musichub.com',   'AQAAAAIAAYagAAAAEN3hJ1SSbCSpKG2qCL1MIt4jrSHb8mLWWBr0OQ1Bfw4Q8BqAzvknjx/SBujND3DMJg=='),
+    ('Usuário Teste', 'usuario@musichub.com', 'AQAAAAIAAYagAAAAEP40FqgFmwF4cYxzFUPNbg+o5ggZdt6PYc+xH71gS3+0afb+E+QIp3sfN1JsU23rAw==');
+GO
+
+-- NivelAcesso e DataPromocao usam o valor padrão da tabela
+INSERT INTO Administrador (IdUsuario)
+SELECT IdUsuario FROM Usuario WHERE Email = 'admin@musichub.com';
+GO

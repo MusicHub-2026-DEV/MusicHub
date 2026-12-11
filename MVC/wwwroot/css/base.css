@@ -30,6 +30,9 @@
 }
 
 html {
+    /* reserva o espaço da barra de rolagem mesmo em páginas curtas: sem isso a largura da janela muda
+       entre páginas com e sem barra, e o player (fixo) e o resto do conteúdo "pulam" de lugar */
+    scrollbar-gutter: stable;
     scroll-behavior: smooth;
     background-color: var(--fundo);
 }

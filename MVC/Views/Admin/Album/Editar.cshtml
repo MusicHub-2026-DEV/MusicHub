@@ -1,0 +1,243 @@
+@model AlbumFormAdminViewModel
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Editar álbum";
+    ViewData["Subtitle"] = "Atualize as informações do álbum";
+    ViewData["ActiveMenu"] = "Albuns";
+
+    var artistas = ViewBag.Artistas as List<Artista> ?? new List<Artista>();
+    var generos = ViewBag.Generos as List<Genero> ?? new List<Genero>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cadastro_musica.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cadastro_album.css" asp-append-version="true" />
+}
+
+<main class="admin-main" id="view-editar-album">
+
+    <a asp-action="Index" class="voltar">
+        <i class="fa-solid fa-arrow-left-long"></i> Voltar para álbuns
+    </a>
+
+    <form class="cadastro" asp-action="Editar" asp-route-id="@Model.IdAlbum" method="post" enctype="multipart/form-data">
+
+        <input asp-for="IdAlbum" type="hidden">
+
+        <div asp-validation-summary="ModelOnly" class="form-resumo-erros"></div>
+
+        <div class="cadastro-grid">
+
+            <!-- ============ Coluna principal ============ -->
+            <div class="cadastro-coluna">
+
+                <section class="painel-card" data-section="informacoes">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Informações do álbum</h2>
+                            <p>Dados que aparecem para os usuários</p>
+                        </div>
+                    </header>
+
+                    <div class="form-grade">
+                        <!-- TÍTULO -->
+                        <div class="form-campo form-campo-cheio">
+                            <label asp-for="Nome">Título <b>*</b></label>
+                            <input asp-for="Nome" class="form-controle" type="text" maxlength="120" placeholder="Ex.: Flower Boy">
+                            <span asp-validation-for="Nome" class="form-erro"></span>
+                        </div>
+
+                        <!-- GÊNERO -->
+                        <div class="form-campo">
+                            <label asp-for="IdGenero">Gênero <b>*</b></label>
+                            <select asp-for="IdGenero" class="form-controle">
+                                <option value="">Selecione o gênero</option>
+
+                                @foreach (Genero genero in generos)
+                                {
+                                    <option value="@genero.IdGenero">@genero.Nome</option>
+                                }
+                            </select>
+                            <span asp-validation-for="IdGenero" class="form-erro"></span>
+                        </div>
+
+                        <!-- DATA DE LANÇAMENTO -->
+                        <div class="form-campo">
+                            <label asp-for="DataLancamento">Data de lançamento</label>
+                            <input asp-for="DataLancamento" class="form-controle" type="date">
+                            <span asp-validation-for="DataLancamento" class="form-erro"></span>
+                        </div>
+
+                        <!-- TIPO (mesmos valores do CK_Album_Tipo) -->
+                        <fieldset class="form-campo form-campo-cheio">
+                            <legend>Tipo de lançamento <b>*</b></legend>
+                            <div class="segmentado segmentado-4">
+                                <label><input asp-for="Tipo" type="radio" value="Album" id="tipo-album"><span>Álbum</span></label>
+                                <label><input asp-for="Tipo" type="radio" value="EP" id="tipo-ep"><span>EP</span></label>
+                                <label><input asp-for="Tipo" type="radio" value="Single" id="tipo-single"><span>Single</span></label>
+                                <label><input asp-for="Tipo" type="radio" value="Coletanea" id="tipo-coletanea"><span>Coletânea</span></label>
+                            </div>
+                            <span asp-validation-for="Tipo" class="form-erro"></span>
+                        </fieldset>
+
+                        <!-- LINK DO SPOTIFY (opcional; o controller recorta o ID, não gasta cota) -->
+                        <div class="form-campo form-campo-cheio">
+                            <label asp-for="LinkSpotify">Link ou ID do Spotify</label>
+                            <input asp-for="LinkSpotify" class="form-controle" type="text" placeholder="https://open.spotify.com/album/... ou ID (opcional)">
+                            <div class="spotify-preencher">
+                                <button type="button" class="btn btn-secundario" data-preencher-spotify="album" data-url="@Url.Action("Preencher", "ImportarAdmin")">
+                                    <i class="fa-brands fa-spotify"></i> Preencher com o Spotify
+                                </button>
+                                <p class="spotify-status" data-preencher-status role="status" aria-live="polite"></p>
+                            </div>
+                            <p class="form-dica">Com o link, o botão "Ouvir agora" da página inicial toca o álbum inteiro no Spotify.</p>
+                            <span asp-validation-for="LinkSpotify" class="form-erro"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ARTISTAS: álbum é N:N com artista (AlbumArtista), dá para marcar mais de um -->
+                <section class="painel-card" data-section="artistas">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Artistas <b class="obrigatorio">*</b></h2>
+                            <p>Marque um ou mais artistas do álbum</p>
+                        </div>
+                        <a asp-controller="ArtistaAdmin" asp-action="Adicionar" class="form-dica-link">Cadastrar novo artista</a>
+                    </header>
+
+                    <div class="artistas-seletor" data-artistas>
+                        <div class="artistas-topo">
+                            <label class="filtro-artista">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="search" placeholder="Buscar artista..." aria-label="Buscar artista" data-artistas-busca>
+                            </label>
+                            <span class="artistas-contador" data-artistas-contador></span>
+                        </div>
+
+                        <div class="chips-opcoes artistas-lista">
+                            @foreach (Artista artista in artistas)
+                            {
+                                <label class="chip-opcao" data-nome="@artista.Nome.ToLower()">
+                                    <input type="checkbox" name="IdArtistas" value="@artista.IdArtista" checked="@Model.IdArtistas.Contains(artista.IdArtista)">
+                                    <span>@artista.Nome</span>
+                                </label>
+                            }
+                        </div>
+
+                        <p class="form-dica artistas-nenhum" data-artistas-nenhum hidden>Nenhum artista com esse nome.</p>
+                    </div>
+                    <span asp-validation-for="IdArtistas" class="form-erro"></span>
+                </section>
+
+                <section class="painel-card" data-section="faixas">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Faixas do álbum</h2>
+                            <p>@Model.Faixas.Count @(Model.Faixas.Count == 1 ? "música cadastrada" : "músicas cadastradas")</p>
+                        </div>
+                        <a asp-controller="Musica" asp-action="Cadastrar" class="form-dica-link">Cadastrar nova música</a>
+                    </header>
+
+                    @if (Model.Faixas.Count == 0)
+                    {
+                        <div class="faixas-aviso">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <p>Este álbum ainda não tem músicas. Adicione em <strong>Músicas › Adicionar música</strong> e escolha este álbum.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Só leitura: cada faixa é editada na tela da música -->
+                        <ol class="faixas-lista">
+                            @foreach (Musica faixa in Model.Faixas)
+                            {
+                                <li class="faixa-item">
+                                    <span class="faixa-numero">@faixa.NumeroFaixa</span>
+                                    <span class="faixa-info">
+                                        <strong>@faixa.Nome</strong>
+                                        <small>
+                                            @(faixa.SpotifyId != null ? "Spotify" : "Arquivo próprio")@(faixa.Explicito ? " · Explícito" : "")
+                                        </small>
+                                    </span>
+                                    <span class="faixa-dur">@(faixa.Duracao / 60):@((faixa.Duracao % 60).ToString("00"))</span>
+                                    <a asp-controller="Musica" asp-action="Editar" asp-route-id="@faixa.IdMusica" class="acao-icone" aria-label="Editar @faixa.Nome" title="Editar música"><i class="fa-solid fa-pen"></i></a>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </section>
+            </div>
+
+            <!-- ============ Coluna lateral ============ -->
+            <aside class="cadastro-coluna">
+
+                <section class="painel-card" data-section="capa">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Capa</h2>
+                            <p>Imagem exibida na biblioteca</p>
+                        </div>
+                    </header>
+
+                    <div class="form-campo">
+                        <div class="capa-preview" data-capa-preview>
+                            @if (!string.IsNullOrEmpty(Model.CaminhoCapa))
+                            {
+                                <img src="@Url.Content(Model.CaminhoCapa)" alt="Capa atual de @Model.Nome">
+                            }
+                            else
+                            {
+                                <img src="" alt="Prévia da capa" hidden>
+                            }
+                            <span class="capa-vazia"><i class="fa-regular fa-image"></i></span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.CaminhoCapa))
+                        {
+                            <p class="form-dica">Deixe em branco para manter a capa atual.</p>
+                        }
+
+                        <label class="upload" for="capa">
+                            <span class="upload-icone"><i class="fa-regular fa-image"></i></span>
+                            <span class="upload-texto"><strong>Escolher imagem</strong><small>JPG, PNG ou WEBP, quadrada</small></span>
+                            <input asp-for="CaminhoCapa" type="hidden" data-capa-url>
+                            <input asp-for="Capa" type="file" id="capa" accept="image/png,image/jpeg,image/webp">
+                        </label>
+                        <span asp-validation-for="Capa" class="form-erro"></span>
+                    </div>
+                </section>
+
+                <section class="painel-card" data-section="publicacao">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Publicação</h2>
+                            <p>Visibilidade no site</p>
+                        </div>
+                    </header>
+
+                    <!-- LANÇADO (Album.Lancado) -->
+                    <label class="form-switch" for="Lancado">
+                        <input asp-for="Lancado" type="checkbox">
+                        <span class="switch-trilho" aria-hidden="true"></span>
+                        <span class="switch-texto">
+                            <strong>Álbum lançado</strong>
+                            <small>Desmarque para esconder o álbum e as suas músicas do site.</small>
+                        </span>
+                    </label>
+                </section>
+            </aside>
+        </div>
+
+        <!-- Barra de ações -->
+        <div class="cadastro-acoes">
+            <a asp-action="Index" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-primario"><i class="fa-solid fa-check"></i> Salvar alterações</button>
+        </div>
+    </form>
+</main>
+
+@section Scripts {
+    <script src="~/js/cadastro_album.js" asp-append-version="true"></script>
+    <script src="~/js/preencher_spotify.js" asp-append-version="true"></script>
+}

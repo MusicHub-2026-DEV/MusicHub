@@ -108,11 +108,9 @@
                 </section>
             </div>
 
-            <!-- ============ Coluna lateral ============ -->
             <aside class="cadastro-coluna">
 
-                <!-- A música tem SpotifyId OU CaminhoAudio, nunca os dois (CK_Musica_Fonte).
-                     O CSS mostra só o campo da fonte escolhida (via :has). -->
+           
                 <section class="painel-card fonte-audio" data-section="fonte">
                     <header class="painel-topo">
                         <div>
@@ -121,7 +119,6 @@
                         </div>
                     </header>
 
-                    <!-- FONTE -->
                     <fieldset class="form-campo">
                         <legend>Fonte <b>*</b></legend>
                         <div class="segmentado segmentado-2">
@@ -131,15 +128,19 @@
                         <span asp-validation-for="Fonte" class="form-erro"></span>
                     </fieldset>
 
-                    <!-- LINK DO SPOTIFY (o controller recorta o ID, não gasta cota) -->
                     <div class="form-campo fonte-spotify">
                         <label asp-for="LinkSpotify">Link ou ID do Spotify <b>*</b></label>
                         <input asp-for="LinkSpotify" class="form-controle" type="text" placeholder="https://open.spotify.com/track/... ou ID">
+                        <div class="spotify-preencher">
+                            <button type="button" class="btn btn-secundario" data-preencher-spotify="track" data-url="@Url.Action("Preencher", "ImportarAdmin")">
+                                <i class="fa-brands fa-spotify"></i> Preencher com o Spotify
+                            </button>
+                            <p class="spotify-status" data-preencher-status role="status" aria-live="polite"></p>
+                        </div>
                         <p class="form-dica">Colou outro link? O play passa a tocar a nova faixa. O título e a duração não mudam sozinhos.</p>
                         <span asp-validation-for="LinkSpotify" class="form-erro"></span>
                     </div>
 
-                    <!-- ARQUIVO DE ÁUDIO -->
                     <div class="form-campo fonte-arquivo">
                         <label for="audio">Arquivo de áudio @if (string.IsNullOrEmpty(Model.CaminhoAudio)) { <b>*</b> }</label>
 
@@ -169,6 +170,7 @@
 </main>
 
 @section Scripts {
+    <script src="~/js/preencher_spotify.js" asp-append-version="true"></script>
     <script>
         const selectArtista = document.getElementById('artista');
         const selectAlbum = document.getElementById('album');

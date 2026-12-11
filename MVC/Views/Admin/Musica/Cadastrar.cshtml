@@ -133,6 +133,12 @@
                     <div class="form-campo fonte-spotify">
                         <label asp-for="LinkSpotify">Link ou ID do Spotify <b>*</b></label>
                         <input asp-for="LinkSpotify" class="form-controle" type="text" placeholder="https://open.spotify.com/track/... ou ID">
+                        <div class="spotify-preencher">
+                            <button type="button" class="btn btn-secundario" data-preencher-spotify="track" data-url="@Url.Action("Preencher", "ImportarAdmin")">
+                                <i class="fa-brands fa-spotify"></i> Preencher com o Spotify
+                            </button>
+                            <p class="spotify-status" data-preencher-status role="status" aria-live="polite"></p>
+                        </div>
                         <p class="form-dica">Cole o link da faixa ou só o ID (22 caracteres).</p>
                         <span asp-validation-for="LinkSpotify" class="form-erro"></span>
                     </div>
@@ -160,6 +166,7 @@
 </main>
 
 @section Scripts {
+    <script src="~/js/preencher_spotify.js" asp-append-version="true"></script>
     <script>
         const selectArtista = document.getElementById('artista');
         const selectAlbum = document.getElementById('album');

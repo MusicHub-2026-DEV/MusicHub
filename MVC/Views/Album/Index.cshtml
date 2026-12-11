@@ -1,0 +1,204 @@
+@model AlbumViewModel
+@{
+    var album = Model.Album;
+    ViewData["Title"] = album.Nome;
+    ViewData["ActiveMenu"] = "Albuns";
+
+    const string fallbackImage = "/images/user.svg";
+    var cultura = new System.Globalization.CultureInfo("pt-BR");
+    var capa = album.CaminhoCapa ?? fallbackImage;
+    var musicas = album.Musica.ToList(); // já vêm na ordem das faixas (CatalogoService.ObterAlbumAsync)
+    var artistas = album.IdArtista.ToList();
+
+    // valores da coluna Album.Tipo (CK_Album_Tipo) com acento para a tela
+    var tipo = album.Tipo switch
+    {
+        "Album" => "Álbum",
+        "Coletanea" => "Coletânea",
+        _ => album.Tipo,
+    };
+
+    var tempo = TimeSpan.FromSeconds(musicas.Sum(m => m.Duracao));
+    var duracaoTotal = tempo.TotalHours >= 1 ? $"{(int)tempo.TotalHours} h {tempo.Minutes} min" : $"{tempo.Minutes} min";
+
+    // o play grande toca o álbum inteiro no Spotify; álbum criado só no banco toca a primeira faixa que tiver SpotifyId
+    var primeiraDoSpotify = musicas.FirstOrDefault(m => m.SpotifyId != null);
+    var uriAlbum = album.SpotifyId != null ? $"spotify:album:{album.SpotifyId}"
+        : primeiraDoSpotify != null ? $"spotify:track:{primeiraDoSpotify.SpotifyId}"
+        : null;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/albumView.css" asp-append-version="true" />
+}
+
+<main>
+    <section class="album-topo">
+        <img class="album-fundo" src="@capa" alt="" aria-hidden="true">
+
+        <span class="etiqueta"><i class="fa-solid fa-compact-disc"></i> @tipo</span>
+
+        <img class="album-capa" src="@capa" alt="Capa do álbum @album.Nome, de @album.NomesArtistas">
+
+        <h1>@album.Nome</h1>
+
+        <p class="album-meta">
+            @foreach (var artista in artistas)
+            {
+                <a asp-controller="Artista" asp-action="Index" asp-route-id="@artista.IdArtista" class="album-artista">
+                    <img src="@(artista.CaminhoFoto ?? fallbackImage)" alt="">
+                    <span>@artista.Nome</span>
+                </a>
+            }
+            @if (album.DataLancamento != null)
+            {
+                <span class="album-info">@album.DataLancamento.Value.Year</span>
+            }
+            <span class="album-info">@musicas.Count @(musicas.Count == 1 ? "música" : "músicas"), @duracaoTotal</span>
+        </p>
+
+        <div class="album-acoes">
+            @if (uriAlbum != null)
+            {
+                <button type="button" class="btn btn-primario btn-play" aria-label="Tocar álbum"
+                    data-tocar="@uriAlbum" data-nome="@album.Nome">
+                    <i class="fa-solid fa-play"></i>
+                </button>
+            }
+
+            @* sem JS o formulário funciona sozinho; com JS o albumView.js envia por fetch e só troca o botão *@
+            <form asp-controller="Album" asp-action="Favoritar" asp-route-id="@album.IdAlbum" method="post" id="formSalvar"
+                data-logado="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
+                <button type="submit" class="btn btn-secundario btn-salvar @(Model.Salvo ? "salvo" : null)" id="btnSalvar"
+                    aria-pressed="@(Model.Salvo ? "true" : "false")">
+                    <i class="@(Model.Salvo ? "fa-solid" : "fa-regular") fa-heart"></i>
+                    <span>@(Model.Salvo ? "Salvo" : "Salvar")</span>
+                </button>
+            </form>
+
+            <div class="mais-wrap">
+                <button type="button" class="btn btn-secundario btn-mais" id="btnMais" aria-label="Mais opções"
+                    aria-haspopup="true" aria-expanded="false">
+                    <i class="fa-solid fa-ellipsis"></i>
+                </button>
+                <div class="menu-mais" id="menuMais" hidden>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Playlist" asp-action="Criar"><i class="fa-solid fa-plus"></i> Criar playlist</a>
+                    }
+                    <button type="button" id="btnCopiar"><i class="fa-regular fa-copy"></i> Copiar link do álbum</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        @if (musicas.Count == 0)
+        {
+            <p class="album-vazio">Este álbum ainda não tem músicas.</p>
+        }
+        else
+        {
+            <div class="tabela-container">
+                <table class="tabela-musicas">
+                    <thead>
+                        <tr>
+                            <th class="col-numero">#</th>
+                            <th>Título</th>
+                            <th class="col-duracao"><i class="fa-regular fa-clock" aria-label="Duração"></i></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var musica in musicas)
+                        {
+                            <tr>
+                                <td class="col-numero">
+                                    <span class="numero">@musica.NumeroFaixa</span>
+                                    @if (musica.SpotifyId != null)
+                                    {
+                                        <button type="button" class="faixa-play" data-tocar="spotify:track:@musica.SpotifyId" data-nome="@musica.Nome"
+                                            aria-label="Tocar @musica.Nome"><i class="fa-solid fa-play"></i></button>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="faixa">
+                                        <strong>@musica.Nome</strong>
+                                        <span>
+                                            @if (musica.Explicito)
+                                            {
+                                                <b class="explicito" title="Explícito">E</b>
+                                            }
+                                            @album.NomesArtistas
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="col-duracao">@TimeSpan.FromSeconds(musica.Duracao).ToString(@"m\:ss")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (album.DataLancamento != null)
+        {
+            <div class="album-creditos">
+                <p>@album.DataLancamento.Value.ToString("d 'de' MMMM 'de' yyyy", cultura)</p>
+            </div>
+        }
+
+        @if (Model.MaisDoArtista.Count > 0)
+        {
+            <section class="album-secao revelar">
+                <div class="secao-cabecalho">
+                    <h2>Mais de @artistas[0].Nome</h2>
+                    <a asp-controller="Artista" asp-action="Index" asp-route-id="@artistas[0].IdArtista" class="ver-tudo">
+                        Ver tudo <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="cards-grid">
+                    @foreach (var outro in Model.MaisDoArtista)
+                    {
+                        <a asp-controller="Album" asp-action="Index" asp-route-id="@outro.IdAlbum" class="card-simples">
+                            <img src="@(outro.CaminhoCapa ?? fallbackImage)" alt="">
+                            <div class="textos">
+                                <h3>@outro.Nome</h3>
+                                <p>@(outro.DataLancamento?.Year.ToString() ?? "—")</p>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (Model.Relacionados.Count > 0)
+        {
+            <section class="album-secao revelar">
+                <div class="secao-cabecalho">
+                    <h2>Relacionados</h2>
+                    <a asp-controller="Album" asp-action="Lista" asp-route-genero="@album.IdGenero" class="ver-tudo">
+                        Ver tudo <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="cards-grid">
+                    @foreach (var relacionado in Model.Relacionados)
+                    {
+                        <a asp-controller="Album" asp-action="Index" asp-route-id="@relacionado.IdAlbum" class="card-simples">
+                            <img src="@(relacionado.CaminhoCapa ?? fallbackImage)" alt="">
+                            <div class="textos">
+                                <h3>@relacionado.Nome</h3>
+                                <p>@relacionado.NomesArtistas</p>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/js/albumView.js" asp-append-version="true"></script>
+}

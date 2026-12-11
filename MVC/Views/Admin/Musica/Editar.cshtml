@@ -1,0 +1,191 @@
+@model MusicaCadastrarAdminViewModel
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Editar música";
+    ViewData["Subtitle"] = "Atualize as informações da faixa";
+    ViewData["ActiveMenu"] = "Musicas";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cadastro_musica.css" asp-append-version="true" />
+}
+
+<main class="admin-main" id="view-editar-musica">
+
+    <a asp-action="Index" class="voltar">
+        <i class="fa-solid fa-arrow-left-long"></i> Voltar para músicas
+    </a>
+
+    <form class="cadastro" asp-controller="Musica" asp-action="Editar" asp-route-id="@Model.IdMusica" method="post" enctype="multipart/form-data">
+
+        <input asp-for="IdMusica" type="hidden">
+
+        <div asp-validation-summary="ModelOnly" class="form-resumo-erros"></div>
+
+        <div class="cadastro-grid">
+
+            <!-- ============ Coluna principal ============ -->
+            <div class="cadastro-coluna">
+
+                <section class="painel-card" data-section="informacoes">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Informações da música</h2>
+                            <p>Dados que aparecem para os usuários</p>
+                        </div>
+                    </header>
+
+                    <div class="form-grade">
+                        <!-- TÍTULO -->
+                        <div class="form-campo form-campo-cheio">
+                            <label asp-for="Nome">Título <b>*</b></label>
+                            <input asp-for="Nome" class="form-controle" type="text" maxlength="120" placeholder="Ex.: Borderline">
+                            <span asp-validation-for="Nome" class="form-erro"></span>
+                        </div>
+
+                        <div class="form-campo">
+                            <label for="artista">Artista</label>
+                            <select class="form-controle" id="artista">
+                                <option value="">Selecione o artista</option>
+
+                                @foreach (Artista artista in ViewBag.Artistas)
+                                {
+                                    <option value="@artista.IdArtista">@artista.Nome</option>
+                                }
+                            </select>
+                            <a asp-controller="ArtistaAdmin" asp-action="Adicionar" class="form-dica-link">Artista não está na lista? Cadastrar novo</a>
+                        </div>
+
+                        <div class="form-campo">
+                            <label for="album">Álbum <b>*</b></label>
+                            <select asp-for="IdAlbum" class="form-controle" id="album">
+                                <option value="">Selecione o álbum</option>
+
+                                @foreach (Album album in ViewBag.Albuns)
+                                {
+                                    <option value="@album.IdAlbum" data-artistas="@string.Join(",", album.IdArtista.Select(a => a.IdArtista))">@album.Nome</option>
+                                }
+                            </select>
+                            <span asp-validation-for="IdAlbum" class="form-erro"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="painel-card" data-section="detalhes">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Detalhes</h2>
+                            <p>Informações técnicas da faixa</p>
+                        </div>
+                    </header>
+
+                    <div class="form-grade">
+                        <!-- DURAÇÃO -->
+                        <div class="form-campo">
+                            <label asp-for="Duracao">Duração <b>*</b></label>
+                            <input asp-for="Duracao" class="form-controle" type="text" inputmode="numeric" maxlength="5" placeholder="mm:ss">
+                            <span asp-validation-for="Duracao" class="form-erro"></span>
+                        </div>
+
+                        <!-- Nº DA FAIXA -->
+                        <div class="form-campo">
+                            <label asp-for="NumeroFaixa">Nº da faixa <b>*</b></label>
+                            <input asp-for="NumeroFaixa" class="form-controle" type="number" min="1" max="999" placeholder="1">
+                            <span asp-validation-for="NumeroFaixa" class="form-erro"></span>
+                        </div>
+
+                        <!-- EXPLÍCITO -->
+                        <label class="form-switch form-campo-cheio" for="Explicito">
+                            <input asp-for="Explicito" type="checkbox">
+                            <span class="switch-trilho" aria-hidden="true"></span>
+                            <span class="switch-texto">
+                                <strong>Conteúdo explícito</strong>
+                                <small>Marque se a música contém palavrões ou temas sensíveis.</small>
+                            </span>
+                        </label>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ============ Coluna lateral ============ -->
+            <aside class="cadastro-coluna">
+
+                <!-- A música tem SpotifyId OU CaminhoAudio, nunca os dois (CK_Musica_Fonte).
+                     O CSS mostra só o campo da fonte escolhida (via :has). -->
+                <section class="painel-card fonte-audio" data-section="fonte">
+                    <header class="painel-topo">
+                        <div>
+                            <h2>Fonte do áudio</h2>
+                            <p>De onde a música vai tocar</p>
+                        </div>
+                    </header>
+
+                    <!-- FONTE -->
+                    <fieldset class="form-campo">
+                        <legend>Fonte <b>*</b></legend>
+                        <div class="segmentado segmentado-2">
+                            <label><input asp-for="Fonte" type="radio" value="spotify" id="fonte-spotify"><span><i class="fa-brands fa-spotify"></i> Spotify</span></label>
+                            <label><input asp-for="Fonte" type="radio" value="arquivo" id="fonte-arquivo"><span><i class="fa-solid fa-file-audio"></i> Arquivo próprio</span></label>
+                        </div>
+                        <span asp-validation-for="Fonte" class="form-erro"></span>
+                    </fieldset>
+
+                    <!-- LINK DO SPOTIFY (o controller recorta o ID, não gasta cota) -->
+                    <div class="form-campo fonte-spotify">
+                        <label asp-for="LinkSpotify">Link ou ID do Spotify <b>*</b></label>
+                        <input asp-for="LinkSpotify" class="form-controle" type="text" placeholder="https://open.spotify.com/track/... ou ID">
+                        <p class="form-dica">Colou outro link? O play passa a tocar a nova faixa. O título e a duração não mudam sozinhos.</p>
+                        <span asp-validation-for="LinkSpotify" class="form-erro"></span>
+                    </div>
+
+                    <!-- ARQUIVO DE ÁUDIO -->
+                    <div class="form-campo fonte-arquivo">
+                        <label for="audio">Arquivo de áudio @if (string.IsNullOrEmpty(Model.CaminhoAudio)) { <b>*</b> }</label>
+
+                        @if (!string.IsNullOrEmpty(Model.CaminhoAudio))
+                        {
+                            <audio controls preload="none" src="@Url.Content(Model.CaminhoAudio)"></audio>
+                            <p class="form-dica">Deixe em branco para manter o áudio atual.</p>
+                        }
+
+                        <label class="upload" for="audio">
+                            <span class="upload-icone"><i class="fa-solid fa-file-audio"></i></span>
+                            <span class="upload-texto"><strong>Escolher áudio</strong><small>Somente MP3, até 50 MB</small></span>
+                            <input asp-for="Audio" type="file" id="audio" accept="audio/mpeg,.mp3">
+                        </label>
+                        <span asp-validation-for="Audio" class="form-erro"></span>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <!-- Barra de ações -->
+        <div class="cadastro-acoes">
+            <a asp-action="Index" class="btn btn-secundario">Cancelar</a>
+            <button type="submit" class="btn btn-primario"><i class="fa-solid fa-check"></i> Salvar alterações</button>
+        </div>
+    </form>
+</main>
+
+@section Scripts {
+    <script>
+        const selectArtista = document.getElementById('artista');
+        const selectAlbum = document.getElementById('album');
+
+        function filtrarAlbuns() {
+            const id = selectArtista.value;
+            for (const opcao of selectAlbum.options) {
+                if (!opcao.value) continue;
+                opcao.hidden = id !== '' && !opcao.dataset.artistas.split(',').includes(id);
+            }
+            if (selectAlbum.selectedOptions[0]?.hidden) selectAlbum.value = '';
+        }
+
+        const albumAtual = selectAlbum.selectedOptions[0];
+        if (albumAtual && albumAtual.value) selectArtista.value = albumAtual.dataset.artistas.split(',')[0];
+
+        selectArtista.addEventListener('change', filtrarAlbuns);
+        filtrarAlbuns();
+    </script>
+}

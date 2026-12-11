@@ -43,7 +43,7 @@
             <div class="sidebar-grupo">
                 <p class="sidebar-titulo">Biblioteca</p>
                 <nav class="sidebar-menu" aria-label="Menu biblioteca">
-                    <a href="#" class="@(activeMenu == "Musicas" ? "ativo" : null)">
+                    <a asp-controller="Musica" asp-action="Index" class="@(activeMenu == "Musicas" ? "ativo" : null)">
                         <span class="nav-icone"><i class="fa-solid fa-music"></i></span>
                         <span class="nav-texto">Músicas</span>
                     </a>

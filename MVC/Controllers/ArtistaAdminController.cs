@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -19,11 +20,16 @@ public class ArtistaAdminController : Controller
     private const string ViewLista = "~/Views/Admin/Artista/Index.cshtml";
     private const string ViewFormulario = "~/Views/Admin/Artista/Formulario.cshtml";
 
-    private readonly AppDbContext _context;
+    private static readonly string[] ExtensoesFoto = [".jpg", ".jpeg", ".png", ".webp"];
+    private const long TamanhoMaximoFoto = 5 * 1024 * 1024; // 5 MB
 
-    public ArtistaAdminController(AppDbContext context)
+    private readonly AppDbContext _context;
+    private readonly IWebHostEnvironment _environment;
+
+    public ArtistaAdminController(AppDbContext context, IWebHostEnvironment environment)
     {
         _context = context;
+        _environment = environment;
     }
 
     // GET /Admin/Artista?q=&status=&genero=&ordem=&pagina=
@@ -109,11 +115,12 @@ public class ArtistaAdminController : Controller
     // POST /Admin/Artista/Adicionar
     [HttpPost("Adicionar")]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(TamanhoMaximoFoto + 1024 * 1024)]
     public async Task<IActionResult> Adicionar(ArtistaFormViewModel model)
     {
         Normalizar(model);
 
-        await ValidarAsync(model, idAtual: 0);
+        var spotifyId = await ValidarAsync(model, idAtual: 0);
 
         if (!ModelState.IsValid)
         {
@@ -124,9 +131,14 @@ public class ArtistaAdminController : Controller
         {
             Nome = model.Nome,
             Biografia = model.Biografia,
-            SpotifyId = model.SpotifyId,
+            SpotifyId = spotifyId,
             Excluido = model.Status == "inativo",
         };
+
+        if (model.Foto != null)
+        {
+            artista.CaminhoFoto = await SalvarFotoAsync(model.Foto);
+        }
 
         _context.Artista.Add(artista);
         await _context.SaveChangesAsync();
@@ -152,7 +164,8 @@ public class ArtistaAdminController : Controller
             IdArtista = artista.IdArtista,
             Nome = artista.Nome,
             Biografia = artista.Biografia,
-            SpotifyId = artista.SpotifyId,
+            LinkSpotify = artista.SpotifyId != null ? "https://open.spotify.com/artist/" + artista.SpotifyId : null,
+            CaminhoFoto = artista.CaminhoFoto,
             Status = artista.Excluido ? "inativo" : "ativo",
         });
     }
@@ -160,6 +173,7 @@ public class ArtistaAdminController : Controller
     // POST /Admin/Artista/Editar/5
     [HttpPost("Editar/{id:int}")]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(TamanhoMaximoFoto + 1024 * 1024)]
     public async Task<IActionResult> Editar(int id, ArtistaFormViewModel model)
     {
         var artista = await _context.Artista.FirstOrDefaultAsync(a => a.IdArtista == id);
@@ -171,9 +185,10 @@ public class ArtistaAdminController : Controller
         }
 
         model.IdArtista = id; // o id da rota é a fonte da verdade
+        model.CaminhoFoto = artista.CaminhoFoto; // a tela mostra a foto atual se voltar com erro
         Normalizar(model);
 
-        await ValidarAsync(model, idAtual: id);
+        var spotifyId = await ValidarAsync(model, idAtual: id);
 
         if (!ModelState.IsValid)
         {
@@ -182,8 +197,14 @@ public class ArtistaAdminController : Controller
 
         artista.Nome = model.Nome;
         artista.Biografia = model.Biografia;
-        artista.SpotifyId = model.SpotifyId;
+        artista.SpotifyId = spotifyId;
         artista.Excluido = model.Status == "inativo";
+
+        // Sem foto nova = mantém a atual (inclusive a que veio do Importar do Spotify)
+        if (model.Foto != null)
+        {
+            artista.CaminhoFoto = await SalvarFotoAsync(model.Foto);
+        }
 
         await _context.SaveChangesAsync();
 
@@ -215,16 +236,68 @@ public class ArtistaAdminController : Controller
     {
         model.Nome = model.Nome?.Trim() ?? string.Empty;
         model.Biografia = string.IsNullOrWhiteSpace(model.Biografia) ? null : model.Biografia.Trim();
-        model.SpotifyId = string.IsNullOrWhiteSpace(model.SpotifyId) ? null : model.SpotifyId.Trim();
+        model.LinkSpotify = string.IsNullOrWhiteSpace(model.LinkSpotify) ? null : model.LinkSpotify.Trim();
     }
 
-    private async Task ValidarAsync(ArtistaFormViewModel model, int idAtual)
+    // Valida o formulário e devolve o SpotifyId recortado do link (ou null se o campo veio vazio)
+    private async Task<string?> ValidarAsync(ArtistaFormViewModel model, int idAtual)
     {
-        // O índice único do SpotifyId vale também para artistas inativos
-        if (model.SpotifyId != null &&
-            await _context.Artista.AnyAsync(a => a.SpotifyId == model.SpotifyId && a.IdArtista != idAtual))
+        string? spotifyId = null;
+
+        if (model.LinkSpotify != null)
         {
-            ModelState.AddModelError(nameof(model.SpotifyId), "Já existe um artista com este ID do Spotify.");
+            spotifyId = ExtrairSpotifyId(model.LinkSpotify);
+
+            if (spotifyId == null)
+            {
+                ModelState.AddModelError(nameof(model.LinkSpotify), "Cole um link de artista do Spotify ou o ID (22 caracteres).");
+            }
+            // O índice único do SpotifyId vale também para artistas inativos
+            else if (await _context.Artista.AnyAsync(a => a.SpotifyId == spotifyId && a.IdArtista != idAtual))
+            {
+                ModelState.AddModelError(nameof(model.LinkSpotify), "Já existe um artista com este Spotify.");
+            }
         }
+
+        if (model.Foto != null)
+        {
+            var extensao = Path.GetExtension(model.Foto.FileName).ToLowerInvariant();
+
+            if (!ExtensoesFoto.Contains(extensao))
+            {
+                ModelState.AddModelError(nameof(model.Foto), "Formato de imagem inválido. Envie JPG, PNG ou WEBP.");
+            }
+            else if (model.Foto.Length > TamanhoMaximoFoto)
+            {
+                ModelState.AddModelError(nameof(model.Foto), "A foto deve ter no máximo 5 MB.");
+            }
+        }
+
+        return spotifyId;
+    }
+
+    // Aceita link (open.spotify.com/artist/ID), URI (spotify:artist:ID) ou o ID puro
+    private static string? ExtrairSpotifyId(string texto)
+    {
+        var achou = Regex.Match(texto, @"artist[/:]([A-Za-z0-9]{22})");
+        if (achou.Success) return achou.Groups[1].Value;
+
+        return Regex.IsMatch(texto, "^[A-Za-z0-9]{22}$") ? texto : null;
+    }
+
+    // Salva a foto em wwwroot/images/artista com nome único e devolve o caminho para o banco
+    private async Task<string> SalvarFotoAsync(IFormFile foto)
+    {
+        var pasta = Path.Combine(_environment.WebRootPath, "images", "artista");
+        Directory.CreateDirectory(pasta);
+
+        var nomeArquivo = Guid.NewGuid() + Path.GetExtension(foto.FileName).ToLowerInvariant();
+
+        using (var stream = new FileStream(Path.Combine(pasta, nomeArquivo), FileMode.Create))
+        {
+            await foto.CopyToAsync(stream);
+        }
+
+        return "/images/artista/" + nomeArquivo;
     }
 }

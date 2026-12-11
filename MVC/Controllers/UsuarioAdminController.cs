@@ -9,8 +9,12 @@ using MusicHub.ViewModels;
 
 namespace MusicHub.Controllers;
 
+/// <summary>
+/// CRUD de usuários do painel admin (/Admin/Usuario).
+/// </summary>
 [Authorize(Roles = "Administrador")]
-public class UsuarioController : Controller
+[Route("Admin/Usuario")]
+public class UsuarioAdminController : Controller
 {
     private const int UsuariosPorPagina = 10;
     private const string ViewLista = "~/Views/Admin/Usuario/Usuario.cshtml";
@@ -19,26 +23,33 @@ public class UsuarioController : Controller
     private readonly AppDbContext _context;
     private readonly IPasswordHasher<Usuario> _passwordHasher;
 
-    public UsuarioController(AppDbContext context, IPasswordHasher<Usuario> passwordHasher)
+    public UsuarioAdminController(AppDbContext context, IPasswordHasher<Usuario> passwordHasher)
     {
         _context = context;
         _passwordHasher = passwordHasher;
     }
 
-    // GET /Usuario?q=&status=&ordem=&pagina=
-    [HttpGet]
-    public async Task<IActionResult> Index(string? q, string? status, string? ordem, int pagina = 1)
+    // GET /Admin/Usuario?q=&status=&perfil=&ordem=&pagina=
+    [HttpGet("")]
+    public async Task<IActionResult> Index(string? q, string? status, string? perfil, string? ordem, int pagina = 1)
     {
         q = q?.Trim();
         status = status is "ativo" or "inativo" ? status : null;
+        perfil = perfil is "administrador" or "usuario" ? perfil : null;
         ordem = ordem is "antigos" or "nome" ? ordem : "recentes";
 
         var usuarios = _context.Usuario.AsNoTracking();
 
-        // Contagens das abas (Ativo = não excluído, Inativo = excluído)
-        ViewBag.TotalTodos = await usuarios.CountAsync();
-        ViewBag.TotalAtivos = await usuarios.CountAsync(u => !u.Excluido);
-        ViewBag.TotalInativos = ViewBag.TotalTodos - ViewBag.TotalAtivos;
+        var model = new UsuarioAdminViewModel
+        {
+            Busca = q,
+            Status = status,
+            Perfil = perfil,
+            Ordem = ordem,
+            // Contagens das abas (Ativo = não excluído, Inativo = excluído)
+            TotalTodos = await usuarios.CountAsync(),
+            TotalAtivos = await usuarios.CountAsync(u => !u.Excluido),
+        };
 
         if (!string.IsNullOrEmpty(q))
         {
@@ -54,6 +65,15 @@ public class UsuarioController : Controller
             usuarios = usuarios.Where(u => u.Excluido);
         }
 
+        if (perfil == "administrador")
+        {
+            usuarios = usuarios.Where(u => u.Administrador != null);
+        }
+        else if (perfil == "usuario")
+        {
+            usuarios = usuarios.Where(u => u.Administrador == null);
+        }
+
         usuarios = ordem switch
         {
             "antigos" => usuarios.OrderBy(u => u.DataCadastro).ThenBy(u => u.IdUsuario),
@@ -61,37 +81,39 @@ public class UsuarioController : Controller
             _ => usuarios.OrderByDescending(u => u.DataCadastro).ThenByDescending(u => u.IdUsuario),
         };
 
-        var totalFiltrado = await usuarios.CountAsync();
-        var totalPaginas = Math.Max(1, (int)Math.Ceiling(totalFiltrado / (double)UsuariosPorPagina));
-        pagina = Math.Clamp(pagina, 1, totalPaginas);
+        model.TotalFiltrado = await usuarios.CountAsync();
+        model.TotalPaginas = Math.Max(1, (int)Math.Ceiling(model.TotalFiltrado / (double)UsuariosPorPagina));
+        model.Pagina = Math.Clamp(pagina, 1, model.TotalPaginas);
+        model.PrimeiroItem = model.TotalFiltrado == 0 ? 0 : (model.Pagina - 1) * UsuariosPorPagina + 1;
+        model.UltimoItem = Math.Min(model.Pagina * UsuariosPorPagina, model.TotalFiltrado);
 
-        List<Usuario> lista = await usuarios
-            .Skip((pagina - 1) * UsuariosPorPagina)
+        model.Itens = await usuarios
+            .Skip((model.Pagina - 1) * UsuariosPorPagina)
             .Take(UsuariosPorPagina)
+            .Select(u => new UsuarioAdminItem
+            {
+                IdUsuario = u.IdUsuario,
+                Nome = u.Nome,
+                Email = u.Email,
+                CaminhoFoto = u.CaminhoFoto,
+                DataCadastro = u.DataCadastro,
+                Excluido = u.Excluido,
+                EhAdmin = u.Administrador != null,
+            })
             .ToListAsync();
 
-        // Filtros atuais e paginação, usados pela view
-        ViewBag.Busca = q;
-        ViewBag.Status = status;
-        ViewBag.Ordem = ordem;
-        ViewBag.Pagina = pagina;
-        ViewBag.TotalPaginas = totalPaginas;
-        ViewBag.TotalFiltrado = totalFiltrado;
-        ViewBag.PrimeiroItem = totalFiltrado == 0 ? 0 : (pagina - 1) * UsuariosPorPagina + 1;
-        ViewBag.UltimoItem = Math.Min(pagina * UsuariosPorPagina, totalFiltrado);
-
-        return View(ViewLista, lista);
+        return View(ViewLista, model);
     }
 
-    // GET /Usuario/Adicionar
-    [HttpGet]
+    // GET /Admin/Usuario/Adicionar
+    [HttpGet("Adicionar")]
     public IActionResult Adicionar()
     {
         return View(ViewFormulario, new UsuarioFormViewModel());
     }
 
-    // POST /Usuario/Adicionar
-    [HttpPost]
+    // POST /Admin/Usuario/Adicionar
+    [HttpPost("Adicionar")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Adicionar(UsuarioFormViewModel model)
     {
@@ -134,8 +156,8 @@ public class UsuarioController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET /Usuario/Editar/5
-    [HttpGet]
+    // GET /Admin/Usuario/Editar/5
+    [HttpGet("Editar/{id:int}")]
     public async Task<IActionResult> Editar(int id)
     {
         var usuario = await _context.Usuario
@@ -159,8 +181,8 @@ public class UsuarioController : Controller
         });
     }
 
-    // POST /Usuario/Editar/5
-    [HttpPost]
+    // POST /Admin/Usuario/Editar/5
+    [HttpPost("Editar/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(int id, UsuarioFormViewModel model)
     {
@@ -221,8 +243,8 @@ public class UsuarioController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // POST /Usuario/Excluir/5 — exclusão lógica (usuário passa a Inativo)
-    [HttpPost]
+    // POST /Admin/Usuario/Excluir/5 — exclusão lógica (usuário passa a Inativo)
+    [HttpPost("Excluir/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Excluir(int id)
     {

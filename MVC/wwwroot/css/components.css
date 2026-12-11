@@ -506,19 +506,43 @@ body.com-player .toast {
 }
 
 .player-play {
+    flex: none; /* não deixa o flex dos controles espremer o círculo */
     width: 44px;
     height: 44px;
-    padding-left: 3px; /* o triângulo do play parece descentralizado sem isso */
+    display: grid;
+    place-items: center;
 
     background-color: #FFF;
     color: #000;
-    border-radius: 35%;
+    border-radius: 50%;
     font-size: 18px;
+    line-height: 1;
+
+    /* sem isso o navegador redesenha o ícone (que é uma letra da fonte) a cada quadro da animação,
+       encaixando-o no pixel mais próximo: ele "pula" e parece atrasado em relação ao círculo.
+       Com will-change, círculo e ícone viram uma imagem só, escalada junta pela placa de vídeo */
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.player-play i {
+    display: block;
+    line-height: 1;
+}
+
+/* só o triângulo precisa de ajuste: o "peso" dele fica à esquerda, então anda um pouco para a direita.
+   Pause e carregando ficam no centro exato (o spinner gira em volta do próprio meio) */
+.player-play .fa-play {
+    translate: 2px 0;
 }
 
 .player-play:hover {
     color: #000;
     transform: scale(1.06);
+}
+
+.player-play:active {
+    transform: scale(0.96);
 }
 
 /* o "5" fica por cima, no meio do ícone de girar */
@@ -615,17 +639,6 @@ body.com-player .toast {
 
 .player-volume.sem-volume i {
     opacity: 0.4;
-}
-
-.player-fechar {
-    margin-left: 8px;
-    font-size: 16px;
-    color: var(--texto-fraco);
-    transition: color 0.2s;
-}
-
-.player-fechar:hover {
-    color: var(--texto);
 }
 
 /* ================= TELA DE REPRODUÇÃO (vem de pages/reproducao) ================= */
@@ -830,6 +843,16 @@ body.reproducao-aberta {
 }
 
 /* ================= RODAPÉ (home, minhas playlists...) ================= */
+/* rodapé sempre no fim da tela: o body do _Layout vira coluna e o conteúdo cresce para ocupar o que sobra */
+body.layout-site {
+    display: flex;
+    flex-direction: column;
+}
+
+.layout-conteudo {
+    flex: 1 0 auto;
+}
+
 .rodape {
     background-color: var(--superficie);
     border-top: 1px solid var(--borda);

@@ -296,7 +296,6 @@
             volume: $(".barra-volume", barra),
             blocoVolume: $(".player-volume", barra),
             iconeVolume: $(".player-volume i", barra),
-            fechar: $(".player-fechar", barra),
             telaFundo: $(".reproducao-fundo", tela),
             telaCapa: $(".reproducao-capa", tela),
             telaTitulo: $(".reproducao-textos strong", tela),
@@ -462,23 +461,6 @@
         if (fonteAtual) motor().volume(v);
     }
 
-    // fecha o player: para a música, some com a barra e esquece a fila
-    function fecharPlayer() {
-        if (fonteAtual && estado.carregada) motor().parar();
-        fecharTela();
-        ui.barra.remove();
-        ui.tela.remove();
-        ui = null;
-        fonteAtual = null;
-        estado.fila = [];
-        estado.origem = null;
-        estado.tocando = false;
-        estado.carregando = false;
-        document.body.classList.remove("com-player");
-        sessionStorage.removeItem(CHAVE_SESSAO);
-        atualizarBotoesDaPagina();
-    }
-
     // =====================================================
     // TELA DE REPRODUÇÃO (capa grande, vinda de pages/reproducao)
     // É uma camada por cima da página, e não outra página, para a música não parar.
@@ -534,7 +516,6 @@
 
         ui.abrir.addEventListener("click", abrirTela);
         ui.telaFechar.addEventListener("click", fecharTela);
-        ui.fechar.addEventListener("click", fecharPlayer);
     }
 
     // clique em qualquer botão de play da página
@@ -598,11 +579,15 @@
     // TROCA DE PÁGINA
     // O site recarrega a cada página, então a música para. Guardamos fila e posição
     // na sessão para a barra voltar no mesmo ponto (pausada: o navegador bloqueia autoplay).
+    // A barra só aparece depois do primeiro play e não some mais (não há botão de fechar).
+    // O estado salvo é do usuário logado: ao entrar ou sair da conta, a página começa sem player.
     // =====================================================
+    const usuario = document.body.dataset.usuario ?? "";
+
     function salvar() {
         if (!estado.fila.length) return;
         const { fila, atual, origem, posicao, aleatorio, repetir, volume } = estado;
-        sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ fila, atual, origem, posicao, aleatorio, repetir, volume }));
+        sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ usuario, fila, atual, origem, posicao, aleatorio, repetir, volume }));
     }
 
     window.addEventListener("pagehide", salvar);
@@ -611,6 +596,11 @@
         try {
             const salvo = JSON.parse(sessionStorage.getItem(CHAVE_SESSAO));
             if (!salvo?.fila?.length) return;
+            if (salvo.usuario !== usuario) {
+                sessionStorage.removeItem(CHAVE_SESSAO);
+                return;
+            }
+            delete salvo.usuario;
             Object.assign(estado, salvo);
             // a fila de outra página não tem botões aqui, então o play grande não deve parecer ativo
             if (!estado.origem || !document.querySelector(estado.origem)) estado.origem = null;

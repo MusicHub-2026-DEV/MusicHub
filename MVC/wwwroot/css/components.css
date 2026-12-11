@@ -506,19 +506,43 @@ body.com-player .toast {
 }
 
 .player-play {
+    flex: none; /* não deixa o flex dos controles espremer o círculo */
     width: 44px;
     height: 44px;
-    padding-left: 3px; /* o triângulo do play parece descentralizado sem isso */
+    display: grid;
+    place-items: center;
 
     background-color: #FFF;
     color: #000;
-    border-radius: 35%;
+    border-radius: 50%;
     font-size: 18px;
+    line-height: 1;
+
+    /* sem isso o navegador redesenha o ícone (que é uma letra da fonte) a cada quadro da animação,
+       encaixando-o no pixel mais próximo: ele "pula" e parece atrasado em relação ao círculo.
+       Com will-change, círculo e ícone viram uma imagem só, escalada junta pela placa de vídeo */
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.player-play i {
+    display: block;
+    line-height: 1;
+}
+
+/* só o triângulo precisa de ajuste: o "peso" dele fica à esquerda, então anda um pouco para a direita.
+   Pause e carregando ficam no centro exato (o spinner gira em volta do próprio meio) */
+.player-play .fa-play {
+    translate: 2px 0;
 }
 
 .player-play:hover {
     color: #000;
     transform: scale(1.06);
+}
+
+.player-play:active {
+    transform: scale(0.96);
 }
 
 /* o "5" fica por cima, no meio do ícone de girar */

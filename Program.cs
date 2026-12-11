@@ -7,8 +7,7 @@ using MusicHub.Models;
 using MusicHub.Services;
 using MusicHub.Services.Spotify;
 
-// O TraversePath faz com que o Env seja procurado tanto aqui na pasta do /MVC mas se não encontrar ele procura nas outras também até encontrar.
-Env.TraversePath().Load();
+Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -128,7 +128,8 @@
     border-radius: 50%;
     font-size: 22px;
     box-shadow: 0 10px 28px rgba(113, 40, 204, 0.45);
-    transition: background-color 0.2s, scale 0.2s;
+    /* inclui o transform (o "subir" do .btn-primario:hover); sem ele o botão pulava de uma vez */
+    transition: background-color 0.2s, scale 0.2s, transform 0.2s;
 }
 
 .btn-play:hover {
@@ -146,7 +147,8 @@
     border-radius: 999px;
     background-color: rgba(26, 26, 26, 0.6);
     font-size: 14px;
-    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+    /* inclui o transform (o "subir" do .btn-secundario:hover), igual aos botões das outras telas */
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.2s;
 }
 
 .btn-salvar.salvo {

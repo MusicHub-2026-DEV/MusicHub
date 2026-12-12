@@ -669,6 +669,19 @@ body.com-player .toast {
     }
 }
 
+/* ao fechar, a tela faz o caminho inverso da entrada (o player.js espera 300 ms antes de esconder de vez) */
+.reproducao.saindo {
+    animation: reproducao-sair 0.3s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes reproducao-sair {
+    to {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
+
 /* a página de trás não rola enquanto a tela está aberta */
 body.reproducao-aberta {
     overflow: hidden;

@@ -17,6 +17,9 @@
 
     // só o dono vê os botões de editar, excluir e remover (o controller também precisa conferir isso)
     var ehDono = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == Model.IdUsuario.ToString();
+
+    // erro vindo do controller ao trocar a foto (formato ou tamanho); o JS também confere antes de enviar
+    var erroCapa = TempData["ErroCapa"] as string;
 }
 
 @section Styles {
@@ -35,7 +38,37 @@
     </div>
 
     <div class="container hero-conteudo">
-        <img src="@(Model.CaminhoFoto ?? fallbackImage)" alt="Capa da playlist @Model.Nome" class="capa">
+        @if (ehDono)
+        {
+            @* o dono troca a foto: ao passar o mouse aparece "Alterar foto" (igual à tela de criar). Escolheu o arquivo, o formulário é enviado *@
+            <form asp-controller="Playlist" asp-action="AlterarFoto" asp-route-id="@Model.IdPlaylist" method="post" enctype="multipart/form-data"
+                class="capa-bloco" id="formCapa">
+                <button type="button" class="capa capa-botao" id="btnCapa" aria-label="Alterar foto de capa">
+                    @if (Model.CaminhoFoto != null)
+                    {
+                        <img src="@Model.CaminhoFoto" alt="Capa da playlist @Model.Nome">
+                    }
+                    else
+                    {
+                        <span class="capa-vazia"><i class="fa-solid fa-music"></i></span>
+                    }
+                    <span class="capa-overlay">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Alterar foto</span>
+                    </span>
+                </button>
+                <input type="file" name="capa" id="inputCapa" accept="image/png, image/jpeg, image/webp" hidden>
+                <p class="erro-capa" id="erroCapa" role="alert" hidden="@(erroCapa == null)">@erroCapa</p>
+            </form>
+        }
+        else if (Model.CaminhoFoto != null)
+        {
+            <img src="@Model.CaminhoFoto" alt="Capa da playlist @Model.Nome" class="capa">
+        }
+        else
+        {
+            <div class="capa capa-vazia" role="img" aria-label="Playlist sem capa"><i class="fa-solid fa-music"></i></div>
+        }
 
         <div class="hero-texto">
             <a asp-controller="Playlist" asp-action="Index" class="voltar">

@@ -76,6 +76,87 @@ body {
     box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
 }
 
+/* ================= CAPA PADRÃO E CAPA EDITÁVEL ================= */
+/* playlist sem foto: nota musical branca num fundo roxo (a mesma da tela "Minhas playlists") */
+.capa-vazia {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--roxo-escuro), var(--roxo-hover));
+    font-size: 88px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* na tela de criar e na de detalhes a capa é um botão (dono): ao passar o mouse aparece "Alterar foto" */
+.capa-bloco {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.capa-botao {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+    background-color: var(--superficie-clara);
+}
+
+.capa-botao img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.capa-botao .capa-vazia {
+    width: 100%;
+    height: 100%;
+}
+
+.capa-vazia[hidden],
+.capa-botao img[hidden] {
+    display: none;
+}
+
+.capa-overlay {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    background-color: rgba(15, 15, 15, 0.65);
+    font-size: 14px;
+    font-weight: 700;
+
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.capa-overlay i {
+    font-size: 36px;
+}
+
+.capa-botao:hover .capa-overlay,
+.capa-botao:focus-visible .capa-overlay {
+    opacity: 1;
+}
+
+/* erro ao trocar a foto na tela de detalhes */
+.erro-capa {
+    max-width: 280px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #FF6B6B;
+}
+
+.erro-capa[hidden] {
+    display: none;
+}
+
 .hero-texto {
     display: flex;
     flex-direction: column;

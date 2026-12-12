@@ -7,66 +7,8 @@
    ===================================================== */
 
 /* ================= CAPA EDITÁVEL ================= */
-.capa-bloco {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-
-.capa-botao {
-    position: relative;
-    overflow: hidden;
-    padding: 0;
-    background-color: var(--superficie-clara);
-}
-
-.capa-botao img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.capa-vazia {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 100%;
-    font-size: 72px;
-    color: var(--texto-fraco);
-}
-
-.capa-vazia[hidden],
-.capa-botao img[hidden] {
-    display: none;
-}
-
-.capa-overlay {
-    position: absolute;
-    inset: 0;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-
-    background-color: rgba(15, 15, 15, 0.65);
-    font-size: 14px;
-    font-weight: 700;
-
-    opacity: 0;
-    transition: opacity 0.2s;
-}
-
-.capa-overlay i {
-    font-size: 36px;
-}
-
-.capa-botao:hover .capa-overlay,
-.capa-botao:focus-visible .capa-overlay {
-    opacity: 1;
-}
+/* .capa-bloco, .capa-botao, .capa-vazia e .capa-overlay (capa editável) ficam no playlistView.css, porque a tela de
+   detalhes da playlist usa os mesmos estilos para o "Alterar foto" */
 
 .remover-capa {
     font-size: 13px;

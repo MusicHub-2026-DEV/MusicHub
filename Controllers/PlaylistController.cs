@@ -84,19 +84,10 @@ public class PlaylistController : Controller
             ModelState.AddModelError(nameof(model.Nome), "Dê um nome para a sua playlist.");
         }
 
-        string? extensaoCapa = null;
         if (model.Capa != null)
         {
-            extensaoCapa = Path.GetExtension(model.Capa.FileName).ToLowerInvariant();
-
-            if (!ExtensoesCapa.Contains(extensaoCapa) || !model.Capa.ContentType.StartsWith("image/"))
-            {
-                ModelState.AddModelError(nameof(model.Capa), "Use uma imagem PNG, JPG ou WEBP.");
-            }
-            else if (model.Capa.Length > TamanhoMaxCapa)
-            {
-                ModelState.AddModelError(nameof(model.Capa), "A imagem deve ter no máximo 5 MB.");
-            }
+            var erroCapa = ValidarCapa(model.Capa);
+            if (erroCapa != null) ModelState.AddModelError(nameof(model.Capa), erroCapa);
         }
 
         // só entram músicas que existem e aparecem no site; ids repetidos ou inventados são ignorados
@@ -117,20 +108,10 @@ public class PlaylistController : Controller
             Publico = model.Publico,
         };
 
+        // sem capa, CaminhoFoto fica nulo e as telas mostram a capa padrão (nota musical branca no fundo roxo)
         if (model.Capa != null)
         {
-            var pasta = Path.Combine(_env.WebRootPath, "images", "playlists");
-            Directory.CreateDirectory(pasta);
-
-            // nome aleatório: nunca usa o nome que veio do usuário no caminho do arquivo
-            var nomeArquivo = Guid.NewGuid() + extensaoCapa;
-
-            using (var stream = new FileStream(Path.Combine(pasta, nomeArquivo), FileMode.Create))
-            {
-                await model.Capa.CopyToAsync(stream);
-            }
-
-            playlist.CaminhoFoto = "/images/playlists/" + nomeArquivo;
+            playlist.CaminhoFoto = await SalvarCapaAsync(model.Capa);
         }
 
         // A tela da playlist ordena pela DataAdicao, que no banco só guarda segundos (DATETIME2(0)).
@@ -145,6 +126,81 @@ public class PlaylistController : Controller
         await _context.SaveChangesAsync();
 
         return RedirectToAction(nameof(Detalhes), new { id = playlist.IdPlaylist });
+    }
+
+    // POST /Playlist/AlterarFoto/5 → o dono troca a capa pela tela de detalhes (campo "capa" do formulário)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AlterarFoto(int id, IFormFile? capa)
+    {
+        var playlist = await MinhaPlaylistAsync(id);
+
+        if (playlist == null) return NotFound();
+
+        if (capa == null || capa.Length == 0)
+        {
+            TempData["ErroCapa"] = "Escolha uma imagem PNG, JPG ou WEBP.";
+            return RedirectToAction(nameof(Detalhes), new { id });
+        }
+
+        var erro = ValidarCapa(capa);
+
+        if (erro != null)
+        {
+            TempData["ErroCapa"] = erro;
+            return RedirectToAction(nameof(Detalhes), new { id });
+        }
+
+        var antiga = playlist.CaminhoFoto;
+        playlist.CaminhoFoto = await SalvarCapaAsync(capa);
+        await _context.SaveChangesAsync();
+
+        ApagarCapaAntiga(antiga);
+
+        return RedirectToAction(nameof(Detalhes), new { id });
+    }
+
+    // Confere formato e tamanho da capa; devolve a mensagem de erro ou null se estiver tudo certo
+    private static string? ValidarCapa(IFormFile capa)
+    {
+        var extensao = Path.GetExtension(capa.FileName).ToLowerInvariant();
+
+        if (!ExtensoesCapa.Contains(extensao) || !capa.ContentType.StartsWith("image/"))
+            return "Use uma imagem PNG, JPG ou WEBP.";
+
+        if (capa.Length > TamanhoMaxCapa)
+            return "A imagem deve ter no máximo 5 MB.";
+
+        return null;
+    }
+
+    // Grava a capa em wwwroot/images/playlists e devolve o caminho para guardar em Playlist.CaminhoFoto
+    private async Task<string> SalvarCapaAsync(IFormFile capa)
+    {
+        var pasta = Path.Combine(_env.WebRootPath, "images", "playlists");
+        Directory.CreateDirectory(pasta);
+
+        // nome aleatório: nunca usa o nome que veio do usuário no caminho do arquivo
+        var nomeArquivo = Guid.NewGuid() + Path.GetExtension(capa.FileName).ToLowerInvariant();
+
+        using (var stream = new FileStream(Path.Combine(pasta, nomeArquivo), FileMode.Create))
+        {
+            await capa.CopyToAsync(stream);
+        }
+
+        return "/images/playlists/" + nomeArquivo;
+    }
+
+    // Ao trocar a foto, o arquivo antigo não serve mais. Só apaga o que está na nossa pasta de capas
+    private void ApagarCapaAntiga(string? caminho)
+    {
+        const string prefixo = "/images/playlists/";
+
+        if (caminho == null || !caminho.StartsWith(prefixo)) return;
+
+        var arquivo = Path.Combine(_env.WebRootPath, "images", "playlists", Path.GetFileName(caminho));
+
+        if (System.IO.File.Exists(arquivo)) System.IO.File.Delete(arquivo);
     }
 
     // GET /Playlist/BuscarMusicas?q=... → JSON usado pela lista "Adicionar músicas" do Criar.

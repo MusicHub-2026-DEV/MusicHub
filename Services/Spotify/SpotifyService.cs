@@ -10,7 +10,8 @@ public class SpotifyService
     private static string? _token;
     private static DateTime _expiesIn;
 
-    private static DateTime _bloqueadoAte;
+    // Guarda até quando o Spotify nos bloqueou (429), para valer mesmo depois de reiniciar o site
+    private static readonly string ArquivoBloqueio = Path.Combine("Temp", "spotify-bloqueio.txt");
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -30,6 +31,8 @@ public class SpotifyService
     {
         if (_token != null && DateTime.UtcNow < _expiesIn) return _token;
 
+        VerificarBloqueio();
+
         string clientId = _config["SPOTIFY_CLIENT_ID"]!;
         string clientSecret = _config["SPOTIFY_CLIENT_SECRET"]!;
 
@@ -47,6 +50,7 @@ public class SpotifyService
 
         var response = await _http.SendAsync(request);
 
+        RegistrarBloqueioSe429(response);
         response.EnsureSuccessStatusCode();
 
         var token = await response.Content.ReadFromJsonAsync<SpotifyTokenResponse>(JsonOptions);
@@ -59,10 +63,7 @@ public class SpotifyService
 
     private async Task<T?> GetAsync<T>(string caminho)
     {
-        // depois de um 429 o Spotify diz quanto tempo esperar; tentar antes disso só aumenta o bloqueio,
-        // então nem chamamos (a tela de importação mostra essa mensagem pro admin)
-        if (DateTime.UtcNow < _bloqueadoAte)
-            throw new HttpRequestException($"Spotify bloqueado por excesso de requisições até {_bloqueadoAte:HH:mm} (UTC)");
+        VerificarBloqueio();
 
         var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.spotify.com/v1/{caminho}");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await GetTokenAsync());
@@ -71,13 +72,34 @@ public class SpotifyService
 
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return default;
 
-        // 429 = "Too Many Requests": o header Retry-After diz quantos segundos ficar sem chamar
-        if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
-            _bloqueadoAte = DateTime.UtcNow + (response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(30));
-
+        RegistrarBloqueioSe429(response);
         response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
+    }
+
+    private static void VerificarBloqueio()
+    {
+        if (!File.Exists(ArquivoBloqueio)) return;
+
+        var bloqueadoAte = DateTime.Parse(File.ReadAllText(ArquivoBloqueio), null, System.Globalization.DateTimeStyles.RoundtripKind);
+
+        if (DateTime.UtcNow < bloqueadoAte)
+            throw new HttpRequestException($"Spotify bloqueado por excesso de requisições até {bloqueadoAte.ToLocalTime():dd/MM HH:mm}");
+
+        File.Delete(ArquivoBloqueio);
+    }
+
+    // Retry-After: quanto tempo o Spotify pede para esperar (em segundos ou como data)
+    private static void RegistrarBloqueioSe429(HttpResponseMessage response)
+    {
+        if (response.StatusCode != System.Net.HttpStatusCode.TooManyRequests) return;
+
+        var retry = response.Headers.RetryAfter;
+        var bloqueadoAte = retry?.Date?.UtcDateTime ?? DateTime.UtcNow + (retry?.Delta ?? TimeSpan.FromSeconds(30));
+
+        Directory.CreateDirectory("Temp");
+        File.WriteAllText(ArquivoBloqueio, bloqueadoAte.ToString("o"));
     }
 
     // Custa 1 da cota por busca (10 resultados, o máximo que o Spotify deixa no nosso modo)

@@ -370,6 +370,17 @@
     color: var(--roxo-hover);
 }
 
+/* linha destacada com um clique (o duplo clique ou o ▶ toca). Vale para as listas do player (data-fila) */
+.tabela-musicas tbody tr.selecionada {
+    background-color: var(--superficie-clara);
+}
+
+/* o duplo clique não pode selecionar o texto da linha */
+[data-fila] > tr,
+[data-fila] > .top-item {
+    user-select: none;
+}
+
 .tabela-musicas .col-numero {
     width: 60px;
     text-align: center;

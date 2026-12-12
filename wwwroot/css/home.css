@@ -363,6 +363,11 @@ body {
     background-color: var(--superficie);
 }
 
+/* destacado com um clique (o duplo clique ou o ▶ toca); fica depois do hover para manter a cor com o mouse em cima */
+.top-item.selecionada {
+    background-color: var(--superficie-clara);
+}
+
 .top-item:hover .top-posicao {
     color: var(--roxo-hover);
 }

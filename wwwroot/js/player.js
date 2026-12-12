@@ -465,17 +465,30 @@
     // TELA DE REPRODUÇÃO (capa grande, vinda de pages/reproducao)
     // É uma camada por cima da página, e não outra página, para a música não parar.
     // =====================================================
+    const DURACAO_SAIDA = 300; // ms: tem que ser igual ao tempo da animação reproducao-sair (components.css)
+    let temporizadorSaida = null;
+
     function abrirTela() {
+        clearTimeout(temporizadorSaida); // abriu de novo no meio da saída
+        ui.tela.classList.remove("saindo");
         ui.tela.hidden = false;
         document.body.classList.add("reproducao-aberta");
         ui.telaFechar.focus();
     }
 
+    // a tela desce com animação (classe "saindo") e só então some de vez (hidden)
     function fecharTela() {
-        if (!ui || ui.tela.hidden) return;
-        ui.tela.hidden = true;
-        document.body.classList.remove("reproducao-aberta");
+        if (!ui || ui.tela.hidden || ui.tela.classList.contains("saindo")) return;
+
+        const tela = ui.tela;
+        tela.classList.add("saindo");
         ui.abrir.focus();
+
+        temporizadorSaida = setTimeout(() => {
+            tela.hidden = true;
+            tela.classList.remove("saindo");
+            document.body.classList.remove("reproducao-aberta");
+        }, DURACAO_SAIDA);
     }
 
     // =====================================================

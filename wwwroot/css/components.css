@@ -728,6 +728,46 @@ body.reproducao-aberta {
     height: 100%;
     min-height: 0;
     container-type: size;
+
+    /* desce o conjunto uns 10px para ficar simétrico na tela (a altura da capa já desconta isso) */
+    padding-top: 10px;
+}
+
+/* "tocando de sua playlist: nome" fica acima da capa */
+.reproducao-contexto {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--texto-suave);
+}
+
+.reproducao-contexto[hidden] {
+    display: none;
+}
+
+.reproducao-contexto a,
+.reproducao-contexto strong {
+    color: var(--texto);
+    font-weight: 600;
+}
+
+/* título (álbum) e artista (página do artista) viram link na tela de reprodução */
+.reproducao-contexto a,
+.reproducao-textos a {
+    transition: color 0.2s;
+}
+
+.reproducao-contexto a:hover,
+.reproducao-textos a:hover {
+    text-decoration: underline;
+}
+
+.reproducao-textos span a:hover {
+    color: var(--texto);
 }
 
 .reproducao-capa {
@@ -741,6 +781,11 @@ body.reproducao-aberta {
     object-fit: cover;
     border-radius: clamp(8px, 1.5vmin, 16px);
     box-shadow: 0 2vmin 5vmin rgba(0, 0, 0, 0.6);
+}
+
+/* com a linha da playlist acima (20px + 24px de espaço) a capa encolhe para tudo continuar cabendo */
+.reproducao-conteudo:has(.reproducao-contexto:not([hidden])) .reproducao-capa {
+    width: min(100cqw, calc(100cqh - 90px - 44px), 520px);
 }
 
 .reproducao-textos {

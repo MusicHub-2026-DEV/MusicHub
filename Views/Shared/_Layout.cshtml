@@ -116,7 +116,10 @@
                 <i class="fa-solid fa-chevron-down"></i>
             </button>
             <div class="reproducao-conteudo">
+                @* só aparece quando a música toca de uma playlist (o player.js preenche o texto e o link) *@
+                <p class="reproducao-contexto" hidden></p>
                 <img class="reproducao-capa" src="" alt="">
+                @* o título leva ao álbum e o artista leva à página do artista (viram link quando a faixa tem o endereço) *@
                 <div class="reproducao-textos">
                     <strong></strong>
                     <span></span>

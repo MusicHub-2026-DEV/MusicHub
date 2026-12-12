@@ -106,7 +106,7 @@
                 @* o play grande toca a fila das músicas abaixo (player.js), desde a primeira *@
                 @if (temOQueTocar)
                 {
-                    <button type="button" class="btn-play" aria-label="Tocar playlist" data-fila-de="#faixasPlaylist">
+                    <button type="button" class="btn-play" aria-label="Tocar playlist" data-fila-de="#faixasPlaylist-@Model.IdPlaylist">
                         <i class="fa-solid fa-play"></i>
                     </button>
                 }
@@ -168,7 +168,7 @@
 
                 @* data-fila: as músicas formam a fila do player (próxima, anterior, aleatório) *@
                 @* data-playlist-*: o player mostra "tocando de sua playlist: nome" (com link) na tela de reprodução *@
-                <tbody id="faixasPlaylist" data-fila data-playlist-nome="@Model.Nome"
+                <tbody id="faixasPlaylist-@Model.IdPlaylist" data-fila data-playlist-nome="@Model.Nome"
                     data-playlist-url="@Url.Action("Detalhes", "Playlist", new { id = Model.IdPlaylist })" data-playlist-propria="@(ehDono ? "true" : "false")">
                     @for (var i = 0; i < faixas.Count; i++)
                     {

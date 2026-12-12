@@ -148,7 +148,29 @@
                             <span class="selo"><i class="fa-solid fa-lock"></i> Privada</span>
                         }
 
-                        <button type="button" class="playlist-play" aria-label="Tocar @playlist.Nome"><i class="fa-solid fa-play"></i></button>
+                        @if (playlist.PlaylistMusica.Count > 0)
+                        {
+                            @* toca a fila escondida logo abaixo, sem sair da página (data-fila-de do player.js) *@
+                            <button type="button" class="playlist-play" aria-label="Tocar @playlist.Nome" data-fila-de="#fila-playlist-@playlist.IdPlaylist">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                        }
+                    </div>
+
+                    @* as faixas da playlist, na mesma ordem da tela de detalhes; não aparecem, só servem de fila para o player *@
+                    <div id="fila-playlist-@playlist.IdPlaylist" data-fila hidden data-playlist-nome="@playlist.Nome"
+                        data-playlist-url="@Url.Action("Detalhes", "Playlist", new { id = playlist.IdPlaylist })" data-playlist-propria="true">
+                        @foreach (var item in playlist.PlaylistMusica.OrderBy(pm => pm.DataAdicao))
+                        {
+                            var musica = item.IdMusicaNavigation;
+                            var album = musica.IdAlbumNavigation;
+                            <button type="button" tabindex="-1"
+                                data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio"
+                                data-nome="@musica.Nome" data-artista="@album.NomesArtistas" data-capa="@album.CaminhoCapa"
+                                data-id-musica="@musica.IdMusica"
+                                data-url-album="@Url.Action("Index", "Album", new { id = album.IdAlbum })"
+                                data-url-artista="@(album.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = album.PrimeiroArtista.IdArtista }) : null)"></button>
+                        }
                     </div>
                     <h3><a asp-controller="Playlist" asp-action="Detalhes" asp-route-id="@playlist.IdPlaylist">@playlist.Nome</a></h3>
                     <p class="playlist-desc">@(playlist.Descricao ?? "Sem descrição")</p>

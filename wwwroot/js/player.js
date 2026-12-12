@@ -97,6 +97,14 @@
 
         ["timeupdate", "loadedmetadata", "durationchange", "play", "pause", "seeked"]
             .forEach((nome) => audio.addEventListener(nome, emitir));
+
+        // antes dos metadados o navegador ignora o currentTime: a posição pedida fica aqui até eles chegarem.
+        // Um listener só, que a troca de faixa zera; assim a busca de uma faixa não vaza para a próxima
+        let buscaPendente = null;
+        audio.addEventListener("loadedmetadata", () => {
+            if (buscaPendente !== null) audio.currentTime = buscaPendente;
+            buscaPendente = null;
+        });
         audio.addEventListener("ended", () => ev.terminou());
         audio.addEventListener("error", () => {
             if (audio.getAttribute("src")) ev.erro("Não foi possível carregar o arquivo de áudio.");
@@ -105,6 +113,7 @@
         return {
             temVolume: true,
             carregar(faixa, posicao = 0) {
+                buscaPendente = null;
                 audio.src = faixa.mp3;
                 audio.load();
                 if (posicao) this.buscar(posicao);
@@ -118,9 +127,8 @@
             },
             pausar() { audio.pause(); },
             buscar(segundos) {
-                // antes dos metadados o navegador ignora o currentTime
                 if (audio.readyState >= 1) audio.currentTime = segundos;
-                else audio.addEventListener("loadedmetadata", () => { audio.currentTime = segundos; }, { once: true });
+                else buscaPendente = segundos;
             },
             volume(v) { audio.volume = v / 100; },
             parar() {
@@ -143,6 +151,8 @@
         let carregando = false;
         let posicaoInicial = 0;     // voltar para este ponto quando começar (troca de página)
         let ultimaPosicao = 0;
+        let ultimaDuracao = 0;
+        let uriAtual = "";
         let tempoLimite = null;
 
         function carregarApi() {
@@ -191,7 +201,20 @@
 
                 // fim da faixa: parou e voltou para o começo logo depois de chegar ao fim
                 const terminou = isPaused && pos < 1 && dur > 0 && ultimaPosicao > dur - 2;
+
+                // "Ouvir" do artista (spotify:artist:...) faz o Embed emendar outras músicas dele sozinho.
+                // Pela regra do site, ali toca só uma faixa: quando ela chega ao fim e o Embed pula para a próxima, paramos.
+                const emendou = !isPaused && pos < 1 && ultimaDuracao > 0 && ultimaPosicao > ultimaDuracao - 2
+                    && uriAtual.startsWith("spotify:artist:");
+
                 ultimaPosicao = pos;
+                ultimaDuracao = dur;
+
+                if (emendou) {
+                    c.pause();
+                    ev.terminou();
+                    return;
+                }
 
                 ev.atualizar({ posicao: pos, duracao: dur, tocando: !isPaused, carregando });
                 if (terminou) ev.terminou();
@@ -202,6 +225,8 @@
             temVolume: false,
             carregar(faixa, posicao = 0) {
                 ultimaPosicao = 0;
+                ultimaDuracao = 0;
+                uriAtual = faixa.spotify;
                 posicaoInicial = posicao;
 
                 if (controlador) {
@@ -218,7 +243,11 @@
                         IFrameAPI.createController(alvo, { uri: faixa.spotify, width: 300, height: 80 },
                             (c) => { controlador = c; ligar(c); resolve(); });
                     }))
-                    .catch(falhou);
+                    .catch(() => {
+                        // sem isso o player do Spotify ficava morto até recarregar a página: o próximo play tenta criar de novo
+                        pronto = null;
+                        falhou();
+                    });
             },
             tocar() {
                 // já tocou antes (estava pausada): é só continuar
@@ -280,7 +309,7 @@
             renderPlay();
             renderProgresso();
         },
-        terminou() { if (nome === fonteAtual) terminouFaixa(); },
+        terminou() { if (nome === fonteAtual) avancar(); },
         erro(msg) {
             if (nome !== fonteAtual) return;
             estado.tocando = false;
@@ -541,10 +570,17 @@
         return (estado.atual + 1) % n;
     }
 
-    function terminouFaixa() {
-        const ultima = estado.atual === estado.fila.length - 1;
-        if (!estado.aleatorio && ultima && !estado.repetir) irPara(0, false); // fim da fila: volta ao início, parado
-        else irPara(proximoIndice());
+    // sem "Repetir", a fila acaba na última faixa (ou já na primeira, se só tem uma: o aleatório não tem o que sortear)
+    function fimDaFila() {
+        if (estado.repetir) return false;
+        if (estado.fila.length < 2) return true;
+        return !estado.aleatorio && estado.atual === estado.fila.length - 1;
+    }
+
+    // fim da fila: volta para a primeira faixa e para; senão segue para a próxima
+    function avancar(tocar = true) {
+        if (fimDaFila()) irPara(0, false);
+        else irPara(proximoIndice(), tocar);
     }
 
     function alternarPlay() {
@@ -597,7 +633,7 @@
     // =====================================================
     function ligarEventosDaBarra() {
         ui.play.addEventListener("click", alternarPlay);
-        ui.proxima.addEventListener("click", () => irPara(proximoIndice(), estado.tocando));
+        ui.proxima.addEventListener("click", () => avancar(estado.tocando));
 
         ui.anterior.addEventListener("click", () => {
             // passou de 3 s (ou é a primeira): volta ao início da mesma faixa
@@ -607,7 +643,7 @@
 
         ui.voltar.addEventListener("click", () => motor().buscar(Math.max(0, estado.posicao - 5)));
         ui.avancar.addEventListener("click", () => {
-            if (estado.duracao && estado.posicao + 5 >= estado.duracao) terminouFaixa();
+            if (estado.duracao && estado.posicao + 5 >= estado.duracao) avancar();
             else motor().buscar(estado.posicao + 5);
         });
 
@@ -744,7 +780,8 @@
     // =====================================================
     // TROCA DE PÁGINA
     // O site recarrega a cada página, então a música para. Guardamos fila e posição
-    // na sessão para a barra voltar no mesmo ponto (pausada: o navegador bloqueia autoplay).
+    // na sessão para a barra voltar no mesmo ponto. Se estava tocando, tenta continuar sozinha;
+    // se o navegador bloquear o autoplay, o player avisa e fica pausado esperando o play.
     // A barra só aparece depois do primeiro play e não some mais (não há botão de fechar).
     // O estado salvo é do usuário logado: ao entrar ou sair da conta, a página começa sem player.
     // =====================================================
@@ -752,8 +789,8 @@
 
     function salvar() {
         if (!estado.fila.length) return;
-        const { fila, atual, origem, contexto, posicao, aleatorio, repetir, volume } = estado;
-        sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ usuario, fila, atual, origem, contexto, posicao, aleatorio, repetir, volume }));
+        const { fila, atual, origem, contexto, posicao, aleatorio, repetir, volume, tocando } = estado;
+        sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ usuario, fila, atual, origem, contexto, posicao, aleatorio, repetir, volume, tocando }));
     }
 
     window.addEventListener("pagehide", salvar);
@@ -770,7 +807,7 @@
             Object.assign(estado, salvo);
             // a fila de outra página não tem botões aqui, então o play grande não deve parecer ativo
             if (!estado.origem || !document.querySelector(estado.origem)) estado.origem = null;
-            irPara(Math.min(salvo.atual, salvo.fila.length - 1), false, salvo.posicao || 0);
+            irPara(Math.min(salvo.atual, salvo.fila.length - 1), !!salvo.tocando, salvo.posicao || 0);
         } catch {
             sessionStorage.removeItem(CHAVE_SESSAO);
         }

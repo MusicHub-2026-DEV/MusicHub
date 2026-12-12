@@ -58,7 +58,7 @@
             @* o play grande toca a fila das faixas abaixo (player.js), desde a primeira *@
             @if (temOQueTocar)
             {
-                <button type="button" class="btn btn-primario btn-play" aria-label="Tocar álbum" data-fila-de="#faixasAlbum">
+                <button type="button" class="btn btn-primario btn-play" aria-label="Tocar álbum" data-fila-de="#faixasAlbum-@album.IdAlbum">
                     <i class="fa-solid fa-play"></i>
                 </button>
             }
@@ -106,7 +106,7 @@
                         </tr>
                     </thead>
                     @* data-fila: as faixas formam a fila do player (próxima, anterior, aleatório) *@
-                    <tbody id="faixasAlbum" data-fila>
+                    <tbody id="faixasAlbum-@album.IdAlbum" data-fila>
                         @foreach (var musica in musicas)
                         {
                             <tr>

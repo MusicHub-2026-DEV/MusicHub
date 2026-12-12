@@ -10,7 +10,6 @@ public class SpotifyService
     private static string? _token;
     private static DateTime _expiesIn;
 
-    // Guarda até quando o Spotify nos bloqueou (429), para valer mesmo depois de reiniciar o site
     private static readonly string ArquivoBloqueio = Path.Combine("Temp", "spotify-bloqueio.txt");
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -102,7 +101,6 @@ public class SpotifyService
         Directory.CreateDirectory("Temp");
         File.WriteAllText(ArquivoBloqueio, bloqueadoAte.ToString("o"));
 
-        // lança já com a mensagem em português e o horário, em vez do erro genérico do EnsureSuccessStatusCode
         VerificarBloqueio();
     }
 
@@ -114,7 +112,6 @@ public class SpotifyService
         return resposta?.Tracks?.Items.Select(t => ParaMusica(t)).ToList() ?? new();
     }
 
-    // Só para pegar a foto dos artistas. Atenção: aqui o Spotify cobra 1 da cota POR ARTISTA, não por chamada
     public async Task<List<Artista>> GetArtistsAsync(IEnumerable<string> ids)
     {
         var artistas = new List<Artista>();
@@ -136,26 +133,33 @@ public class SpotifyService
         return resposta == null ? null : ParaMusica(resposta);
     }
 
-    // Aceita o link (open.spotify.com/track/ID?si=...), a URI (spotify:track:ID) ou o ID puro.
-    // tipo: "track", "album" ou "artist". Não chama o Spotify, então não gasta cota.
     public static string? ExtrairSpotifyId(string? texto, string tipo)
     {
         if (string.IsNullOrWhiteSpace(texto)) return null;
 
-        // procura "track/ID" ou "track:ID"; o ID do Spotify tem sempre 22 letras e números
         var achou = System.Text.RegularExpressions.Regex.Match(texto, $@"{tipo}[/:]([A-Za-z0-9]{{22}})");
         if (achou.Success) return achou.Groups[1].Value;
 
-        // não é link: aceita se já for o ID puro
         return System.Text.RegularExpressions.Regex.IsMatch(texto.Trim(), "^[A-Za-z0-9]{22}$") ? texto.Trim() : null;
     }
 
-    // Custa 1 da cota e já vem com as músicas do álbum
     public async Task<Album?> GetAlbumAsync(string spotifyId)
     {
         var resposta = await GetAsync<SpotifyAlbum>($"albums/{Uri.EscapeDataString(spotifyId)}");
+        
+        if (resposta == null) return null;
 
-        return resposta == null ? null : ParaAlbum(resposta);
+        var pagina = resposta.Tracks;
+        while (pagina?.Next != null)
+        {
+            var proxima = await GetAsync<SpotifyPage<SpotifyTrack>>(pagina.Next.Replace("https://api.spotify.com/v1/", ""));
+
+            if (proxima == null) break;
+
+            resposta.Tracks!.Items.AddRange(proxima.Items);
+            pagina = proxima;
+        }
+        return ParaAlbum(resposta);
     }
 
     private static Artista ParaArtista(SpotifyArtist a) => new()

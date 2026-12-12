@@ -36,6 +36,8 @@
                class="@(status == "lancado" ? "ativo" : "")">Lançados <em>@ViewBag.TotalLancados</em></a>
             <a asp-action="Index" asp-route-status="nao-lancado" asp-route-q="@busca" asp-route-tipo="@tipo" asp-route-genero="@generoSelecionado" asp-route-ordem="@ordem"
                class="@(status == "nao-lancado" ? "ativo" : "")">Não lançados <em>@ViewBag.TotalNaoLancados</em></a>
+            <a asp-action="Index" asp-route-status="inativo" asp-route-q="@busca" asp-route-tipo="@tipo" asp-route-genero="@generoSelecionado" asp-route-ordem="@ordem"
+               class="@(status == "inativo" ? "ativo" : "")">Inativos <em>@ViewBag.TotalInativos</em></a>
         </nav>
 
         <a asp-action="Cadastrar" class="btn btn-primario">
@@ -157,11 +159,27 @@
                                     }
                                 </td>
                                 <td class="col-status" data-label="Status">
-                                    <span class="selo-status @(album.Lancado ? "lancado" : "nao-lancado")">@(album.Lancado ? "Lançado" : "Não lançado")</span>
+                                    @if (album.Excluido)
+                                    {
+                                        <span class="selo-status nao-lancado">Inativo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="selo-status @(album.Lancado ? "lancado" : "nao-lancado")">@(album.Lancado ? "Lançado" : "Não lançado")</span>
+                                    }
                                 </td>
                                 <td class="col-acoes">
-                                    <a asp-action="Editar" asp-route-id="@album.IdAlbum" class="acao-icone" aria-label="Editar @album.Nome" title="Editar"><i class="fa-solid fa-pen"></i></a>
-                                    <a href="#excluir-@album.IdAlbum" class="acao-icone perigo" aria-label="Excluir @album.Nome" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                    @if (album.Excluido)
+                                    {
+                                        <form method="post" asp-action="Reativar" asp-route-id="@album.IdAlbum">
+                                            <button type="submit" class="acao-icone" aria-label="Reativar @album.Nome" title="Reativar"><i class="fa-solid fa-rotate-left"></i></button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Editar" asp-route-id="@album.IdAlbum" class="acao-icone" aria-label="Editar @album.Nome" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                                        <a href="#excluir-@album.IdAlbum" class="acao-icone perigo" aria-label="Excluir @album.Nome" title="Excluir"><i class="fa-solid fa-trash"></i></a>
+                                    }
                                 </td>
                             </tr>
                         }

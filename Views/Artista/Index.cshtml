@@ -20,7 +20,7 @@
     <div class="container artist-title">
         <small>Artista</small>
         <h1>@Model.Artist.Nome</h1>
-        <p><strong>@followersCount @followersLabel</strong></p>
+        <p><strong data-seguidores>@followersCount @followersLabel</strong></p>
     </div>
 </section>
 
@@ -35,9 +35,21 @@
                     <i class="fa-solid fa-play"></i> <span>Ouvir</span>
                 </button>
             }
-            <button type="button" class="btn btn-secundario btn-follow" aria-pressed="false">
-                <i class="fa-solid fa-plus"></i> <span>Seguir</span>
-            </button>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-action="Seguir" asp-route-id="@Model.Artist.IdArtista" method="post" id="formSeguir">
+                    <button type="submit" class="btn btn-secundario btn-follow" aria-pressed="@(Model.Seguindo ? "true" : "false")">
+                        <i class="fa-solid @(Model.Seguindo ? "fa-check" : "fa-plus")"></i> <span>@(Model.Seguindo ? "Seguindo" : "Seguir")</span>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a class="btn btn-secundario btn-follow" asp-controller="Login" asp-action="Index"
+                    asp-route-ReturnUrl="@(Context.Request.Path + Context.Request.QueryString)">
+                    <i class="fa-solid fa-plus"></i> <span>Seguir</span>
+                </a>
+            }
         </div>
     </section>
 

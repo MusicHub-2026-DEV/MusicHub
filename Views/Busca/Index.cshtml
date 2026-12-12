@@ -1,7 +1,7 @@
 @model List<Musica>
 @{
     ViewData["Title"] = "Buscar";
-    string? busca = Context.Request.Query["q"];
+    var busca = Context.Request.Query["q"].ToString().Trim();
     var quantidade = (int)ViewData["Quantidade"]!;
 
     // preenchida quando a busca foi aberta pelo "Adicionar músicas" de uma playlist (BuscaController)
@@ -102,5 +102,9 @@
                 </div>
             }
         </section>
+    }
+    else
+    {
+        <p>Digite o nome de uma música, de um álbum ou de um artista.</p>
     }
 </main>

@@ -42,7 +42,7 @@ public class PlaylistController : Controller
 
         var playlists = await _context.Playlist
             .AsNoTracking()
-            .Include(p => p.PlaylistMusica.Where(pm => !pm.IdMusicaNavigation.Excluido))
+            .Include(p => p.PlaylistMusica.Where(pm => !pm.IdMusicaNavigation.Excluido && pm.IdMusicaNavigation.IdAlbumNavigation.Lancado && !pm.IdMusicaNavigation.IdAlbumNavigation.Excluido))
             .ThenInclude(pm => pm.IdMusicaNavigation)
             .Where(p => p.IdUsuario == IdUsuarioLogado && !p.Excluido)
             .OrderByDescending(p => p.DataCriacao)
@@ -57,10 +57,10 @@ public class PlaylistController : Controller
         var playlist = await _context.Playlist
             .AsNoTracking()
             .Include(p => p.IdUsuario1)
-            .Include(p => p.PlaylistMusica.Where(pm => !pm.IdMusicaNavigation.Excluido))
+            .Include(p => p.PlaylistMusica.Where(pm => !pm.IdMusicaNavigation.Excluido && pm.IdMusicaNavigation.IdAlbumNavigation.Lancado && !pm.IdMusicaNavigation.IdAlbumNavigation.Excluido))
             .ThenInclude(pm => pm.IdMusicaNavigation)
             .ThenInclude(m => m.IdAlbumNavigation)
-            .ThenInclude(a => a.IdArtista)
+            .ThenInclude(a => a.IdArtista.Where(ar => !ar.Excluido))
             .FirstOrDefaultAsync(p => p.IdPlaylist == id && !p.Excluido && (p.Publico || p.IdUsuario == IdUsuarioLogado));
 
         if (playlist == null) return NotFound();
@@ -292,7 +292,7 @@ public class PlaylistController : Controller
             return RedirectToAction("Index", "Busca", new { q, quantidade, playlist = idPlaylist });
         }
 
-        var musicaExiste = await _context.Musica.AnyAsync(m => m.IdMusica == idMusica && !m.Excluido);
+        var musicaExiste = await _context.Musica.AnyAsync(m => m.IdMusica == idMusica && !m.Excluido && m.IdAlbumNavigation.Lancado && !m.IdAlbumNavigation.Excluido);
         var jaEstaNaPlaylist = await _context.PlaylistMusica.AnyAsync(pm => pm.IdPlaylist == idPlaylist && pm.IdMusica == idMusica);
 
         if (musicaExiste && !jaEstaNaPlaylist)

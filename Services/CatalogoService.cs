@@ -72,7 +72,7 @@ public class CatalogoService
     {
         return await _context.Album
             .AsNoTracking()
-            .Include(a => a.IdArtista)
+            .Include(a => a.IdArtista.Where(ar => !ar.Excluido))
             .Include(a => a.Musica.Where(m => !m.Excluido).OrderBy(m => m.NumeroFaixa))
             .FirstOrDefaultAsync(a => a.IdAlbum == id && !a.Excluido);
     }
@@ -102,13 +102,15 @@ public class CatalogoService
             .ToListAsync();
     }
 
-    // Busca pelo nome da música, do álbum ou do artista. quantidade: 10, 20, 30... (botão "Mostrar mais")
+    // Busca pelo nome da música, do álbum ou do artista, sem diferenciar acentos. quantidade: 10, 20, 30... (botão "Mostrar mais")
     public async Task<List<Musica>> BuscarMusicasAsync(string busca, int quantidade = 10)
     {
+        const string semAcento = "Latin1_General_CI_AI";
+
         return await Musicas()
-            .Where(m => m.Nome.Contains(busca)
-                || m.IdAlbumNavigation.Nome.Contains(busca)
-                || m.IdAlbumNavigation.IdArtista.Any(a => a.Nome.Contains(busca)))
+            .Where(m => EF.Functions.Collate(m.Nome, semAcento).Contains(busca)
+                || EF.Functions.Collate(m.IdAlbumNavigation.Nome, semAcento).Contains(busca)
+                || m.IdAlbumNavigation.IdArtista.Any(a => !a.Excluido && EF.Functions.Collate(a.Nome, semAcento).Contains(busca)))
             .OrderByDescending(m => m.IdUsuario.Count)
             .ThenBy(m => m.Nome)
             .Take(quantidade)
@@ -135,16 +137,16 @@ public class CatalogoService
             .ToListAsync();
     }
 
-    // Álbuns que podem aparecer no site: lançados, não excluídos, já com os artistas (para NomesArtistas)
+    // Álbuns que podem aparecer no site: lançados, não excluídos, já com os artistas ativos (para NomesArtistas)
     private IQueryable<Album> Albuns() => _context.Album
         .AsNoTracking()
-        .Include(a => a.IdArtista)
+        .Include(a => a.IdArtista.Where(ar => !ar.Excluido))
         .Where(a => a.Lancado && !a.Excluido);
 
     // Músicas que podem aparecer no site: não excluídas e de um álbum que aparece no site
     private IQueryable<Musica> Musicas() => _context.Musica
         .AsNoTracking()
         .Include(m => m.IdAlbumNavigation)
-        .ThenInclude(a => a.IdArtista)
+        .ThenInclude(a => a.IdArtista.Where(ar => !ar.Excluido))
         .Where(m => !m.Excluido && m.IdAlbumNavigation.Lancado && !m.IdAlbumNavigation.Excluido);
 }

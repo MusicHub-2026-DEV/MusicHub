@@ -56,6 +56,10 @@ namespace MusicHub.Controllers
             var consulta = _context.Album.Include(a => a.IdArtista).Include(a => a.IdGeneroNavigation).Include(a => a.Musica).Where(a => !a.Excluido).AsQueryable();
             int totalTodos = await consulta.CountAsync();
             int totalLancados = await consulta.CountAsync(a => a.Lancado);
+            int totalInativos = await _context.Album.CountAsync(a => a.Excluido);
+
+            if (status == "inativo")
+                consulta = _context.Album.Include(a => a.IdArtista).Include(a => a.IdGeneroNavigation).Include(a => a.Musica).Where(a => a.Excluido);
 
             if (!string.IsNullOrWhiteSpace(q))
                 consulta = consulta.Where(a => a.Nome.Contains(q) || a.IdArtista.Any(ar => ar.Nome.Contains(q)));
@@ -89,6 +93,7 @@ namespace MusicHub.Controllers
             ViewBag.TotalTodos = totalTodos;
             ViewBag.TotalLancados = totalLancados;
             ViewBag.TotalNaoLancados = totalTodos - totalLancados;
+            ViewBag.TotalInativos = totalInativos;
 
 
 
@@ -111,10 +116,11 @@ namespace MusicHub.Controllers
 
                 if (spotifyId == null)
                     ModelState.AddModelError("LinkSpotify", "Cole um link de álbum do Spotify");
-                else if (await _context.Album.AnyAsync(a => a.SpotifyId == spotifyId))
+                else if (await _context.Album.AnyAsync(a => a.SpotifyId == spotifyId && !a.Excluido))
                     ModelState.AddModelError("LinkSpotify", "Esse álbum já está cadastrado");
             }
             ValidarCapa(model.Capa);
+            ValidarData(model.DataLancamento);
 
             if (!await _context.Genero.AnyAsync(g => g.IdGenero == model.IdGenero))
                 ModelState.AddModelError("IdGenero", "Selecione um gênero válido");
@@ -127,22 +133,29 @@ namespace MusicHub.Controllers
 
             }
 
-            var album = new Album
+            // o mesmo álbum excluído antes volta a valer, com os dados novos (o SpotifyId é único no banco)
+            var album = spotifyId == null ? null : await _context.Album.Include(a => a.IdArtista).FirstOrDefaultAsync(a => a.SpotifyId == spotifyId);
+            if (album == null)
             {
-                Nome = model.Nome,
-                IdGenero = model.IdGenero!.Value,
-                Tipo = model.Tipo,
-                DataLancamento = model.DataLancamento,
-                Lancado = model.Lancado,
-                SpotifyId = spotifyId,
-                IdArtista = artistas
-            };
+                album = new Album();
+                _context.Album.Add(album);
+            }
+
+            album.Nome = model.Nome;
+            album.IdGenero = model.IdGenero!.Value;
+            album.Tipo = model.Tipo;
+            album.DataLancamento = model.DataLancamento;
+            album.Lancado = model.Lancado;
+            album.SpotifyId = spotifyId;
+            album.Excluido = false;
+            album.IdArtista.Clear();
+            foreach (var artista in artistas)
+                album.IdArtista.Add(artista);
             if (model.Capa != null)
                 album.CaminhoCapa = await SalvarCapa(model.Capa);          
             else if (model.CaminhoCapa?.StartsWith("https://i.scdn.co/") == true)
                 album.CaminhoCapa = model.CaminhoCapa;
 
-            _context.Album.Add(album);
             await _context.SaveChangesAsync();
 
             TempData["Sucesso"] = "Álbum cadastrado com sucesso";
@@ -160,6 +173,20 @@ namespace MusicHub.Controllers
                 ModelState.AddModelError("Capa", "Envie uma imagem JPG, PNG ou WEBP");
             else if (capa.Length > 5 * 1024 * 1024)
                 ModelState.AddModelError("Capa", "A imagem deve ter no máximo 5 MB");
+        }
+
+        private void ValidarData(DateOnly? data)
+        {
+            var maxima = DateOnly.FromDateTime(DateTime.Today.AddYears(1));
+
+            if (data != null && (data.Value.Year < 1900 || data > maxima))
+                ModelState.AddModelError("DataLancamento", $"Informe uma data entre 1900 e {maxima:dd/MM/yyyy}");
+        }
+
+        private IActionResult NaoEncontrado()
+        {
+            TempData["Erro"] = "Álbum não encontrado.";
+            return RedirectToAction("Index");
         }
 
         private async Task<string> SalvarCapa(IFormFile capa)
@@ -182,7 +209,7 @@ namespace MusicHub.Controllers
         {
             var album = await _context.Album.Include(a => a.IdArtista).Include(a => a.Musica).FirstOrDefaultAsync(a => a.IdAlbum == id && !a.Excluido);
             if (album == null)
-                return NotFound();
+                return NaoEncontrado();
 
             var model = new AlbumCadastroAdminViewModel
             {
@@ -212,7 +239,7 @@ namespace MusicHub.Controllers
 
             var album = await _context.Album.Include(a => a.IdArtista).Include(a => a.Musica).FirstOrDefaultAsync(a => a.IdAlbum == id && !a.Excluido);
             if (album == null)
-                return NotFound();
+                return NaoEncontrado();
 
             var artistas = await _context.Artista.Where(a => model.IdArtistas.Contains(a.IdArtista)).ToListAsync();
             if (artistas.Count != model.IdArtistas.Count)
@@ -231,6 +258,7 @@ namespace MusicHub.Controllers
             }
 
             ValidarCapa(model.Capa);
+            ValidarData(model.DataLancamento);
 
             if (!await _context.Genero.AnyAsync(g => g.IdGenero == model.IdGenero))
                 ModelState.AddModelError("IdGenero", "Selecione um gênero válido");
@@ -259,7 +287,10 @@ namespace MusicHub.Controllers
 
             album.IdArtista.Clear();
             foreach (var artista in artistas)
+            {
+                artista.Excluido = false;
                 album.IdArtista.Add(artista);
+            }
 
             await _context.SaveChangesAsync();
 
@@ -273,7 +304,7 @@ namespace MusicHub.Controllers
         {
             var album = await _context.Album.FirstOrDefaultAsync(a => a.IdAlbum == id && !a.Excluido);
             if (album == null)
-                return NotFound();
+                return NaoEncontrado();
 
             album.Excluido = true;
             await _context.SaveChangesAsync();
@@ -282,6 +313,24 @@ namespace MusicHub.Controllers
             return RedirectToAction("Index");
         }
 
+        // Volta o álbum para o site junto com os artistas dele que estavam inativos
+        [HttpPost("Reativar/{id:int}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reativar(int id)
+        {
+            var album = await _context.Album.Include(a => a.IdArtista).FirstOrDefaultAsync(a => a.IdAlbum == id && a.Excluido);
+            if (album == null)
+                return NaoEncontrado();
+
+            album.Excluido = false;
+            foreach (var artista in album.IdArtista)
+                artista.Excluido = false;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Sucesso"] = $"Álbum {album.Nome} reativado com sucesso";
+            return RedirectToAction("Index", new { status = "inativo" });
+        }
 
 
 

@@ -222,6 +222,8 @@
 }
 .acao-icone:hover { background-color: var(--superficie-clara); color: var(--roxo-hover); }
 .acao-icone.perigo:hover { background-color: rgba(248, 113, 113, 0.14); color: #F87171; }
+button.acao-icone { border: 0; background: none; cursor: pointer; }
+.col-acoes form { display: inline; }
 
 .so-leitor {
     position: absolute;

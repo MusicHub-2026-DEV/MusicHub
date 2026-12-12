@@ -187,6 +187,11 @@ public class ArtistaAdminController : Controller
 
         var spotifyId = await ValidarAsync(model, idAtual: id);
 
+        if (model.Status == "inativo" && await TemAlbumAtivoAsync(id))
+        {
+            ModelState.AddModelError(nameof(model.Status), "O artista tem álbuns ativos. Exclua os álbuns antes de inativar.");
+        }
+
         if (!ModelState.IsValid)
         {
             return View(ViewFormulario, model);
@@ -224,6 +229,12 @@ public class ArtistaAdminController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        if (await TemAlbumAtivoAsync(id))
+        {
+            TempData["Erro"] = $"{artista.Nome} tem álbuns ativos. Exclua os álbuns antes de excluir o artista.";
+            return RedirectToAction(nameof(Index));
+        }
+
         artista.Excluido = true;
         await _context.SaveChangesAsync();
 
@@ -238,9 +249,17 @@ public class ArtistaAdminController : Controller
         model.LinkSpotify = string.IsNullOrWhiteSpace(model.LinkSpotify) ? null : model.LinkSpotify.Trim();
     }
 
+    private Task<bool> TemAlbumAtivoAsync(int idArtista) =>
+        _context.Album.AnyAsync(al => !al.Excluido && al.IdArtista.Any(a => a.IdArtista == idArtista));
+
     private async Task<string?> ValidarAsync(ArtistaFormViewModel model, int idAtual)
     {
         string? spotifyId = null;
+
+        if (await _context.Artista.AnyAsync(a => a.Nome == model.Nome && a.IdArtista != idAtual))
+        {
+            ModelState.AddModelError(nameof(model.Nome), "Já existe um artista com esse nome (confira também a aba Inativos).");
+        }
 
         if (model.LinkSpotify != null)
         {

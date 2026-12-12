@@ -8,6 +8,8 @@ public class ArtistaViewModel
 
     public int Followers { get; set; }
 
+    public bool Seguindo { get; set; }
+
     // Foto exibida na tela (a CaminhoFoto do artista)
     public string? Foto { get; set; }
 

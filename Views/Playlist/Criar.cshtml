@@ -1,6 +1,9 @@
 @model MusicHub.ViewModels.CriarPlaylistViewModel
 @{
-    ViewData["Title"] = "Criar playlist";
+    // a mesma tela serve para o Editar: com IdPlaylist, edita só nome, descrição, capa e visibilidade
+    var editando = Model.IdPlaylist != null;
+
+    ViewData["Title"] = editando ? "Editar playlist" : "Criar playlist";
     ViewData["ActiveMenu"] = "Playlists";
 
     // erro da capa vindo do controller (formato ou tamanho); o JS também confere antes de enviar
@@ -14,13 +17,13 @@
     <link rel="stylesheet" href="~/css/criarPlaylist.css" asp-append-version="true" />
 }
 
-<form asp-controller="Playlist" asp-action="Criar" method="post" enctype="multipart/form-data" id="formPlaylist"
+<form asp-controller="Playlist" asp-action="@(editando ? "Editar" : "Criar")" asp-route-id="@Model.IdPlaylist" method="post" enctype="multipart/form-data" id="formPlaylist"
     data-url-busca="@Url.Action("BuscarMusicas", "Playlist")">
 
     @* ================= HERO: capa + dados da playlist ================= *@
     <section class="hero">
         <div class="fundo" aria-hidden="true">
-            <img src="" alt="" class="fundo-capa" id="fundoCapa" hidden>
+            <img src="@Model.CaminhoFoto" alt="" class="fundo-capa" id="fundoCapa" hidden="@(Model.CaminhoFoto == null)">
             <span class="bola b1"></span>
             <span class="bola b2"></span>
         </div>
@@ -28,8 +31,9 @@
         <div class="container hero-conteudo">
             <div class="capa-bloco">
                 <button type="button" class="capa capa-botao" id="btnCapa" aria-label="Alterar foto de capa">
-                    <img id="capaImg" alt="Capa da playlist" hidden>
-                    <span class="capa-vazia" id="capaVazia"><i class="fa-solid fa-music"></i></span>
+                    @* data-capa-atual: no Editar, a capa salva volta quando a foto nova é removida *@
+                    <img id="capaImg" alt="Capa da playlist" src="@Model.CaminhoFoto" data-capa-atual="@Model.CaminhoFoto" hidden="@(Model.CaminhoFoto == null)">
+                    <span class="capa-vazia" id="capaVazia" hidden="@(Model.CaminhoFoto != null)"><i class="fa-solid fa-music"></i></span>
                     <span class="capa-overlay">
                         <i class="fa-solid fa-camera"></i>
                         <span>Alterar foto</span>
@@ -38,17 +42,28 @@
                 <input type="file" asp-for="Capa" id="inputCapa" accept="image/png, image/jpeg, image/webp" hidden>
 
                 <button type="button" class="remover-capa" id="btnRemoverCapa" hidden>
-                    <i class="fa-regular fa-trash-can"></i> Remover foto
+                    <i class="fa-regular fa-trash-can"></i> @(Model.CaminhoFoto != null ? "Manter foto atual" : "Remover foto")
                 </button>
                 <p class="erro" id="erroCapa" role="alert" hidden="@(erroCapa == null)">@erroCapa</p>
             </div>
 
             <div class="hero-texto">
-                <a asp-controller="Playlist" asp-action="Index" class="voltar">
-                    <i class="fa-solid fa-arrow-left"></i> Minhas playlists
-                </a>
+                @if (editando)
+                {
+                    <a asp-controller="Playlist" asp-action="Detalhes" asp-route-id="@Model.IdPlaylist" class="voltar">
+                        <i class="fa-solid fa-arrow-left"></i> Voltar para a playlist
+                    </a>
 
-                <span class="etiqueta"><i class="fa-solid fa-plus"></i> Nova playlist</span>
+                    <span class="etiqueta"><i class="fa-solid fa-pen"></i> Editar playlist</span>
+                }
+                else
+                {
+                    <a asp-controller="Playlist" asp-action="Index" class="voltar">
+                        <i class="fa-solid fa-arrow-left"></i> Minhas playlists
+                    </a>
+
+                    <span class="etiqueta"><i class="fa-solid fa-plus"></i> Nova playlist</span>
+                }
 
                 <div class="campo">
                     <input type="text" asp-for="Nome" class="campo-nome @(erroNome ? "invalido" : null)" id="nomePlaylist"
@@ -68,8 +83,11 @@
                 <p class="meta">
                     <span class="avatar"><i class="fa-solid fa-user"></i></span>
                     <strong>Você</strong>
-                    <span id="metaQtd">0 músicas</span>
-                    <span id="metaMin">0 min</span>
+                    @if (!editando)
+                    {
+                        <span id="metaQtd">0 músicas</span>
+                        <span id="metaMin">0 min</span>
+                    }
                 </p>
 
                 <fieldset class="visibilidade">
@@ -88,12 +106,15 @@
                     <button type="submit" class="btn btn-primario btn-acao" id="btnSalvar">
                         <i class="fa-solid fa-check"></i> <span>Salvar playlist</span>
                     </button>
-                    <a asp-controller="Playlist" asp-action="Index" class="btn btn-secundario btn-acao">Cancelar</a>
+                    <a asp-controller="Playlist" asp-action="@(editando ? "Detalhes" : "Index")" asp-route-id="@Model.IdPlaylist" class="btn btn-secundario btn-acao">Cancelar</a>
                 </div>
             </div>
         </div>
     </section>
 
+    @* no Editar as músicas ficam de fora: são adicionadas e removidas na própria tela da playlist *@
+    @if (!editando)
+    {
     <main class="container">
         @* ================= MÚSICAS DA PLAYLIST ================= *@
         <section class="secao">
@@ -157,6 +178,7 @@
             </div>
         </section>
     </main>
+    }
 </form>
 
 @* músicas que já estavam escolhidas quando o formulário voltou com erro *@

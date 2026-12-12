@@ -181,8 +181,17 @@
 
         <div class="vazio" hidden="@(Model.Count > 0)">
             <i class="fa-solid fa-compact-disc"></i>
-            <h3>Nenhuma playlist encontrada</h3>
-            <p>Tente outro nome ou troque o filtro.</p>
+            @* sem nenhuma playlist o aviso é outro; com playlists, ele só aparece quando a busca ou o filtro não acham nada *@
+            @if (Model.Count == 0)
+            {
+                <h3>Você ainda não tem playlists</h3>
+                <p>Crie a primeira no botão "Criar playlist".</p>
+            }
+            else
+            {
+                <h3>Nenhuma playlist encontrada</h3>
+                <p>Tente outro nome ou troque o filtro.</p>
+            }
         </div>
     </section>
 </main>

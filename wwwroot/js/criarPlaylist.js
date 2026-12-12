@@ -28,6 +28,7 @@ const el = {
 };
 
 const URL_BUSCA = el.form.dataset.urlBusca;
+const CAPA_ATUAL = el.capaImg.dataset.capaAtual; // só no Editar: a capa já salva
 
 // ---------- ESTADO ----------
 const estado = {
@@ -201,13 +202,13 @@ async function buscar() {
     }
 }
 
-el.busca.addEventListener("input", () => {
+el.busca?.addEventListener("input", () => {
     clearTimeout(temporizadorBusca);
     temporizadorBusca = setTimeout(buscar, 300); // espera parar de digitar
 });
 
 // Enter na busca não pode enviar o formulário da playlist
-el.busca.addEventListener("keydown", (e) => {
+el.busca?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
         e.preventDefault();
         clearTimeout(temporizadorBusca);
@@ -226,20 +227,21 @@ function aplicarCapa(arquivo) {
     if (estado.capaPreviewUrl) URL.revokeObjectURL(estado.capaPreviewUrl); // libera memória
     estado.capaValida = arquivo;
     estado.capaPreviewUrl = arquivo ? URL.createObjectURL(arquivo) : null;
+    if (!arquivo) el.inputCapa.value = ""; // nada de capa no envio
 
-    const url = estado.capaPreviewUrl;
+    // sem foto nova, mostra a capa salva (Editar) ou a padrão
+    const url = estado.capaPreviewUrl || CAPA_ATUAL;
     if (url) {
         el.capaImg.src = url;
         el.fundoCapa.src = url;
     } else {
         el.capaImg.removeAttribute("src");
         el.fundoCapa.removeAttribute("src");
-        el.inputCapa.value = ""; // nada de capa no envio
     }
     el.capaImg.hidden = !url;
     el.fundoCapa.hidden = !url;
     el.capaVazia.hidden = !!url;
-    el.btnRemoverCapa.hidden = !url;
+    el.btnRemoverCapa.hidden = !estado.capaPreviewUrl;
 }
 
 // volta o input para o último arquivo aceito (ou vazio), para não enviar o inválido
@@ -310,5 +312,9 @@ window.addEventListener("pageshow", () => {
 
 // ---------- INÍCIO ----------
 atualizarContadores();
-renderPlaylist();
-buscar(); // sem texto: o controller devolve as mais curtidas
+
+// no Editar não há lista de músicas na tela
+if (el.listaPlaylist) {
+    renderPlaylist();
+    buscar(); // sem texto: o controller devolve as mais curtidas
+}

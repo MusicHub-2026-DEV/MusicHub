@@ -43,7 +43,7 @@ namespace MusicHub.Controllers
         // idAlbumAtual: no Editar, mantém na lista o álbum da música mesmo que ele tenha sido excluído
         private async Task CarregarAlbuns(int? idAlbumAtual = null)
         {
-            var albuns = await _context.Album.Include(a => a.IdArtista).Where(a => !a.Excluido || a.IdAlbum == idAlbumAtual).OrderBy(a => a.Nome).ToListAsync();
+            var albuns = await _context.Album.Include(a => a.IdArtista.Where(ar => !ar.Excluido)).Where(a => !a.Excluido || a.IdAlbum == idAlbumAtual).OrderBy(a => a.Nome).ToListAsync();
 
             ViewBag.Albuns = albuns;
             ViewBag.Artistas = albuns.SelectMany(a => a.IdArtista).DistinctBy(a => a.IdArtista).OrderBy(a => a.Nome).ToList();
@@ -87,6 +87,7 @@ namespace MusicHub.Controllers
                 ModelState.AddModelError("Duracao", "A duração precisa ser maior que zero");
 
             string? spotifyId = null;
+            Musica? excluida = null;
 
             if (model.Fonte == "spotify")
             {
@@ -95,8 +96,11 @@ namespace MusicHub.Controllers
                 if (spotifyId == null)
                     ModelState.AddModelError("LinkSpotify", "Cole um link de música do Spotify");
 
-                else if (await _context.Musica.AnyAsync(m => m.SpotifyId == spotifyId))
+                else if (await _context.Musica.AnyAsync(m => m.SpotifyId == spotifyId && !m.Excluido))
                     ModelState.AddModelError("LinkSpotify", "Essa música já está cadastrada");
+
+                else
+                    excluida = await _context.Musica.FirstOrDefaultAsync(m => m.SpotifyId == spotifyId);
             }
             else if (model.Fonte == "arquivo")
             {
@@ -109,23 +113,23 @@ namespace MusicHub.Controllers
             else
                 ModelState.AddModelError("Fonte", "Fonte de áudio inválida");
 
+            await ValidarFaixa(model, excluida?.IdMusica ?? 0);
+
             if (!ModelState.IsValid)
             {
                 await CarregarAlbuns();
                 return View(ViewCadastrar, model);
             }
 
-            Musica musica = new Musica
-            {
-                IdAlbum = model.IdAlbum!.Value,
-                Nome = model.Nome,
-                NumeroFaixa = model.NumeroFaixa!.Value,
-                Duracao = ConverterDuracao(model.Duracao),
-                Explicito = model.Explicito,
-                SpotifyId = spotifyId,
-                DataCadastro = DateTime.Now,
-                Excluido = false
-            };
+            // a mesma música excluída antes volta a valer, com os dados novos (o SpotifyId é único no banco)
+            var musica = excluida ?? new Musica { DataCadastro = DateTime.Now };
+            musica.IdAlbum = model.IdAlbum!.Value;
+            musica.Nome = model.Nome;
+            musica.NumeroFaixa = model.NumeroFaixa!.Value;
+            musica.Duracao = ConverterDuracao(model.Duracao);
+            musica.Explicito = model.Explicito;
+            musica.SpotifyId = spotifyId;
+            musica.Excluido = false;
 
             if (model.Fonte == "arquivo")
             {
@@ -143,7 +147,8 @@ namespace MusicHub.Controllers
                 musica.CaminhoAudio = "/audios/musica/" + nomeArquivo;
             }
 
-            _context.Musica.Add(musica);
+            if (excluida == null)
+                _context.Musica.Add(musica);
             await _context.SaveChangesAsync();
 
             TempData["Sucesso"] = "Música cadastrada com sucesso";
@@ -156,7 +161,7 @@ namespace MusicHub.Controllers
             var musica = await _context.Musica.FirstOrDefaultAsync(m => m.IdMusica == id && !m.Excluido);
 
             if (musica == null)
-                return NotFound();
+                return NaoEncontrada();
 
             await CarregarAlbuns(musica.IdAlbum);
 
@@ -177,12 +182,15 @@ namespace MusicHub.Controllers
 
         [HttpPost("Editar/{id:int}")]
         [RequestSizeLimit(52_428_800)]
-        public async Task<IActionResult> Editar(MusicaCadastrarAdminViewModel model)
+        public async Task<IActionResult> Editar(int id, MusicaCadastrarAdminViewModel model)
         {
-            var musica = await _context.Musica.FirstOrDefaultAsync(m => m.IdMusica == model.IdMusica && !m.Excluido);
+            // vale o id da rota (/Admin/Musica/Editar/5), não o campo escondido do formulário
+            model.IdMusica = id;
+
+            var musica = await _context.Musica.FirstOrDefaultAsync(m => m.IdMusica == id && !m.Excluido);
 
             if (musica == null)
-                return NotFound();
+                return NaoEncontrada();
 
             model.CaminhoAudio = musica.CaminhoAudio;
 
@@ -216,6 +224,8 @@ namespace MusicHub.Controllers
             }
             else
                 ModelState.AddModelError("Fonte", "Fonte de áudio inválida");
+
+            await ValidarFaixa(model, id);
 
             if (!ModelState.IsValid)
             {
@@ -264,13 +274,15 @@ namespace MusicHub.Controllers
         [HttpGet("")]
         public async Task<IActionResult> Index(string? q, int? genero, string? fonte, string? ordem, string? status)
         {
-            var consulta = _context.Musica
-                .Include(m => m.IdAlbumNavigation).ThenInclude(a => a.IdGeneroNavigation)
-                .Where(m => !m.Excluido)
-                .AsQueryable();
+            var musicas = _context.Musica.Include(m => m.IdAlbumNavigation).ThenInclude(a => a.IdGeneroNavigation);
+            var consulta = musicas.Where(m => !m.Excluido && !m.IdAlbumNavigation.Excluido);
 
             int totalTodas = await consulta.CountAsync();
             int totalLancadas = await consulta.CountAsync(m => m.IdAlbumNavigation.Lancado);
+            int totalInativas = await _context.Musica.CountAsync(m => m.Excluido);
+
+            if (status == "inativo")
+                consulta = musicas.Where(m => m.Excluido);
 
             if (!string.IsNullOrWhiteSpace(q))
                 consulta = consulta.Where(m => m.Nome.Contains(q) || m.IdAlbumNavigation.Nome.Contains(q));
@@ -305,10 +317,9 @@ namespace MusicHub.Controllers
             ViewBag.TotalTodas = totalTodas;
             ViewBag.TotalLancadas = totalLancadas;
             ViewBag.TotalNaoLancadas = totalTodas - totalLancadas;
+            ViewBag.TotalInativas = totalInativas;
 
-            var musicas = await consulta.ToListAsync();
-
-            return View(ViewLista, musicas);
+            return View(ViewLista, await consulta.ToListAsync());
         }
 
         [HttpPost("Excluir/{id:int}")]
@@ -317,7 +328,7 @@ namespace MusicHub.Controllers
             var musica = await _context.Musica.FirstOrDefaultAsync(m => m.IdMusica == id && !m.Excluido);
 
             if (musica == null)
-                return NotFound();
+                return NaoEncontrada();
 
             musica.Excluido = true;
 
@@ -325,6 +336,43 @@ namespace MusicHub.Controllers
 
             TempData["Sucesso"] = "Música excluída com sucesso";
 
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost("Reativar/{id:int}")]
+        public async Task<IActionResult> Reativar(int id)
+        {
+            var musica = await _context.Musica.Include(m => m.IdAlbumNavigation).FirstOrDefaultAsync(m => m.IdMusica == id && m.Excluido);
+
+            if (musica == null)
+                return NaoEncontrada();
+
+            if (musica.IdAlbumNavigation.Excluido)
+                TempData["Erro"] = $"Reative antes o álbum {musica.IdAlbumNavigation.Nome}.";
+            else if (await _context.Musica.AnyAsync(m => m.IdAlbum == musica.IdAlbum && m.NumeroFaixa == musica.NumeroFaixa && !m.Excluido))
+                TempData["Erro"] = $"O álbum já tem outra música na faixa {musica.NumeroFaixa}. Edite essa faixa antes de reativar.";
+            else
+            {
+                musica.Excluido = false;
+                await _context.SaveChangesAsync();
+                TempData["Sucesso"] = $"Música {musica.Nome} reativada com sucesso";
+            }
+
+            return RedirectToAction("Index", new { status = "inativo" });
+        }
+
+        // Duas músicas ativas não podem ter o mesmo número de faixa no mesmo álbum
+        private async Task ValidarFaixa(MusicaCadastrarAdminViewModel model, int idAtual)
+        {
+            if (model.IdAlbum == null || model.NumeroFaixa == null) return;
+
+            if (await _context.Musica.AnyAsync(m => m.IdAlbum == model.IdAlbum && m.NumeroFaixa == model.NumeroFaixa && !m.Excluido && m.IdMusica != idAtual))
+                ModelState.AddModelError("NumeroFaixa", "Esse álbum já tem uma música com esse número de faixa");
+        }
+
+        private IActionResult NaoEncontrada()
+        {
+            TempData["Erro"] = "Música não encontrada.";
             return RedirectToAction("Index");
         }
 

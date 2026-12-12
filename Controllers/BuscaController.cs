@@ -37,7 +37,7 @@ public class BuscaController : Controller
         if (String.IsNullOrWhiteSpace(q))
             return View(new List<Musica>());
 
-        var musicas = await _catalogo.BuscarMusicasAsync(q, quantidade);
+        var musicas = await _catalogo.BuscarMusicasAsync(q.Trim(), quantidade);
         return View(musicas);
     }
 }

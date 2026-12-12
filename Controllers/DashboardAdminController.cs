@@ -34,7 +34,7 @@ public class DashboardAdminController : Controller
         var model = new DashboardViewModel();
 
         // ---------- Cartões: total + quantos entraram neste mês e no anterior ----------
-        var musicas = _context.Musica.Where(m => !m.Excluido);
+        var musicas = _context.Musica.Where(m => !m.Excluido && !m.IdAlbumNavigation.Excluido);
         var artistas = _context.Artista.Where(a => !a.Excluido);
         var albuns = _context.Album.Where(a => !a.Excluido);
         var usuarios = _context.Usuario.Where(u => !u.Excluido);
@@ -104,7 +104,6 @@ public class DashboardAdminController : Controller
 
         // ---------- Rosca: músicas por gênero (o gênero vem do álbum) ----------
         var porGenero = await musicas
-            .Where(m => !m.IdAlbumNavigation.Excluido)
             .GroupBy(m => m.IdAlbumNavigation.IdGeneroNavigation.Nome)
             .Select(g => new { Nome = g.Key, Quantidade = g.Count() })
             .OrderByDescending(g => g.Quantidade)

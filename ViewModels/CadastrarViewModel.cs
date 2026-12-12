@@ -5,7 +5,7 @@ namespace MusicHub.ViewModels;
 public class CadastrarViewModel
 {
     [Required(ErrorMessage = "Informe o nome completo.")]
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "O nome deve ter no máximo 50 caracteres.")]
     public string Nome { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Informe o e-mail.")]
@@ -14,7 +14,7 @@ public class CadastrarViewModel
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Informe a senha.")]
-    [MinLength(6, ErrorMessage = "A senha deve possuir pelo menos 6 caracteres.")]
+    [MinLength(8, ErrorMessage = "A senha deve possuir pelo menos 8 caracteres.")]
     public string Senha { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Informe a confirmação da senha.")]

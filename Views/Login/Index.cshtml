@@ -4,6 +4,10 @@
 
     // Se o erro veio do formulário de cadastro, a página já abre no lado do registro
     var modo = ViewData.ModelState.Keys.Any(k => k.StartsWith("Cadastro.")) ? "registro" : "login";
+
+    // Página que pediu o login (o [Authorize] manda ela no ?ReturnUrl=). Vai junto no endereço dos dois formulários,
+    // e assim continua lá mesmo se o formulário voltar com erro.
+    string? returnUrl = Context.Request.Query["ReturnUrl"];
 }
 
 <!DOCTYPE html>
@@ -74,7 +78,7 @@
                         <h1>Bem-vindo de volta</h1>
                         <p class="login-sub">Entre para continuar ouvindo suas playlists e descobertas</p>
 
-                        <form asp-controller="Login" asp-action="Index" method="post">
+                        <form asp-controller="Login" asp-action="Index" asp-route-returnUrl="@returnUrl" method="post">
                             <div asp-validation-summary="ModelOnly" class="form-erro"></div>
 
                             <div class="campo">
@@ -99,7 +103,7 @@
                         <h1>Crie sua conta</h1>
                         <p class="login-sub">Comece a montar sua biblioteca em poucos minutos.</p>
 
-                        <form asp-controller="Login" asp-action="Cadastrar" method="post" enctype="multipart/form-data">
+                        <form asp-controller="Login" asp-action="Cadastrar" asp-route-returnUrl="@returnUrl" method="post" enctype="multipart/form-data">
                             <div class="campo">
                                 <label asp-for="Cadastro.Nome">Nome</label>
                                 <input asp-for="Cadastro.Nome" placeholder="Seu nome">

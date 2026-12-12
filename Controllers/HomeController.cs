@@ -31,6 +31,9 @@ public class HomeController : Controller
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    // A página de erro também é chamada no lugar de um POST que falhou (ex.: arquivo grande demais).
+    // Sem isso, o filtro global de antiforgery barraria a própria página de erro.
+    [IgnoreAntiforgeryToken]
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });

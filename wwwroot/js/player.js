@@ -31,6 +31,11 @@
     const SELETOR_BOTAO = "[data-tocar], [data-audio], [data-fila-de]";
     const CHAVE_SESSAO = "musichub-player";
     const CAPA_PADRAO = "/images/user.svg";
+    // sem login no MusicHub toca só a prévia: os primeiros 30 s de cada faixa (mesmo logado no Spotify).
+    // ponytail: o limite é só no navegador, quem mexer no JS passa dele; para travar de verdade, só servindo o áudio pelo servidor
+    const PREVIA = 30;
+    const logado = () => !!document.body.dataset.usuario;
+    let avisouPrevia = false;
 
     // ---------- AUXILIARES ----------
     const $ = (seletor, raiz = document) => raiz.querySelector(seletor);
@@ -151,8 +156,8 @@
         let carregando = false;
         let posicaoInicial = 0;     // voltar para este ponto quando começar (troca de página)
         let ultimaPosicao = 0;
-        let ultimaDuracao = 0;
         let uriAtual = "";
+        let primeiraDoContexto = null; // no "Ouvir" do artista: a 1ª faixa que o Embed tocou
         let tempoLimite = null;
 
         function carregarApi() {
@@ -184,15 +189,31 @@
 
             // position e duration chegam em milissegundos
             c.addListener("playback_update", (e) => {
-                const { isPaused, position, duration } = e.data;
+                const { isPaused, position, duration, playingURI } = e.data;
                 const pos = position / 1000;
                 const dur = duration / 1000;
+
+                // Logo depois do loadUri o Embed ainda manda eventos da faixa anterior (tocando, com o tempo dela).
+                // O playingURI diz qual faixa está tocando de verdade: enquanto não for a que pedimos, o evento é ignorado
+                // e a barra continua "carregando" em 0:00, em vez de mostrar o tempo da música antiga.
+                if (uriAtual.startsWith("spotify:track:") && playingURI && playingURI !== uriAtual) return;
+
+                // "Ouvir" do artista (spotify:artist:...) faz o Embed emendar outras músicas dele sozinho.
+                // Pela regra do site, ali toca só uma faixa: quando o Embed troca de faixa, paramos.
+                if (uriAtual.startsWith("spotify:artist:") && playingURI && !isPaused) {
+                    primeiraDoContexto ??= playingURI;
+                    if (playingURI !== primeiraDoContexto) {
+                        c.pause();
+                        ev.terminou();
+                        return;
+                    }
+                }
 
                 if (carregando && !isPaused) {
                     carregando = false;
                     querTocar = false;
                     clearTimeout(tempoLimite);
-                    if (dur > 0 && dur <= 31) avisar("Tocando a prévia de 30 s (entre no Spotify neste navegador para ouvir inteira)", 4000);
+                    if (logado() && dur > 0 && dur <= 31) avisar("Tocando a prévia de 30 s (entre no Spotify neste navegador para ouvir inteira)", 4000);
                     if (posicaoInicial) {
                         c.seek(Math.floor(posicaoInicial));
                         posicaoInicial = 0;
@@ -201,20 +222,7 @@
 
                 // fim da faixa: parou e voltou para o começo logo depois de chegar ao fim
                 const terminou = isPaused && pos < 1 && dur > 0 && ultimaPosicao > dur - 2;
-
-                // "Ouvir" do artista (spotify:artist:...) faz o Embed emendar outras músicas dele sozinho.
-                // Pela regra do site, ali toca só uma faixa: quando ela chega ao fim e o Embed pula para a próxima, paramos.
-                const emendou = !isPaused && pos < 1 && ultimaDuracao > 0 && ultimaPosicao > ultimaDuracao - 2
-                    && uriAtual.startsWith("spotify:artist:");
-
                 ultimaPosicao = pos;
-                ultimaDuracao = dur;
-
-                if (emendou) {
-                    c.pause();
-                    ev.terminou();
-                    return;
-                }
 
                 ev.atualizar({ posicao: pos, duracao: dur, tocando: !isPaused, carregando });
                 if (terminou) ev.terminou();
@@ -225,7 +233,7 @@
             temVolume: false,
             carregar(faixa, posicao = 0) {
                 ultimaPosicao = 0;
-                ultimaDuracao = 0;
+                primeiraDoContexto = null;
                 uriAtual = faixa.spotify;
                 posicaoInicial = posicao;
 
@@ -301,13 +309,17 @@
     // cada motor só pode mexer na tela se for o motor da faixa atual
     const eventosDe = (nome) => ({
         atualizar(e) {
-            if (nome !== fonteAtual) return;
+            // sem faixa entregue ao motor, o evento é resto da faixa anterior (ex.: a prévia que acabou de ser parada)
+            if (nome !== fonteAtual || !estado.carregada) return;
             if (e.posicao !== undefined) estado.posicao = e.posicao;
-            if (e.duracao !== undefined) estado.duracao = e.duracao;
+            // na prévia a barra vai só até 0:30, então também não dá para pular para depois dela
+            if (e.duracao !== undefined) estado.duracao = logado() ? e.duracao : Math.min(e.duracao, PREVIA);
             if (e.tocando !== undefined) estado.tocando = e.tocando;
             estado.carregando = !!e.carregando;
             renderPlay();
             renderProgresso();
+            // acabou a prévia: segue a fila como se a faixa tivesse terminado
+            if (!logado() && estado.tocando && estado.posicao >= PREVIA) avancar();
         },
         terminou() { if (nome === fonteAtual) avancar(); },
         erro(msg) {
@@ -552,6 +564,10 @@
 
     // entrega a faixa ao motor só na hora de tocar (assim o Spotify não carrega à toa ao trocar de página)
     function tocarAtual() {
+        if (!logado() && !avisouPrevia) {
+            avisouPrevia = true;
+            avisar("Tocando a prévia de 30 s. Entre no MusicHub para ouvir as músicas inteiras.", 4000);
+        }
         if (!estado.carregada) {
             motor().volume(estado.volume);
             motor().carregar(faixaAtual(), estado.posicao);

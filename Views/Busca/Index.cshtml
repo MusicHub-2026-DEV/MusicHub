@@ -45,7 +45,7 @@
                 <p>Nenhuma música encontrada.</p>
             }
 
-            @* mesma lista do Top 10 da Home (classes do home.css), só que numa coluna só; clicar na linha toca a música *@
+            @* mesma lista do Top 10 da Home (classes do home.css), só que numa coluna só; um clique na linha só destaca, o duplo clique (ou o ▶) toca a música *@
             @* data-fila: os resultados viram a fila do player (próxima, anterior, aleatório) *@
             <ol class="top10 lista-busca" id="resultadosBusca" data-fila>
                 @for (var i = 0; i < Model.Count; i++)

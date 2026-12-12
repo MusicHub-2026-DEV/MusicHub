@@ -12,6 +12,12 @@
          <i class="fa-solid fa-play"></i> <span>Ouvir</span>
      </button>
 
+   OPCIONAIS no botão: data-id-musica (id no banco, habilita o "+" de curtir), data-url-album e data-url-artista
+   (links na tela de reprodução). Num elemento com data-fila: data-playlist-nome / data-playlist-url / data-playlist-propria
+   fazem a tela mostrar "tocando de sua playlist: nome".
+
+   LINHAS DE MÚSICA (filhas diretas de um data-fila): um clique destaca, duplo clique ou o ▶ da linha toca.
+
    FILA: os botões dentro de um elemento com data-fila formam a fila (próxima/anterior/aleatório),
    na ordem da página. Um botão com data-fila-de="#id" toca a fila desse elemento desde o começo
    (é o play grande do álbum e da playlist).
@@ -627,18 +633,66 @@
         ui.telaFechar.addEventListener("click", fecharTela);
     }
 
-    // clique em qualquer botão de play da página
-    document.addEventListener("click", (evento) => {
-        // botão de formulário dentro da linha (o "+" de adicionar à playlist) não é play: deixa o formulário enviar
-        if (evento.target.closest("form")) return;
+    // =====================================================
+    // LINHAS DE MÚSICA (Top 10, busca e tabelas de álbum e playlist)
+    // Um clique na linha só a destaca (classe "selecionada"). Para tocar: um clique no ▶ da linha
+    // ou duplo clique na linha. Os botões grandes e os cards (Ouvir agora, humor) continuam tocando num clique.
+    // =====================================================
+    const SELETOR_LINHA = "[data-fila] > tr, [data-fila] > .top-item";
+    const SELETOR_INTERATIVO = "a, button, input, select, textarea, label, form";
 
-        // clicar em qualquer parte da linha de uma lista (Top 10, busca) também toca, não só no ▶
-        const botao = evento.target.closest(SELETOR_BOTAO)
-            ?? evento.target.closest(".top-item")?.querySelector(SELETOR_BOTAO);
-        if (!botao) return;
+    function selecionarLinha(linha) {
+        document.querySelectorAll(".selecionada").forEach((l) => l.classList.remove("selecionada"));
+        linha?.classList.add("selecionada");
+    }
+
+    document.addEventListener("click", (evento) => {
+        const alvo = evento.target;
+        const botao = alvo.closest(SELETOR_BOTAO);
+
+        if (!botao) {
+            // links e botões da linha (remover, "+" de adicionar, nome do artista...) fazem o que já faziam
+            if (alvo.closest(SELETOR_INTERATIVO)) return;
+            // clique na linha destaca; clique fora de qualquer linha tira o destaque
+            selecionarLinha(alvo.closest(SELETOR_LINHA));
+            return;
+        }
+
+        // botão de formulário dentro da linha não é play: deixa o formulário enviar
+        if (alvo.closest("form")) return;
 
         evento.preventDefault();
 
+        // duplo clique no ▶ de uma linha: o 2º clique não pode pausar o que o 1º acabou de tocar
+        if (evento.detail > 1 && botao.closest(SELETOR_LINHA)) return;
+
+        tocarBotao(botao);
+    });
+
+    // duplo clique na linha toca a música (ou volta ao começo, se ela já é a que está tocando)
+    document.addEventListener("dblclick", (evento) => {
+        const alvo = evento.target;
+        if (alvo.closest(SELETOR_INTERATIVO)) return;
+
+        const linha = alvo.closest(SELETOR_LINHA);
+        const botao = linha?.querySelector("[data-tocar], [data-audio]");
+        if (!botao) return;
+
+        selecionarLinha(linha);
+
+        const faixa = faixaDoBotao(botao);
+        if (ui && faixaAtual() && chaveDe(faixa) === chaveDe(faixaAtual())) {
+            estado.posicao = 0;
+            if (estado.carregada) motor().buscar(0);
+            if (!estado.tocando) alternarPlay();
+            return;
+        }
+
+        tocarBotao(botao);
+    });
+
+    // toca (ou pausa/continua) a faixa ou a fila que o botão representa
+    function tocarBotao(botao) {
         // play grande: toca a fila inteira do elemento apontado (ou pausa/continua se já for ela)
         if (botao.dataset.filaDe) {
             if (estado.origem === botao.dataset.filaDe && ui) return alternarPlay();
@@ -675,7 +729,7 @@
             estado.contexto = null;
             irPara(0);
         }
-    });
+    }
 
     // atalhos: espaço = play/pause, setas = ±5 s, Esc fecha a tela de reprodução
     document.addEventListener("keydown", (e) => {

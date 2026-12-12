@@ -1081,6 +1081,31 @@ body.layout-site {
     font-size: 14px;
 }
 
+/* foto (ou iniciais) + nome: leva para "Meu perfil" */
+.link-perfil {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.link-perfil:hover strong {
+    color: var(--roxo-hover);
+}
+
+.avatar-cabecalho {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--roxo-escuro);
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+}
+
 .link-admin {
     color: var(--texto-suave);
     font-size: 14px;

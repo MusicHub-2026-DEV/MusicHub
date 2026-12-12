@@ -118,6 +118,25 @@
     border-color: var(--roxo-primario);
 }
 
+/* foto do cadastro: o botão padrão do navegador ficava desalinhado e claro demais no tema escuro */
+.campo input[type="file"] {
+    padding: 8px;
+    color: var(--texto-fraco);
+    cursor: pointer;
+}
+
+.campo input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--roxo-primario);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
 .login-opcoes {
     display: flex;
     align-items: center;

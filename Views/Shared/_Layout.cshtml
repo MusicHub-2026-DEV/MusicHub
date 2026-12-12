@@ -52,8 +52,20 @@
                     <a asp-controller="ArtistaAdmin" asp-action="Index" class="link-admin">Painel admin</a>
                 }
 
-                @* o nome vem da claim ClaimTypes.Name, gravada no login *@
-                <strong>@User.Identity.Name</strong>
+                @* nome e foto vêm das claims gravadas no login (e refeitas ao salvar o perfil); sem foto, as iniciais.
+                   O avatar é <div> e não <span>: no celular o cabeçalho esconde os spans *@
+                @{ var foto = User.FindFirst(Avatar.ClaimFoto)?.Value; }
+                <a asp-controller="Perfil" asp-action="Index" class="link-perfil" title="Meu perfil">
+                    @if (foto != null)
+                    {
+                        <img class="avatar-cabecalho" src="@foto" alt="">
+                    }
+                    else
+                    {
+                        <div class="avatar-cabecalho" aria-hidden="true">@Avatar.Iniciais(User.Identity.Name)</div>
+                    }
+                    <strong>@User.Identity.Name</strong>
+                </a>
 
                 <form asp-controller="Login" asp-action="Logout" method="post">
                     <button type="submit" class="btn-entrar">Sair</button>

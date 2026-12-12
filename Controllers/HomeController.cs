@@ -24,7 +24,7 @@ public class HomeController : Controller
 
             Trending = await _catalogo.AlbunsEmAltaAsync(4),
 
-            Releases = (await _catalogo.ListarAlbunsAsync(null)).Take(4).ToList()
+            Releases = (await _catalogo.ListarAlbunsAsync(null)).Take(5).ToList()
         };
 
         return View(model);

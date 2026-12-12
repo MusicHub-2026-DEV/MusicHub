@@ -54,18 +54,21 @@
 
                     @* o id serve pro "Mostrar mais" voltar a página direto na primeira música nova *@
                     <li class="top-item" id="musica-@i">
-                        <span class="top-posicao">@(i + 1)</span>
+                        @* no hover o número dá lugar ao botão de play (como nas tabelas de faixas) *@
+                        <span class="top-posicao">
+                            <span class="top-numero">@(i + 1)</span>
+                            <button type="button" class="top-play" aria-label="Tocar @musica.Nome"
+                                data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio" data-nome="@musica.Nome"
+                                data-artista="@musica.IdAlbumNavigation.NomesArtistas" data-capa="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                        </span>
                         <img src="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
                         <div class="top-textos">
                             <strong>@musica.Nome</strong>
                             <span>@musica.IdAlbumNavigation.NomesArtistas</span>
                         </div>
                         <span class="top-duracao">@TimeSpan.FromSeconds(musica.Duracao).ToString(@"m\:ss")</span>
-                        <button type="button" class="top-play" aria-label="Tocar @musica.Nome"
-                            data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio" data-nome="@musica.Nome"
-                            data-artista="@musica.IdAlbumNavigation.NomesArtistas" data-capa="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)">
-                            <i class="fa-solid fa-play"></i>
-                        </button>
 
                         @if (playlist != null && playlist.PlaylistMusica.Any(pm => pm.IdMusica == musica.IdMusica))
                         {

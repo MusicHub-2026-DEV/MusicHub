@@ -15,7 +15,8 @@
 @{
     var activeMenu = ViewData["ActiveMenu"] as string;
     var nomeAdmin = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Admin";
-    var iniciaisAdmin = string.IsNullOrWhiteSpace(nomeAdmin) ? "AD" : nomeAdmin[..Math.Min(2, nomeAdmin.Length)].ToUpper();
+    var iniciaisAdmin = Avatar.Iniciais(nomeAdmin); // mesma regra do cabeçalho do site e da lista de usuários
+    var fotoAdmin = User.FindFirst(Avatar.ClaimFoto)?.Value;
 }
 
 <body class="admin">
@@ -96,7 +97,17 @@
             <div class="sidebar-rodape">
                 
                 <div class="sidebar-perfil">
-                    <div class="admin-perfil">@iniciaisAdmin</div>
+                    @* a foto fica dentro da div para não perder a bolinha verde (::after não funciona em <img>) *@
+                    <div class="admin-perfil">
+                        @if (fotoAdmin != null)
+                        {
+                            <img src="@fotoAdmin" alt="">
+                        }
+                        else
+                        {
+                            @iniciaisAdmin
+                        }
+                    </div>
                     <div class="perfil-textos">
                         <strong>@nomeAdmin</strong>
                         <span>Administrador</span>

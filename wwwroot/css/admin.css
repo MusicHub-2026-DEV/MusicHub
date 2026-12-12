@@ -263,6 +263,13 @@
     color: #fff;
 }
 
+.admin-perfil img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 /* Indicador de admin ativo */
 .admin-perfil::after {
     content: "";

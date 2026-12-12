@@ -103,6 +103,9 @@ namespace MusicHub.Controllers
             new Claim(ClaimTypes.Role, tipoUsuario)
             };
 
+            // a foto aparece no canto do cabeçalho sem precisar ir ao banco a cada página
+            if (usuario.CaminhoFoto != null) claims.Add(new Claim(Avatar.ClaimFoto, usuario.CaminhoFoto));
+
             var identidade = new ClaimsIdentity(
                 claims,
                 CookieAuthenticationDefaults.AuthenticationScheme

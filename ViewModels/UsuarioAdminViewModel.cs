@@ -34,8 +34,6 @@ public class UsuarioAdminItem
     public bool Excluido { get; set; }
     public bool EhAdmin { get; set; }
 
-    // Iniciais dos dois primeiros nomes (ex.: "Lucas Costa" → "LC"), usadas quando não há foto
-    public string Iniciais => string.Concat(
-        Nome.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(n => n[0])
-    ).ToUpper();
+    // usadas quando não há foto (mesma regra do cabeçalho do site: ver Avatar.Iniciais)
+    public string Iniciais => Avatar.Iniciais(Nome);
 }

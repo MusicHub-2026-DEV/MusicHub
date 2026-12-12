@@ -121,17 +121,22 @@ public class ImportarAdminController : Controller
     [HttpGet("Preencher")]
     public async Task<IActionResult> Preencher(string? link, string tipo)
     {
-        if (tipo != "track" && tipo != "album")
+        if (tipo != "track" && tipo != "album" && tipo != "artist")
             return BadRequest(new { erro = "Tipo inválido." });
 
         var spotifyId = SpotifyService.ExtrairSpotifyId(link, tipo);
 
         if (spotifyId == null)
-            return BadRequest(new { erro = tipo == "track" ? "Cole um link de música do Spotify." : "Cole um link de álbum do Spotify." });
+            return BadRequest(new { erro = tipo switch { "track" => "Cole um link de música do Spotify.", "album" => "Cole um link de álbum do Spotify.", _ => "Cole um link de artista do Spotify." } });
 
         try
         {
-            return tipo == "track" ? await PreencherMusicaAsync(spotifyId) : await PreencherAlbumAsync(spotifyId);
+            return tipo switch
+            {
+                "track" => await PreencherMusicaAsync(spotifyId),
+                "album" => await PreencherAlbumAsync(spotifyId),
+                _ => await PreencherArtistaAsync(spotifyId)
+            };
         }
         catch (HttpRequestException erro)
         {
@@ -177,6 +182,21 @@ public class ImportarAdminController : Controller
         });
     }
 
+    private async Task<IActionResult> PreencherArtistaAsync(string spotifyId)
+    {
+        var artista = (await _spotify.GetArtistsAsync([spotifyId])).FirstOrDefault();
+
+        if (artista == null)
+            return NotFound(new { erro = "Artista não encontrado no Spotify." });
+
+        var idJaCadastrado = await _context.Artista
+            .Where(a => a.SpotifyId == spotifyId)
+            .Select(a => (int?)a.IdArtista)
+            .FirstOrDefaultAsync();
+
+        return Json(new { spotifyId, nome = Cortar(artista.Nome, 100), foto = artista.CaminhoFoto, idJaCadastrado });
+    }
+
     private async Task<IActionResult> PreencherAlbumAsync(string spotifyId)
     {
         var album = await _spotify.GetAlbumAsync(spotifyId);
@@ -184,8 +204,6 @@ public class ImportarAdminController : Controller
         if (album == null)
             return NotFound(new { erro = "Álbum não encontrado no Spotify." });
 
-        // artistas que já estão no banco (mesmo SpotifyId) são marcados no formulário;
-        // os outros voltam só com o nome, para o admin cadastrar (o formulário não cria artista)
         var idsSpotify = album.IdArtista.Select(a => a.SpotifyId).ToList();
         var artistasDoBanco = await _context.Artista
             .Where(a => idsSpotify.Contains(a.SpotifyId) && !a.Excluido)

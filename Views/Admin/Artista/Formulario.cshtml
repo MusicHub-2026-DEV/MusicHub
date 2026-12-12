@@ -59,6 +59,12 @@
                         <div class="form-campo form-campo-cheio">
                             <label asp-for="LinkSpotify">Link ou ID do Spotify</label>
                             <input asp-for="LinkSpotify" class="form-controle" maxlength="255" placeholder="https://open.spotify.com/artist/... ou ID">
+                            <div class="spotify-preencher">
+                                <button type="button" class="btn btn-secundario" data-preencher-spotify="artist" data-url="@Url.Action("Preencher", "ImportarAdmin")">
+                                    <i class="fa-brands fa-spotify"></i> Preencher com o Spotify
+                                </button>
+                                <p class="spotify-status" data-preencher-status role="status" aria-live="polite"></p>
+                            </div>
                             <p class="form-dica">Opcional. Cole o link do artista ou só o ID (22 caracteres).</p>
                             <span asp-validation-for="LinkSpotify" class="form-erro"></span>
                         </div>
@@ -81,14 +87,17 @@
                         <label class="upload" for="foto">
                             @if (!string.IsNullOrWhiteSpace(Model.CaminhoFoto))
                             {
-                                <span class="upload-icone upload-icone-avatar"><img src="@Url.Content(Model.CaminhoFoto)" alt="Foto atual de @Model.Nome"></span>
+                                <span class="upload-icone upload-icone-avatar" data-foto-preview><img src="@Url.Content(Model.CaminhoFoto)" alt="Foto atual de @Model.Nome"></span>
                             }
                             else
                             {
-                                <span class="upload-icone"><i class="fa-solid fa-image"></i></span>
+                                <span class="upload-icone" data-foto-preview><i class="fa-solid fa-image"></i></span>
                             }
                             <span class="upload-texto"><strong>Escolher foto</strong><small>JPG, PNG ou WEBP, até 5 MB</small></span>
                             <input asp-for="Foto" type="file" id="foto" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                            @* foto do "Preencher com o Spotify": vai como link, o controller só aceita o CDN do Spotify *@
+                            <input asp-for="CaminhoFoto" type="hidden">
+                            <input asp-for="IdArtista" type="hidden">
                         </label>
                         <span asp-validation-for="Foto" class="form-erro"></span>
                     </div>
@@ -123,3 +132,7 @@
         </div>
     </form>
 </main>
+
+@section Scripts {
+    <script src="~/js/preencher_spotify.js" asp-append-version="true"></script>
+}

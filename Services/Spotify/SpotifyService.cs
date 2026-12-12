@@ -5,18 +5,13 @@ using MusicHub.Models;
 
 namespace MusicHub.Services.Spotify;
 
-// Única classe que conversa com o Spotify. Ela devolve Artista, Album e Musica (os mesmos models do banco),
-// só que sem salvar: o Id fica 0 e o SpotifyId vem preenchido. Quem salva é o "Importar do Spotify" do admin
-// (ImportarAdminController). As telas do site NÃO usam esta classe: elas leem do banco pela CatalogoService.
 public class SpotifyService
 {
     private static string? _token;
     private static DateTime _expiesIn;
 
-    // até quando o Spotify mandou a gente esperar depois de um 429 (static: vale pro site todo, igual o token)
     private static DateTime _bloqueadoAte;
 
-    // Isso converte a API pra que por exemplo: um campo do json que viria como acess_token vira AcessToken igual do SpotifyDtos
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower

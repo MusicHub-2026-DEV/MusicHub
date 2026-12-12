@@ -28,18 +28,31 @@ namespace MusicHub.Controllers
         [HttpGet]
         public IActionResult Index()
         {
+            // Quem já está logado não precisa da tela de login (e não pode criar outra conta sem sair antes)
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             return View(new LoginCadastroViewModel());
         }
 
+        // Volta para a página que pediu o login (ex.: a do artista, ao clicar em Seguir).
+        // O IsLocalUrl só aceita endereço do próprio site, para ninguém usar o nosso login para mandar o usuário a um site falso.
+        private IActionResult Voltar(string? returnUrl)
+        {
+            return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Index", "Home");
+        }
+
         [HttpPost]
-        public async Task<IActionResult> Index([Bind(Prefix = "Login")] LoginViewModel model)
+        public async Task<IActionResult> Index([Bind(Prefix = "Login")] LoginViewModel model, string? returnUrl)
         {
             if (!ModelState.IsValid)
             {
                 return View(new LoginCadastroViewModel { Login = model });
             }
 
-            Usuario usuario = await _context.Usuario
+            Usuario? usuario = await _context.Usuario
                 .FirstOrDefaultAsync(u => u.Email == model.Email && u.Excluido == false);
 
             if (usuario == null)
@@ -74,7 +87,7 @@ namespace MusicHub.Controllers
 
             await EntrarAsync(usuario, tipoUsuario);
 
-            return RedirectToAction("Index", "Home");
+            return Voltar(returnUrl);
         }
 
         private async Task EntrarAsync(Usuario usuario, string tipoUsuario)
@@ -104,7 +117,7 @@ namespace MusicHub.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Cadastrar([Bind(Prefix = "Cadastro")] CadastrarViewModel model)
+        public async Task<IActionResult> Cadastrar([Bind(Prefix = "Cadastro")] CadastrarViewModel model, string? returnUrl)
         {
             if (!ModelState.IsValid)
             {
@@ -129,6 +142,13 @@ namespace MusicHub.Controllers
                 if (!valid.Contains(extensao))
                 {
                     ModelState.AddModelError("Cadastro.Foto", "Formato de imagem inválido");
+                    return View("Index", new LoginCadastroViewModel { Cadastro = model });
+                }
+
+                // Mesmo limite da foto de artista e da capa de playlist
+                if (model.Foto.Length > 5 * 1024 * 1024)
+                {
+                    ModelState.AddModelError("Cadastro.Foto", "A foto deve ter no máximo 5 MB.");
                     return View("Index", new LoginCadastroViewModel { Cadastro = model });
                 }
             }
@@ -171,7 +191,7 @@ namespace MusicHub.Controllers
 
             await EntrarAsync(user, "Usuario");
 
-            return RedirectToAction("Index", "Home");
+            return Voltar(returnUrl);
         }
 
         [HttpPost]

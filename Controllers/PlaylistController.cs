@@ -21,12 +21,14 @@ public class PlaylistController : Controller
     private readonly AppDbContext _context;
     private readonly CatalogoService _catalogo;
     private readonly IWebHostEnvironment _env;
+    private readonly MusicasCurtidasService _curtidas;
 
-    public PlaylistController(AppDbContext context, CatalogoService catalogo, IWebHostEnvironment env)
+    public PlaylistController(AppDbContext context, CatalogoService catalogo, IWebHostEnvironment env, MusicasCurtidasService curtidas)
     {
         _context = context;
         _catalogo = catalogo;
         _env = env;
+        _curtidas = curtidas;
     }
 
     // o id do usuário logado foi guardado no login (ClaimTypes.NameIdentifier, na LoginController)
@@ -35,6 +37,9 @@ public class PlaylistController : Controller
     // GET /Playlist → as playlists do usuário logado
     public async Task<IActionResult> Index()
     {
+        // quem criou a conta antes das "Músicas Curtidas" existirem ganha a playlist aqui
+        await _curtidas.ObterPlaylistAsync(IdUsuarioLogado);
+
         var playlists = await _context.Playlist
             .AsNoTracking()
             .Include(p => p.PlaylistMusica.Where(pm => !pm.IdMusicaNavigation.Excluido))
@@ -82,6 +87,11 @@ public class PlaylistController : Controller
         if (model.Nome.Length == 0)
         {
             ModelState.AddModelError(nameof(model.Nome), "Dê um nome para a sua playlist.");
+        }
+        else if (MusicasCurtidasService.EhNomeReservado(model.Nome))
+        {
+            // a playlist padrão já existe em toda conta; outra com o mesmo nome confundiria o "curtir"
+            ModelState.AddModelError(nameof(model.Nome), $"\"{MusicasCurtidasService.NomePlaylist}\" é uma playlist que já existe na sua conta. Escolha outro nome.");
         }
 
         if (model.Capa != null)
@@ -257,6 +267,9 @@ public class PlaylistController : Controller
 
         if (playlist == null) return NotFound();
 
+        // "Músicas Curtidas" é a playlist padrão da conta: não dá para excluir
+        if (MusicasCurtidasService.EhCurtidas(playlist)) return BadRequest();
+
         playlist.Excluido = true;
         await _context.SaveChangesAsync();
 
@@ -271,6 +284,13 @@ public class PlaylistController : Controller
         var playlist = await MinhaPlaylistAsync(idPlaylist);
 
         if (playlist == null) return NotFound();
+
+        // adicionar em "Músicas Curtidas" é o mesmo que curtir a música
+        if (MusicasCurtidasService.EhCurtidas(playlist))
+        {
+            await _curtidas.CurtirAsync(IdUsuarioLogado, idMusica);
+            return RedirectToAction("Index", "Busca", new { q, quantidade, playlist = idPlaylist });
+        }
 
         var musicaExiste = await _context.Musica.AnyAsync(m => m.IdMusica == idMusica && !m.Excluido);
         var jaEstaNaPlaylist = await _context.PlaylistMusica.AnyAsync(pm => pm.IdPlaylist == idPlaylist && pm.IdMusica == idMusica);
@@ -290,7 +310,16 @@ public class PlaylistController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoverMusica(int idPlaylist, int idMusica)
     {
-        if (await MinhaPlaylistAsync(idPlaylist) == null) return NotFound();
+        var playlist = await MinhaPlaylistAsync(idPlaylist);
+
+        if (playlist == null) return NotFound();
+
+        // tirar de "Músicas Curtidas" é o mesmo que descurtir a música
+        if (MusicasCurtidasService.EhCurtidas(playlist))
+        {
+            await _curtidas.DescurtirAsync(IdUsuarioLogado, idMusica);
+            return RedirectToAction(nameof(Detalhes), new { id = idPlaylist });
+        }
 
         var item = await _context.PlaylistMusica.FirstOrDefaultAsync(pm => pm.IdPlaylist == idPlaylist && pm.IdMusica == idMusica);
 
@@ -301,6 +330,25 @@ public class PlaylistController : Controller
         }
 
         return RedirectToAction(nameof(Detalhes), new { id = idPlaylist });
+    }
+
+    // GET /Playlist/Curtidas → JSON com os ids das músicas curtidas; o player usa para mostrar "+" ou "✓"
+    [HttpGet]
+    public async Task<IActionResult> Curtidas()
+    {
+        return Json(await _curtidas.IdsCurtidosAsync(IdUsuarioLogado));
+    }
+
+    // POST /Playlist/Curtir → o "+" do player: curte ou descurte e devolve { curtida: true/false }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Curtir(int idMusica)
+    {
+        var curtida = await _curtidas.AlternarAsync(IdUsuarioLogado, idMusica);
+
+        if (curtida == null) return NotFound();
+
+        return Json(new { curtida });
     }
 
     // Só devolve a playlist se ela for do usuário logado: é isso que impede alguém de mexer

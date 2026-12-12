@@ -111,6 +111,7 @@
                             {
                                 <button type="button" class="top-play" data-tocar="spotify:track:@track.SpotifyId" data-nome="@track.Nome" aria-label="Tocar @track.Nome"
                                     data-artista="@track.IdAlbumNavigation.NomesArtistas" data-capa="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)"
+                                    data-id-musica="@track.IdMusica"
                                     data-url-album="@Url.Action("Index", "Album", new { id = track.IdAlbum })"
                                     data-url-artista="@(track.IdAlbumNavigation.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = track.IdAlbumNavigation.PrimeiroArtista.IdArtista }) : null)">
                                     <i class="fa-solid fa-play"></i>

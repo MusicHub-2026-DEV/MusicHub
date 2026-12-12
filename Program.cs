@@ -37,6 +37,7 @@ builder.Services.AddHttpClient<SpotifyService>();
 
 // A CatalogoService é a que as telas usam: lê o catálogo só do banco
 builder.Services.AddScoped<CatalogoService>();
+builder.Services.AddScoped<MusicasCurtidasService>();
 
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 

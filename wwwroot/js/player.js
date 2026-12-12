@@ -46,6 +46,7 @@
             nome: d.nome || "Música",
             artista: d.artista || "",
             capa: d.capa || CAPA_PADRAO,
+            idMusica: d.idMusica ? Number(d.idMusica) : null, // id no banco: sem ele não dá para curtir (o "+" some)
             urlAlbum: d.urlAlbum || null,     // a tela de reprodução leva o título ao álbum
             urlArtista: d.urlArtista || null, // e o nome do artista à página do artista
         };
@@ -258,6 +259,7 @@
     let arrastando = false;  // true enquanto o usuário arrasta a barra de progresso
     let fonteAtual = null;   // "mp3" ou "spotify"
     let ui = null;           // elementos da barra (null até o primeiro play)
+    let curtidas = null;     // Set com os ids das músicas curtidas (null até o servidor responder)
 
     const faixaAtual = () => estado.fila[estado.atual];
 
@@ -306,6 +308,7 @@
             titulo: $(".player-textos strong", barra),
             artista: $(".player-textos span", barra),
             abrir: $(".player-abrir", barra),
+            curtir: $(".player-curtir", barra), // null para quem não está logado
             play: $(".player-play", barra),
             aleatorio: $('[data-acao="aleatorio"]', barra),
             anterior: $('[data-acao="anterior"]', barra),
@@ -331,6 +334,61 @@
         ui.volume.value = estado.volume;
         mudarVolume(estado.volume);
         renderModos();
+        carregarCurtidas();
+    }
+
+    // =====================================================
+    // CURTIR ("+" na barra): grava em "Músicas Curtidas" (PlaylistController.Curtir)
+    // =====================================================
+    async function carregarCurtidas() {
+        if (!ui.curtir) return; // não está logado
+        try {
+            const resp = await fetch("/Playlist/Curtidas", { headers: { Accept: "application/json" } });
+            if (!resp.ok) return;
+            curtidas = new Set(await resp.json());
+            renderCurtir();
+        } catch { /* sem a lista o "+" fica escondido, a música toca normalmente */ }
+    }
+
+    // "+" quando não está nas curtidas, "✓" quando está; escondido se a faixa não tem id no banco
+    function renderCurtir() {
+        if (!ui?.curtir) return;
+        const f = faixaAtual();
+        const pode = !!f?.idMusica && curtidas !== null;
+        ui.curtir.hidden = !pode;
+        if (!pode) return;
+
+        const curtida = curtidas.has(f.idMusica);
+        $("i", ui.curtir).className = curtida ? "fa-solid fa-check" : "fa-solid fa-plus";
+        ui.curtir.setAttribute("aria-pressed", String(curtida));
+        ui.curtir.setAttribute("aria-label", curtida ? "Remover de Músicas Curtidas" : "Adicionar a Músicas Curtidas");
+        ui.curtir.title = curtida ? "Remover de Músicas Curtidas" : "Adicionar a Músicas Curtidas";
+    }
+
+    async function alternarCurtida() {
+        const f = faixaAtual();
+        if (!f?.idMusica || curtidas === null || ui.curtir.disabled) return;
+
+        const token = $('input[name="__RequestVerificationToken"]', ui.barra)?.value ?? "";
+        ui.curtir.disabled = true;
+        try {
+            const resp = await fetch("/Playlist/Curtir", {
+                method: "POST",
+                headers: { Accept: "application/json" },
+                body: new URLSearchParams({ idMusica: f.idMusica, __RequestVerificationToken: token }),
+            });
+            if (!resp.ok) throw new Error(resp.status);
+
+            const { curtida } = await resp.json();
+            if (curtida) curtidas.add(f.idMusica);
+            else curtidas.delete(f.idMusica);
+            avisar(curtida ? "Adicionada a Músicas Curtidas" : "Removida de Músicas Curtidas", 2500);
+        } catch {
+            avisar("Não foi possível atualizar suas curtidas. Tente de novo.", 3500);
+        } finally {
+            ui.curtir.disabled = false;
+            renderCurtir();
+        }
     }
 
     function renderFaixa() {
@@ -339,6 +397,7 @@
         ui.artista.textContent = f.artista;
         ui.capa.src = f.capa;
         ui.abrir.setAttribute("aria-label", `Abrir tela de reprodução de ${f.nome}`);
+        renderCurtir();
 
         ui.telaFundo.src = f.capa;
         ui.telaCapa.src = f.capa;
@@ -563,6 +622,7 @@
 
         ui.volume.addEventListener("input", () => mudarVolume(Number(ui.volume.value)));
 
+        ui.curtir?.addEventListener("click", alternarCurtida);
         ui.abrir.addEventListener("click", abrirTela);
         ui.telaFechar.addEventListener("click", fecharTela);
     }

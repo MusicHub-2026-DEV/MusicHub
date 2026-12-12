@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using MusicHub.Data;
 using MusicHub.Models;
+using MusicHub.Services;
 using MusicHub.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -160,6 +161,9 @@ namespace MusicHub.Controllers
 
                 user.CaminhoFoto = "/images/users/" + fileName;
             }
+
+            // toda conta nova já nasce com a playlist padrão "Músicas Curtidas" (salva junto com o usuário)
+            user.Playlist.Add(MusicasCurtidasService.NovaPlaylist());
 
             _context.Usuario.Add(user);
 

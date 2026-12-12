@@ -128,13 +128,25 @@
         </section>
 
         <footer class="player" aria-label="Player de música">
-            <button type="button" class="player-musica player-abrir" title="Abrir tela de reprodução">
-                <img class="player-capa" src="" alt="">
-                <span class="player-textos">
-                    <strong></strong>
-                    <span></span>
-                </span>
-            </button>
+            <div class="player-faixa">
+                <button type="button" class="player-musica player-abrir" title="Abrir tela de reprodução">
+                    <img class="player-capa" src="" alt="">
+                    <span class="player-textos">
+                        <strong></strong>
+                        <span></span>
+                    </span>
+                </button>
+
+                @* "+" curte a música (vai para "Músicas Curtidas") e vira ✓. Só para quem está logado; o player.js
+                   esconde o botão nas faixas sem id no banco (cards de humor, álbum e playlist do Spotify) *@
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <button type="button" class="player-curtir" aria-label="Curtir música" aria-pressed="false" hidden>
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    @Html.AntiForgeryToken()
+                }
+            </div>
 
             <div class="player-centro">
                 <div class="player-controles">

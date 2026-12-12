@@ -412,6 +412,54 @@ body.com-player .toast {
     min-width: 0; /* deixa o texto encolher e virar "..." */
 }
 
+/* o botão da música e o "+" (curtir) lado a lado */
+.player-faixa {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* "+" vira "✓" quando a música está em "Músicas Curtidas" */
+.player-curtir {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--texto-suave);
+    font-size: 13px;
+    color: var(--texto-suave);
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+
+.player-curtir[hidden] {
+    display: none;
+}
+
+.player-curtir:hover {
+    color: var(--texto);
+    border-color: var(--texto);
+    transform: scale(1.1);
+}
+
+.player-curtir[aria-pressed="true"] {
+    color: #fff;
+    border-color: var(--roxo-primario);
+    background-color: var(--roxo-primario);
+}
+
+.player-curtir:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.player-curtir:focus-visible {
+    outline: 2px solid var(--roxo-hover);
+    outline-offset: 2px;
+}
+
 /* capa + nome viram um botão que abre a tela de reprodução */
 .player-abrir {
     padding: 4px;

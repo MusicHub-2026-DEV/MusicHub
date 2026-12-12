@@ -368,11 +368,19 @@ body {
 }
 
 .top-posicao {
+    display: grid;
+    place-items: center;
     width: 24px;
     flex-shrink: 0;
     text-align: center;
     font-weight: 700;
     color: var(--texto-fraco);
+}
+
+/* no hover (ou tocando) o número some e o ▶ ocupa o lugar dele, no canto esquerdo */
+.top-item:hover .top-posicao:has(.top-play) .top-numero,
+.top-item:has(.top-play.tocando) .top-numero {
+    display: none;
 }
 
 .top-item img {
@@ -407,13 +415,13 @@ body {
 }
 
 .top-play {
+    display: none;
     color: var(--roxo-hover);
-    opacity: 0;
-    transition: opacity 0.2s;
 }
 
-.top-item:hover .top-play {
-    opacity: 1;
+.top-item:hover .top-play,
+.top-play.tocando {
+    display: block;
 }
 
 .vibes {
@@ -457,6 +465,38 @@ body {
 
 .cards-grid {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+/* "Últimos lançamentos": 5 cards por linha, sempre centralizados (grid não centraliza a linha incompleta, flex sim) */
+.cards-grid.cards-centralizados {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.cards-centralizados .card-simples {
+    width: auto;
+    flex: 0 0 calc((100% - 4 * 20px) / 5);
+    min-width: 0;
+    padding: 18px; /* um pouco menor que o padrão (25px) para 5 cards caberem sem apertar a capa */
+}
+
+@media (max-width: 1024px) {
+    .cards-centralizados .card-simples {
+        flex-basis: calc((100% - 2 * 20px) / 3);
+    }
+}
+
+@media (max-width: 600px) {
+    .cards-grid.cards-centralizados {
+        gap: 8px;
+    }
+
+    .cards-centralizados .card-simples {
+        flex-basis: calc((100% - 8px) / 2);
+        padding: 10px;
+    }
 }
 
 @media (max-width: 1024px) {

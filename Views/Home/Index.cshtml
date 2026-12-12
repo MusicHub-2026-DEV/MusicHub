@@ -104,19 +104,22 @@
                 {
                     var track = Model.TopTracks[i];
                     <li class="top-item">
-                        <span class="top-posicao">@(i + 1)</span>
+                        @* no hover o número dá lugar ao botão de play (como nas tabelas de faixas) *@
+                        <span class="top-posicao">
+                            <span class="top-numero">@(i + 1)</span>
+                            @if (track.SpotifyId != null)
+                            {
+                                <button type="button" class="top-play" data-tocar="spotify:track:@track.SpotifyId" data-nome="@track.Nome" aria-label="Tocar @track.Nome"
+                                    data-artista="@track.IdAlbumNavigation.NomesArtistas" data-capa="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                            }
+                        </span>
                         <img src="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
                         <div class="top-textos">
                             <strong>@track.Nome</strong>
                             <span>@track.IdAlbumNavigation.NomesArtistas</span>
                         </div>
-                        @if (track.SpotifyId != null)
-                        {
-                            <button type="button" class="top-play" data-tocar="spotify:track:@track.SpotifyId" data-nome="@track.Nome" aria-label="Tocar @track.Nome"
-                                data-artista="@track.IdAlbumNavigation.NomesArtistas" data-capa="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)">
-                                <i class="fa-solid fa-play"></i>
-                            </button>
-                        }
                     </li>
                 }
             </ol>
@@ -140,7 +143,8 @@
         <section class="secao revelar">
             <h2 class="titulo-secao">Últimos lançamentos</h2>
 
-            <div class="cards-grid">
+            @* cards-centralizados: até 5 por linha e a última linha fica sempre centralizada *@
+            <div class="cards-grid cards-centralizados">
                 @foreach (var album in Model.Releases)
                 {
                     <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">

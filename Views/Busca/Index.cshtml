@@ -59,7 +59,9 @@
                             <span class="top-numero">@(i + 1)</span>
                             <button type="button" class="top-play" aria-label="Tocar @musica.Nome"
                                 data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio" data-nome="@musica.Nome"
-                                data-artista="@musica.IdAlbumNavigation.NomesArtistas" data-capa="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)">
+                                data-artista="@musica.IdAlbumNavigation.NomesArtistas" data-capa="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)"
+                                data-url-album="@Url.Action("Index", "Album", new { id = musica.IdAlbum })"
+                                data-url-artista="@(musica.IdAlbumNavigation.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = musica.IdAlbumNavigation.PrimeiroArtista.IdArtista }) : null)">
                                 <i class="fa-solid fa-play"></i>
                             </button>
                         </span>

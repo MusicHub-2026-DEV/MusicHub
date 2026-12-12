@@ -164,7 +164,9 @@
                 </thead>
 
                 @* data-fila: as músicas formam a fila do player (próxima, anterior, aleatório) *@
-                <tbody id="faixasPlaylist" data-fila>
+                @* data-playlist-*: o player mostra "tocando de sua playlist: nome" (com link) na tela de reprodução *@
+                <tbody id="faixasPlaylist" data-fila data-playlist-nome="@Model.Nome"
+                    data-playlist-url="@Url.Action("Detalhes", "Playlist", new { id = Model.IdPlaylist })" data-playlist-propria="@(ehDono ? "true" : "false")">
                     @for (var i = 0; i < faixas.Count; i++)
                     {
                         var musica = faixas[i].IdMusicaNavigation;
@@ -174,7 +176,9 @@
                                 <span class="numero">@(i + 1)</span>
                                 <button type="button" class="faixa-play" aria-label="Tocar @musica.Nome"
                                     data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio"
-                                    data-nome="@musica.Nome" data-artista="@album.NomesArtistas" data-capa="@(album.CaminhoCapa ?? fallbackImage)">
+                                    data-nome="@musica.Nome" data-artista="@album.NomesArtistas" data-capa="@(album.CaminhoCapa ?? fallbackImage)"
+                                    data-url-album="@Url.Action("Index", "Album", new { id = album.IdAlbum })"
+                                    data-url-artista="@(album.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = album.PrimeiroArtista.IdArtista }) : null)">
                                     <i class="fa-solid fa-play"></i>
                                 </button>
                             </td>

@@ -46,7 +46,29 @@
             nome: d.nome || "Música",
             artista: d.artista || "",
             capa: d.capa || CAPA_PADRAO,
+            urlAlbum: d.urlAlbum || null,     // a tela de reprodução leva o título ao álbum
+            urlArtista: d.urlArtista || null, // e o nome do artista à página do artista
         };
+    }
+
+    // de onde a fila veio: se o container é uma playlist, a tela de reprodução avisa e linka para ela
+    function contextoDe(container) {
+        const d = container?.dataset;
+        if (!d?.playlistNome) return null;
+        return { nome: d.playlistNome, url: d.playlistUrl || null, propria: d.playlistPropria === "true" };
+    }
+
+    // escreve o texto no elemento; com endereço, vira link
+    function escreverLink(elemento, texto, url) {
+        elemento.textContent = "";
+        if (!url) {
+            elemento.textContent = texto;
+            return;
+        }
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = texto;
+        elemento.appendChild(link);
     }
 
     const fonteDe = (f) => (f.mp3 ? "mp3" : "spotify");
@@ -223,6 +245,7 @@
         fila: [],            // faixas: { spotify, mp3, nome, artista, capa }
         atual: 0,            // índice na fila
         origem: null,        // seletor do data-fila que gerou a fila (para marcar o play grande)
+        contexto: null,      // { nome, url, propria } quando a fila é uma playlist; senão null
         posicao: 0,          // segundos
         duracao: 0,          // segundos
         tocando: false,
@@ -296,6 +319,7 @@
             volume: $(".barra-volume", barra),
             blocoVolume: $(".player-volume", barra),
             iconeVolume: $(".player-volume i", barra),
+            telaContexto: $(".reproducao-contexto", tela),
             telaFundo: $(".reproducao-fundo", tela),
             telaCapa: $(".reproducao-capa", tela),
             telaTitulo: $(".reproducao-textos strong", tela),
@@ -319,8 +343,20 @@
         ui.telaFundo.src = f.capa;
         ui.telaCapa.src = f.capa;
         ui.telaCapa.alt = `Capa de ${f.nome}${f.artista ? `, de ${f.artista}` : ""}`;
-        ui.telaTitulo.textContent = f.nome;
-        ui.telaArtista.textContent = f.artista;
+        escreverLink(ui.telaTitulo, f.nome, f.urlAlbum);
+        escreverLink(ui.telaArtista, f.artista, f.urlArtista);
+
+        // "tocando de sua playlist: nome" só aparece quando a fila veio de uma playlist
+        const contexto = estado.contexto;
+        ui.telaContexto.hidden = !contexto;
+        ui.telaContexto.textContent = "";
+        if (contexto) {
+            ui.telaContexto.append(contexto.propria ? "tocando de sua playlist: " : "tocando da playlist: ");
+            const nome = document.createElement(contexto.url ? "a" : "strong");
+            nome.textContent = contexto.nome;
+            if (contexto.url) nome.href = contexto.url;
+            ui.telaContexto.append(nome);
+        }
 
         // volume só existe para MP3
         const temVolume = motores[fonteDe(f)].temVolume;
@@ -553,6 +589,7 @@
 
             estado.fila = botoes.map(faixaDoBotao);
             estado.origem = botao.dataset.filaDe;
+            estado.contexto = contextoDe(container);
             irPara(estado.aleatorio ? Math.floor(Math.random() * botoes.length) : 0);
             return;
         }
@@ -570,10 +607,12 @@
             const botoes = botoesDaFila(container);
             estado.fila = botoes.map(faixaDoBotao);
             estado.origem = container.id ? `#${container.id}` : null;
+            estado.contexto = contextoDe(container);
             irPara(botoes.indexOf(botao));
         } else {
             estado.fila = [faixa];
             estado.origem = null;
+            estado.contexto = null;
             irPara(0);
         }
     });
@@ -599,8 +638,8 @@
 
     function salvar() {
         if (!estado.fila.length) return;
-        const { fila, atual, origem, posicao, aleatorio, repetir, volume } = estado;
-        sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ usuario, fila, atual, origem, posicao, aleatorio, repetir, volume }));
+        const { fila, atual, origem, contexto, posicao, aleatorio, repetir, volume } = estado;
+        sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ usuario, fila, atual, origem, contexto, posicao, aleatorio, repetir, volume }));
     }
 
     window.addEventListener("pagehide", salvar);

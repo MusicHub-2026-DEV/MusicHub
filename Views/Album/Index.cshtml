@@ -116,7 +116,9 @@
                                     {
                                         <button type="button" class="faixa-play" aria-label="Tocar @musica.Nome"
                                             data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio"
-                                            data-nome="@musica.Nome" data-artista="@album.NomesArtistas" data-capa="@capa">
+                                            data-nome="@musica.Nome" data-artista="@album.NomesArtistas" data-capa="@capa"
+                                            data-url-album="@Url.Action("Index", "Album", new { id = album.IdAlbum })"
+                                            data-url-artista="@(album.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = album.PrimeiroArtista.IdArtista }) : null)">
                                             <i class="fa-solid fa-play"></i>
                                         </button>
                                     }

@@ -81,7 +81,7 @@
                 <div class="menu-mais" id="menuMais" hidden>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <a asp-controller="Playlist" asp-action="Criar"><i class="fa-solid fa-plus"></i> Criar playlist</a>
+                        <a asp-controller="Playlist" asp-action="Criar" asp-route-album="@album.IdAlbum"><i class="fa-solid fa-plus"></i> Criar playlist</a>
                     }
                     <button type="button" id="btnCopiar"><i class="fa-regular fa-copy"></i> Copiar link do álbum</button>
                 </div>

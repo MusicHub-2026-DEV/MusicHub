@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace MusicHub.ViewModels;
 
@@ -23,6 +24,13 @@ public class CriarPlaylistViewModel
 
     // Só para a tela: quando o formulário volta com erro, as músicas escolhidas aparecem de novo
     public List<MusicaResumo> MusicasSelecionadas { get; set; } = new();
+
+    // Só para a tela no modo Editar (preenchidos pelo controller): a playlist editada e a capa atual
+    [BindNever]
+    public int? IdPlaylist { get; set; }
+
+    [BindNever]
+    public string? CaminhoFoto { get; set; }
 }
 
 // Música do jeito que o JS da tela usa (lista da playlist e resultado da busca)

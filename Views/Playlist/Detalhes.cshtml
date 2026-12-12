@@ -1,7 +1,6 @@
 @model Playlist
 @{
     ViewData["Title"] = Model.Nome;
-    ViewData["ActiveMenu"] = "Playlists";
 
     const string fallbackImage = "/images/user.svg";
     var cultura = new System.Globalization.CultureInfo("pt-BR");
@@ -17,6 +16,9 @@
 
     // só o dono vê os botões de editar, excluir e remover (o controller também precisa conferir isso)
     var ehDono = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == Model.IdUsuario.ToString();
+
+    // playlist pública de outra pessoa não é das "Minhas playlists"
+    if (ehDono) ViewData["ActiveMenu"] = "Playlists";
 
     // "Músicas Curtidas" é a playlist padrão da conta: não pode ser excluída nem renomeada (o nome é como ela é achada)
     var ehCurtidas = MusicHub.Services.MusicasCurtidasService.EhCurtidas(Model);
@@ -74,9 +76,12 @@
         }
 
         <div class="hero-texto">
-            <a asp-controller="Playlist" asp-action="Index" class="voltar">
-                <i class="fa-solid fa-arrow-left"></i> Minhas playlists
-            </a>
+            @if (ehDono)
+            {
+                <a asp-controller="Playlist" asp-action="Index" class="voltar">
+                    <i class="fa-solid fa-arrow-left"></i> Minhas playlists
+                </a>
+            }
 
             @if (Model.Publico)
             {
@@ -226,4 +231,10 @@
 
 @section Scripts {
     <script src="~/js/playlistView.js" asp-append-version="true"></script>
+
+    @* aviso de sucesso vindo do controller (ex.: depois de editar) *@
+    @if (TempData["Sucesso"] is string sucesso)
+    {
+        <script>mostrarToast(@Json.Serialize(sucesso));</script>
+    }
 }

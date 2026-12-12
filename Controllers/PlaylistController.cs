@@ -68,11 +68,29 @@ public class PlaylistController : Controller
         return View(playlist);
     }
 
-    // GET /Playlist/Criar → tela de nova playlist (as músicas são buscadas pelo JS em BuscarMusicas)
+    // GET /Playlist/Criar → tela de nova playlist (as músicas são buscadas pelo JS em BuscarMusicas).
+    // Vindo do "Criar playlist" da tela do álbum (?album=5), já começa com o nome e as músicas do álbum.
     [HttpGet]
-    public IActionResult Criar()
+    public async Task<IActionResult> Criar(int? album)
     {
-        return View(new CriarPlaylistViewModel());
+        var model = new CriarPlaylistViewModel();
+
+        if (album != null)
+        {
+            var dados = await _context.Album
+                .AsNoTracking()
+                .Where(a => a.IdAlbum == album && a.Lancado && !a.Excluido)
+                .Select(a => new { a.Nome, Musicas = a.Musica.OrderBy(m => m.NumeroFaixa).Select(m => m.IdMusica).ToList() })
+                .FirstOrDefaultAsync();
+
+            if (dados != null)
+            {
+                model.Nome = dados.Nome.Length > 60 ? dados.Nome[..60] : dados.Nome;
+                model.MusicasSelecionadas = await MusicasPorIdAsync(dados.Musicas);
+            }
+        }
+
+        return View(model);
     }
 
     // POST /Playlist/Criar → o formulário vem em multipart/form-data por causa da capa
@@ -80,25 +98,7 @@ public class PlaylistController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Criar(CriarPlaylistViewModel model)
     {
-        model.Nome = model.Nome?.Trim() ?? string.Empty;
-        model.Descricao = string.IsNullOrWhiteSpace(model.Descricao) ? null : model.Descricao.Trim();
-
-        // espaços em branco passam no [Required] do model binding, então confere de novo depois do Trim
-        if (model.Nome.Length == 0)
-        {
-            ModelState.AddModelError(nameof(model.Nome), "Dê um nome para a sua playlist.");
-        }
-        else if (MusicasCurtidasService.EhNomeReservado(model.Nome))
-        {
-            // a playlist padrão já existe em toda conta; outra com o mesmo nome confundiria o "curtir"
-            ModelState.AddModelError(nameof(model.Nome), $"\"{MusicasCurtidasService.NomePlaylist}\" é uma playlist que já existe na sua conta. Escolha outro nome.");
-        }
-
-        if (model.Capa != null)
-        {
-            var erroCapa = ValidarCapa(model.Capa);
-            if (erroCapa != null) ModelState.AddModelError(nameof(model.Capa), erroCapa);
-        }
+        ValidarFormulario(model);
 
         // só entram músicas que existem e aparecem no site; ids repetidos ou inventados são ignorados
         var musicas = await MusicasPorIdAsync(model.Musicas);
@@ -136,6 +136,92 @@ public class PlaylistController : Controller
         await _context.SaveChangesAsync();
 
         return RedirectToAction(nameof(Detalhes), new { id = playlist.IdPlaylist });
+    }
+
+    // GET /Playlist/Editar/5 → mesma tela do Criar, já preenchida (só o dono; as músicas são mexidas na tela da playlist)
+    [HttpGet]
+    public async Task<IActionResult> Editar(int id)
+    {
+        var playlist = await MinhaPlaylistAsync(id);
+
+        if (playlist == null) return NotFound();
+
+        // "Músicas Curtidas" não pode ser renomeada: é pelo nome que ela é achada
+        if (MusicasCurtidasService.EhCurtidas(playlist)) return BadRequest();
+
+        var model = new CriarPlaylistViewModel
+        {
+            IdPlaylist = playlist.IdPlaylist,
+            Nome = playlist.Nome,
+            Descricao = playlist.Descricao,
+            Publico = playlist.Publico,
+            CaminhoFoto = playlist.CaminhoFoto,
+        };
+
+        return View(nameof(Criar), model);
+    }
+
+    // POST /Playlist/Editar/5 → sem arquivo novo, a capa atual continua
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Editar(int id, CriarPlaylistViewModel model)
+    {
+        var playlist = await MinhaPlaylistAsync(id);
+
+        if (playlist == null) return NotFound();
+
+        if (MusicasCurtidasService.EhCurtidas(playlist)) return BadRequest();
+
+        ValidarFormulario(model);
+
+        if (!ModelState.IsValid)
+        {
+            model.IdPlaylist = id;
+            model.CaminhoFoto = playlist.CaminhoFoto;
+            return View(nameof(Criar), model);
+        }
+
+        playlist.Nome = model.Nome;
+        playlist.Descricao = model.Descricao;
+        playlist.Publico = model.Publico;
+
+        string? antiga = null;
+        if (model.Capa != null)
+        {
+            antiga = playlist.CaminhoFoto;
+            playlist.CaminhoFoto = await SalvarCapaAsync(model.Capa);
+        }
+
+        await _context.SaveChangesAsync();
+
+        ApagarCapaAntiga(antiga);
+
+        TempData["Sucesso"] = "Playlist atualizada.";
+        return RedirectToAction(nameof(Detalhes), new { id });
+    }
+
+    // Validação comum do Criar e do Editar: nome, descrição e capa
+    private void ValidarFormulario(CriarPlaylistViewModel model)
+    {
+        model.Nome = model.Nome?.Trim() ?? string.Empty;
+        model.Descricao = string.IsNullOrWhiteSpace(model.Descricao) ? null : model.Descricao.Trim();
+
+        // espaços em branco passam no [Required] do model binding, então confere de novo depois do Trim
+        if (model.Nome.Length == 0)
+        {
+            ModelState.AddModelError(nameof(model.Nome), "Dê um nome para a sua playlist.");
+        }
+        else if (MusicasCurtidasService.EhNomeReservado(model.Nome))
+        {
+            // a playlist padrão já existe em toda conta; outra com o mesmo nome confundiria o "curtir"
+            ModelState.AddModelError(nameof(model.Nome), $"\"{MusicasCurtidasService.NomePlaylist}\" é uma playlist que já existe na sua conta. Escolha outro nome.");
+        }
+
+        if (model.Capa != null)
+        {
+            var erroCapa = ValidarCapa(model.Capa);
+            if (erroCapa != null) ModelState.AddModelError(nameof(model.Capa), erroCapa);
+        }
     }
 
     // POST /Playlist/AlterarFoto/5 → o dono troca a capa pela tela de detalhes (campo "capa" do formulário)

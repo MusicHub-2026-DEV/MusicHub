@@ -117,8 +117,12 @@ if (botaoSpotify) {
 
             const preview = document.querySelector("[data-foto-preview]");
             if (preview) {
+                // src e alt pela propriedade: o texto do Spotify nunca vira HTML
+                const img = document.createElement("img");
+                img.src = dados.foto;
+                img.alt = `Foto de ${dados.nome}`;
                 preview.classList.add("upload-icone-avatar");
-                preview.innerHTML = `<img src="${texto(dados.foto)}" alt="Foto de ${texto(dados.nome)}">`;
+                preview.replaceChildren(img);
             }
         }
 

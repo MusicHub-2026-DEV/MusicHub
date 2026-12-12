@@ -7,9 +7,11 @@ if (inputCapa && preview) {
     inputCapa.addEventListener("change", () => {
         const arquivo = inputCapa.files[0];
 
+        // cancelou a escolha do arquivo: mostra a capa que vai ser salva (a do Spotify, se o "Preencher" trouxe uma)
         if (!arquivo) {
-            preview.src = capaOriginal;
-            preview.hidden = !capaOriginal;
+            const capa = document.querySelector("[data-capa-url]")?.value || capaOriginal;
+            preview.src = capa;
+            preview.hidden = !capa;
             return;
         }
 

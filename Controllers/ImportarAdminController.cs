@@ -46,9 +46,9 @@ public class ImportarAdminController : Controller
         {
             model.Resultados = await _spotify.SearchTracksAsync(q);
         }
-        catch (HttpRequestException erro)
+        catch (Exception erro) when (FalhaDoSpotify(erro))
         {
-            TempData["Erro"] = $"Não foi possível buscar no Spotify agora. {erro.Message}";
+            TempData["Erro"] = MensagemDeErro(erro);
             return View(ViewImportar, model);
         }
 
@@ -62,11 +62,55 @@ public class ImportarAdminController : Controller
         return View(ViewImportar, model);
     }
 
-    // POST /Admin/Importar → custa 1 (o álbum) + 1 por artista novo (a foto dele)
+    // GET /Admin/Importar/Album/{spotifyId} → as músicas do álbum, todas marcadas, para o admin escolher. Custa 1 da cota por página de faixas
+    [HttpGet("Album/{spotifyId}")]
+    public async Task<IActionResult> Album(string spotifyId, string? q)
+    {
+        if (await _context.Album.AnyAsync(a => a.SpotifyId == spotifyId))
+        {
+            TempData["Erro"] = "Esse álbum já foi importado.";
+            return RedirectToAction(nameof(Index), new { q });
+        }
+
+        try
+        {
+            var album = await _spotify.GetAlbumAsync(spotifyId);
+
+            if (album == null)
+            {
+                TempData["Erro"] = "Álbum não encontrado no Spotify.";
+                return RedirectToAction(nameof(Index), new { q });
+            }
+
+            var idsMusicas = album.Musica.Select(m => m.SpotifyId).ToList();
+
+            return View("~/Views/Admin/Importar/Album.cshtml", new ImportarAlbumViewModel
+            {
+                Album = album,
+                Busca = q,
+                Generos = await _context.Genero.AsNoTracking().OrderBy(g => g.Nome).ToListAsync(),
+                JaNoBanco = await _context.Musica.Where(m => idsMusicas.Contains(m.SpotifyId)).Select(m => m.SpotifyId).ToListAsync()
+            });
+        }
+        catch (Exception erro) when (FalhaDoSpotify(erro))
+        {
+            TempData["Erro"] = MensagemDeErro(erro);
+            return RedirectToAction(nameof(Index), new { q });
+        }
+    }
+
+    // POST /Admin/Importar → importa só as músicas marcadas (faixas). Busca o álbum de novo no Spotify, porque o que vem do
+    // formulário não é confiável. Custa 1 por página de faixas + 1 por artista novo (a foto dele)
     [HttpPost("")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Importar(string spotifyIdAlbum, int idGenero, string? q)
+    public async Task<IActionResult> Importar(string spotifyIdAlbum, int idGenero, List<string> faixas, string? q)
     {
+        if (faixas.Count == 0)
+        {
+            TempData["Erro"] = "Marque pelo menos uma música para importar.";
+            return RedirectToAction(nameof(Index), new { q });
+        }
+
         if (await _context.Album.AnyAsync(a => a.SpotifyId == spotifyIdAlbum))
         {
             TempData["Erro"] = "Esse álbum já foi importado.";
@@ -100,16 +144,16 @@ public class ImportarAdminController : Controller
             // a mesma música pode já estar no banco por outro álbum (ex.: single e depois o álbum): não repete
             var idsMusicas = album.Musica.Select(m => m.SpotifyId).ToList();
             var jaNoBanco = await _context.Musica.Where(m => idsMusicas.Contains(m.SpotifyId)).Select(m => m.SpotifyId).ToListAsync();
-            album.Musica = album.Musica.Where(m => !jaNoBanco.Contains(m.SpotifyId)).ToList();
+            album.Musica = album.Musica.Where(m => faixas.Contains(m.SpotifyId!) && !jaNoBanco.Contains(m.SpotifyId)).ToList();
 
             _context.Album.Add(album);
             await _context.SaveChangesAsync();
 
             TempData["Sucesso"] = $"\"{album.Nome}\" importado com {album.Musica.Count} músicas.";
         }
-        catch (HttpRequestException erro)
+        catch (Exception erro) when (FalhaDoSpotify(erro))
         {
-            TempData["Erro"] = $"Não foi possível importar agora. {erro.Message}";
+            TempData["Erro"] = MensagemDeErro(erro);
         }
 
         return RedirectToAction(nameof(Index), new { q });
@@ -138,9 +182,9 @@ public class ImportarAdminController : Controller
                 _ => await PreencherArtistaAsync(spotifyId)
             };
         }
-        catch (HttpRequestException erro)
+        catch (Exception erro) when (FalhaDoSpotify(erro))
         {
-            return StatusCode(StatusCodes.Status502BadGateway, new { erro = $"Não foi possível falar com o Spotify agora. {erro.Message}" });
+            return StatusCode(StatusCodes.Status502BadGateway, new { erro = MensagemDeErro(erro) });
         }
     }
 
@@ -254,6 +298,15 @@ public class ImportarAdminController : Controller
 
         return existentes.Concat(novos).ToList();
     }
+
+    // Spotify fora do ar, recusando (HttpRequestException) ou demorando demais (TaskCanceledException, o timeout do HttpClient)
+    private static bool FalhaDoSpotify(Exception erro) => erro is HttpRequestException or TaskCanceledException;
+
+    // O bloqueio por excesso de uso (429) já vem em português com o horário (SpotifyService); o resto vira uma mensagem fixa
+    private static string MensagemDeErro(Exception erro) =>
+        erro is HttpRequestException { StatusCode: System.Net.HttpStatusCode.TooManyRequests }
+            ? erro.Message
+            : "Não foi possível falar com o Spotify agora. Tente de novo em alguns minutos.";
 
     private static string Cortar(string texto, int tamanho) => texto.Length <= tamanho ? texto : texto[..tamanho];
 }

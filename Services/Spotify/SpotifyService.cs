@@ -85,7 +85,8 @@ public class SpotifyService
         var bloqueadoAte = DateTime.Parse(File.ReadAllText(ArquivoBloqueio), null, System.Globalization.DateTimeStyles.RoundtripKind);
 
         if (DateTime.UtcNow < bloqueadoAte)
-            throw new HttpRequestException($"Spotify bloqueado por excesso de requisições até {bloqueadoAte.ToLocalTime():dd/MM HH:mm}");
+            throw new HttpRequestException($"O Spotify bloqueou o uso da API por excesso de requisições até {bloqueadoAte.ToLocalTime():dd/MM HH:mm}.",
+                null, System.Net.HttpStatusCode.TooManyRequests);
 
         File.Delete(ArquivoBloqueio);
     }
@@ -100,6 +101,9 @@ public class SpotifyService
 
         Directory.CreateDirectory("Temp");
         File.WriteAllText(ArquivoBloqueio, bloqueadoAte.ToString("o"));
+
+        // lança já com a mensagem em português e o horário, em vez do erro genérico do EnsureSuccessStatusCode
+        VerificarBloqueio();
     }
 
     // Custa 1 da cota por busca (10 resultados, o máximo que o Spotify deixa no nosso modo)

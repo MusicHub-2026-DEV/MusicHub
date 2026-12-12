@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,6 +17,7 @@
     var nomeAdmin = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Admin";
     var iniciaisAdmin = string.IsNullOrWhiteSpace(nomeAdmin) ? "AD" : nomeAdmin[..Math.Min(2, nomeAdmin.Length)].ToUpper();
 }
+
 <body class="admin">
     <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
 
@@ -32,7 +34,8 @@
             <div class="sidebar-grupo">
                 <p class="sidebar-titulo">Geral</p>
                 <nav class="sidebar-menu" aria-label="Menu geral">
-                    <a asp-controller="DashboardAdmin" asp-action="Index" class="@(activeMenu == "Dashboard" ? "ativo" : null)">
+                    <a asp-controller="DashboardAdmin" asp-action="Index"
+                       class="@(activeMenu == "Dashboard" ? "ativo" : null)">
                         <span class="nav-icone"><i class="fa-solid fa-table-columns"></i></span>
                         <span class="nav-texto">Dashboard</span>
                     </a>
@@ -46,11 +49,13 @@
                         <span class="nav-icone"><i class="fa-solid fa-music"></i></span>
                         <span class="nav-texto">Músicas</span>
                     </a>
-                    <a asp-controller="ArtistaAdmin" asp-action="Index" class="@(activeMenu == "Artistas" ? "ativo" : null)">
+                    <a asp-controller="ArtistaAdmin" asp-action="Index"
+                       class="@(activeMenu == "Artistas" ? "ativo" : null)">
                         <span class="nav-icone"><i class="fa-solid fa-microphone-lines"></i></span>
                         <span class="nav-texto">Artistas</span>
                     </a>
-                    <a asp-controller="AlbumAdmin" asp-action="Index" class="@(activeMenu == "Albuns" ? "ativo" : null)">
+                    <a asp-controller="AlbumAdmin" asp-action="Index"
+                       class="@(activeMenu == "Albuns" ? "ativo" : null)">
                         <span class="nav-icone"><i class="fa-solid fa-compact-disc"></i></span>
                         <span class="nav-texto">Álbuns</span>
                     </a>
@@ -60,7 +65,8 @@
                         <span class="nav-texto">Playlists</span>
                     </a>
                     *@
-                    <a asp-controller="ImportarAdmin" asp-action="Index" class="@(activeMenu == "Importar" ? "ativo" : null)">
+                    <a asp-controller="ImportarAdmin" asp-action="Index"
+                       class="@(activeMenu == "Importar" ? "ativo" : null)">
                         <span class="nav-icone"><i class="fa-brands fa-spotify"></i></span>
                         <span class="nav-texto">Importar do Spotify</span>
                     </a>
@@ -70,7 +76,8 @@
             <div class="sidebar-grupo">
                 <p class="sidebar-titulo">Comunidade</p>
                 <nav class="sidebar-menu" aria-label="Menu comunidade">
-                    <a asp-controller="UsuarioAdmin" asp-action="Index" class="@(activeMenu == "Usuarios" ? "ativo" : null)">
+                    <a asp-controller="UsuarioAdmin" asp-action="Index"
+                       class="@(activeMenu == "Usuarios" ? "ativo" : null)">
                         <span class="nav-icone"><i class="fa-solid fa-users"></i></span>
                         <span class="nav-texto">Usuários</span>
                     </a>
@@ -79,7 +86,15 @@
         </div>
 
         <div class="sidebar-base">
+            
+            
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-secundario voltar_home">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Voltar ao site</span>
+                </a>
+          
             <div class="sidebar-rodape">
+                
                 <div class="sidebar-perfil">
                     <div class="admin-perfil">@iniciaisAdmin</div>
                     <div class="perfil-textos">
@@ -88,6 +103,8 @@
                     </div>
                 </div>
                 @* Logout é POST (LoginController.Logout): um link faria GET e não deslogaria *@
+
+            
                 <form asp-controller="Login" asp-action="Logout" method="post" class="sidebar-sair-form">
                     <button type="submit" class="sidebar-sair" aria-label="Sair" title="Sair">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
@@ -116,4 +133,5 @@
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>

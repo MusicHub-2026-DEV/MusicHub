@@ -3,7 +3,7 @@
 @{
     Layout = "_LayoutAdmin";
     ViewData["Title"] = "Importar do Spotify";
-    ViewData["Subtitle"] = "Busque uma música e traga o álbum inteiro para o banco";
+    ViewData["Subtitle"] = "Busque uma música e escolha quais músicas do álbum trazer para o banco";
     ViewData["ActiveMenu"] = "Importar";
 }
 
@@ -44,13 +44,17 @@
                 <p>Cada busca e cada importação usam a cota da API do Spotify. As telas do site leem só do banco.</p>
             </div>
         }
-        else if (Model.Resultados.Count == 0 && TempData["Erro"] == null)
+        else if (Model.Resultados.Count == 0)
         {
-            <div class="estado-vazio">
-                <i class="fa-solid fa-music"></i>
-                <h3>Nada encontrado</h3>
-                <p>Tente outro nome de música ou artista.</p>
-            </div>
+            @* com erro do Spotify, a mensagem lá em cima já basta *@
+            @if (TempData["Erro"] == null)
+            {
+                <div class="estado-vazio">
+                    <i class="fa-solid fa-music"></i>
+                    <h3>Nada encontrado</h3>
+                    <p>Tente outro nome de música ou artista.</p>
+                </div>
+            }
         }
         else
         {
@@ -88,21 +92,7 @@
                                     }
                                     else
                                     {
-                                        <form asp-action="Importar" method="post" class="form-acao">
-                                            <input type="hidden" name="spotifyIdAlbum" value="@album.SpotifyId" />
-                                            <input type="hidden" name="q" value="@Model.Busca" />
-
-                                            @* o Spotify não informa o gênero do álbum, então quem importa escolhe *@
-                                            <select class="filtro-select" name="idGenero" required aria-label="Gênero do álbum">
-                                                <option value="">Gênero...</option>
-                                                @foreach (var g in Model.Generos)
-                                                {
-                                                    <option value="@g.IdGenero">@g.Nome</option>
-                                                }
-                                            </select>
-
-                                            <button type="submit" class="btn btn-primario">Importar</button>
-                                        </form>
+                                        <a asp-action="Album" asp-route-spotifyId="@album.SpotifyId" asp-route-q="@Model.Busca" class="btn btn-primario">Escolher músicas</a>
                                     }
                                 </td>
                             </tr>

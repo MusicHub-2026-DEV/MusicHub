@@ -470,3 +470,17 @@ button.sidebar-sair {
     .admin-main { padding: 18px 16px 32px; }
     .painel-card { padding: 18px; }
 }
+
+.voltar_home {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;              /* distância entre o ícone e o texto */
+    text-decoration: none;
+    color: inherit;
+}
+
+.voltar_home:hover
+{
+    color: var(--roxo-hover);
+}

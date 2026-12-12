@@ -6,10 +6,7 @@ using MusicHub.ViewModels;
 
 namespace MusicHub.Controllers;
 
-/// <summary>
-/// Dashboard do painel admin (/Admin): resumo da biblioteca, músicas cadastradas por mês e gêneros.
-/// Tudo vem do DataCadastro e das contagens das tabelas (o banco não guarda reproduções).
-/// </summary>
+
 [Authorize(Roles = "Administrador")]
 [Route("Admin")]
 public class DashboardAdminController : Controller
@@ -17,8 +14,6 @@ public class DashboardAdminController : Controller
     private const string ViewDashboard = "~/Views/Admin/Index.cshtml";
 
     private static readonly string[] NomesMeses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-
-    // a rosca tem 5 cores: os 4 gêneros com mais músicas e o resto junto em "Outros"
     private const int GenerosNaRosca = 4;
 
     private readonly AppDbContext _context;

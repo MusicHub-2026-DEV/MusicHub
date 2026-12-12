@@ -143,6 +143,33 @@ body {
     scale: 1.2;
 }
 
+/* o link não vira uma caixa: a capa e os textos continuam sendo os itens do .hit */
+.hit-link {
+    display: contents;
+}
+
+/* ▶ no canto da capa: aparece no hover, com foco ou enquanto a música toca */
+.hit-play {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--roxo-primario);
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.hit:hover .hit-play,
+.hit:focus-within .hit-play,
+.hit-play.tocando {
+    opacity: 1;
+}
+
 .hit img {
     width: 100%;
     aspect-ratio: 1;
@@ -427,6 +454,21 @@ body {
 .top-item:hover .top-play,
 .top-play.tocando {
     display: block;
+}
+
+/* sem mouse não existe hover: o ▶ fica sempre no lugar do número (Top 10, busca e Hits) */
+@media (hover: none) {
+    .top-posicao:has(.top-play) .top-numero {
+        display: none;
+    }
+
+    .top-play {
+        display: block;
+    }
+
+    .hit-play {
+        opacity: 1;
+    }
 }
 
 .vibes {

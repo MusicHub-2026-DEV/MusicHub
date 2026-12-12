@@ -44,6 +44,9 @@ public class PlaylistController : Controller
             .AsNoTracking()
             .Include(p => p.PlaylistMusica.Where(pm => !pm.IdMusicaNavigation.Excluido))
             .ThenInclude(pm => pm.IdMusicaNavigation)
+            // álbum e artistas: o ▶ do card toca a playlist ali mesmo e precisa da capa e do nome do artista de cada faixa
+            .ThenInclude(m => m.IdAlbumNavigation)
+            .ThenInclude(a => a.IdArtista)
             .Where(p => p.IdUsuario == IdUsuarioLogado && !p.Excluido)
             .OrderByDescending(p => p.DataCriacao)
             .ToListAsync();

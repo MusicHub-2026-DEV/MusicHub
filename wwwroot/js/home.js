@@ -28,5 +28,3 @@ if (slides.length > 0) {
 
     goTo(0);
 }
-
-document.querySelector('.hero-busca').addEventListener('submit', event => event.preventDefault());

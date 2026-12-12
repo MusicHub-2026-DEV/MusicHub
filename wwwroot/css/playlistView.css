@@ -369,6 +369,17 @@ body {
     display: none;
 }
 
+/* sem mouse não existe hover: o ▶ fica sempre visível no lugar do número (igual ao albumView.css) */
+@media (hover: none) {
+    .tabela-musicas tbody .numero {
+        display: none;
+    }
+
+    .tabela-musicas tbody .faixa-play {
+        display: block;
+    }
+}
+
 .tabela-musicas tbody tr:hover .faixa-play,
 .tabela-musicas tbody tr:has(.faixa-play.tocando) .faixa-play {
     display: block;

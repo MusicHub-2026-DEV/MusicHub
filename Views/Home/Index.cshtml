@@ -39,11 +39,22 @@
             {
                 var track = Model.Hits[i];
                 var album = track.IdAlbumNavigation;
-                <a asp-controller="Artista" asp-action="Index" asp-route-id="@album.PrimeiroArtista?.IdArtista" class="hit">
-                    <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="Capa de @track.Nome">
-                    <strong>@track.Nome</strong>
-                    <span>@album.NomesArtistas</span>
-                </a>
+                @* o card leva ao álbum da música; o ▶ (aparece no hover) toca a música sem sair da Home *@
+                <div class="hit">
+                    <a asp-controller="Album" asp-action="Index" asp-route-id="@track.IdAlbum" class="hit-link">
+                        <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="Capa de @track.Nome">
+                        <strong>@track.Nome</strong>
+                        <span>@album.NomesArtistas</span>
+                    </a>
+                    <button type="button" class="hit-play" aria-label="Tocar @track.Nome"
+                        data-tocar="@(track.SpotifyId != null ? "spotify:track:" + track.SpotifyId : null)" data-audio="@track.CaminhoAudio"
+                        data-nome="@track.Nome" data-artista="@album.NomesArtistas" data-capa="@(album.CaminhoCapa ?? fallbackImage)"
+                        data-id-musica="@track.IdMusica"
+                        data-url-album="@Url.Action("Index", "Album", new { id = track.IdAlbum })"
+                        data-url-artista="@(album.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = album.PrimeiroArtista.IdArtista }) : null)">
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                </div>
             }
         </div>
     </div>
@@ -107,16 +118,15 @@
                         @* no hover o número dá lugar ao botão de play (como nas tabelas de faixas) *@
                         <span class="top-posicao">
                             <span class="top-numero">@(i + 1)</span>
-                            @if (track.SpotifyId != null)
-                            {
-                                <button type="button" class="top-play" data-tocar="spotify:track:@track.SpotifyId" data-nome="@track.Nome" aria-label="Tocar @track.Nome"
-                                    data-artista="@track.IdAlbumNavigation.NomesArtistas" data-capa="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)"
-                                    data-id-musica="@track.IdMusica"
-                                    data-url-album="@Url.Action("Index", "Album", new { id = track.IdAlbum })"
-                                    data-url-artista="@(track.IdAlbumNavigation.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = track.IdAlbumNavigation.PrimeiroArtista.IdArtista }) : null)">
-                                    <i class="fa-solid fa-play"></i>
-                                </button>
-                            }
+                            @* Spotify ou MP3, igual à busca *@
+                            <button type="button" class="top-play" aria-label="Tocar @track.Nome"
+                                data-tocar="@(track.SpotifyId != null ? "spotify:track:" + track.SpotifyId : null)" data-audio="@track.CaminhoAudio" data-nome="@track.Nome"
+                                data-artista="@track.IdAlbumNavigation.NomesArtistas" data-capa="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)"
+                                data-id-musica="@track.IdMusica"
+                                data-url-album="@Url.Action("Index", "Album", new { id = track.IdAlbum })"
+                                data-url-artista="@(track.IdAlbumNavigation.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = track.IdAlbumNavigation.PrimeiroArtista.IdArtista }) : null)">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
                         </span>
                         <img src="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
                         <div class="top-textos">

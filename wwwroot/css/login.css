@@ -58,7 +58,9 @@
     display: grid;
     width: 75%;
     min-width: 1000px;
-    height: 80vh;
+    /* min-height e não height: com zoom (ou tela baixa) o card cresce junto com o formulário e a página rola,
+       em vez de o overflow: hidden cortar o botão de enviar */
+    min-height: 80vh;
     border: 1px solid var(--borda);
     border-radius: 16px;
     backdrop-filter: blur(40px);
@@ -116,6 +118,59 @@
 .campo input:focus {
     outline: none;
     border-color: var(--roxo-primario);
+}
+
+/* Inválido (copiado do admin-form.css): pelo navegador (:user-invalid) ou pela validação do ASP.NET,
+   que coloca a classe input-validation-error no campo (no servidor e no jquery.validate) */
+.campo input:user-invalid,
+.campo input.input-validation-error {
+    border-color: #F87171;
+}
+
+.campo input:user-invalid:focus,
+.campo input.input-validation-error:focus {
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+}
+
+.form-erro {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.8em;
+    color: #F87171;
+}
+
+.form-erro:empty,
+.form-erro.validation-summary-valid {
+    display: none;
+}
+
+/* resumo de erros do login (ex.: "E-mail ou senha inválidos") fica acima dos campos */
+div.form-erro {
+    margin: 0 0 16px;
+}
+
+/* senha + olhinho: o botão fica por cima do canto direito do campo */
+.campo-senha {
+    position: relative;
+}
+
+.campo-senha input {
+    padding-right: 48px;
+}
+
+.ver-senha {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 48px;
+    height: 100%;
+    color: var(--texto-fraco);
+    transition: color 0.2s;
+}
+
+.ver-senha:hover,
+.ver-senha:focus-visible {
+    color: var(--texto);
 }
 
 /* foto do cadastro: o botão padrão do navegador ficava desalinhado e claro demais no tema escuro */

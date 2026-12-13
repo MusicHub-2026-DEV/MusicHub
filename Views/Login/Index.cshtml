@@ -19,6 +19,8 @@
     <title>MusicHub - Login</title>
 
     <link rel="shortcut icon" href="~/images/logo.png" type="image/png">
+    @* mesmos ícones do _Layout (o olhinho da senha) *@
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
@@ -89,7 +91,11 @@
 
                             <div class="campo">
                                 <label asp-for="Login.Senha">Senha</label>
-                                <input asp-for="Login.Senha" type="password" placeholder="••••••••">
+                                @* o olhinho (login.js) alterna entre esconder e mostrar a senha *@
+                                <div class="campo-senha">
+                                    <input asp-for="Login.Senha" type="password" placeholder="••••••••">
+                                    <button type="button" class="ver-senha" aria-label="Mostrar senha" title="Mostrar senha"><i class="fa-solid fa-eye"></i></button>
+                                </div>
                                 <span asp-validation-for="Login.Senha" class="form-erro"></span>
                             </div>
 
@@ -125,13 +131,19 @@
                             <div class="campo-senhas">
                                 <div class="campo">
                                     <label asp-for="Cadastro.Senha">Senha</label>
-                                    <input asp-for="Cadastro.Senha" type="password" placeholder="••••••••">
+                                    <div class="campo-senha">
+                                        <input asp-for="Cadastro.Senha" type="password" placeholder="••••••••">
+                                        <button type="button" class="ver-senha" aria-label="Mostrar senha" title="Mostrar senha"><i class="fa-solid fa-eye"></i></button>
+                                    </div>
                                     <span asp-validation-for="Cadastro.Senha" class="form-erro"></span>
                                 </div>
 
                                 <div class="campo">
                                     <label asp-for="Cadastro.ConfirmarSenha">Confirmar senha</label>
-                                    <input asp-for="Cadastro.ConfirmarSenha" type="password" placeholder="••••••••">
+                                    <div class="campo-senha">
+                                        <input asp-for="Cadastro.ConfirmarSenha" type="password" placeholder="••••••••">
+                                        <button type="button" class="ver-senha" aria-label="Mostrar senha" title="Mostrar senha"><i class="fa-solid fa-eye"></i></button>
+                                    </div>
                                     <span asp-validation-for="Cadastro.ConfirmarSenha" class="form-erro"></span>
                                 </div>
                             </div>
@@ -148,6 +160,10 @@
 
     </main>
 
+    @* validação no navegador com as mensagens em português dos ViewModels ([Required], [EmailAddress]...):
+       formulário vazio não chega a recarregar a página. jQuery e o validate já vêm no projeto (wwwroot/lib) *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
     <script src="~/js/login.js" asp-append-version="true"></script>
 </body>
 

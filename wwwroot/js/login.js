@@ -64,3 +64,18 @@ document.querySelectorAll("[data-troca]").forEach(botao => {
     })
 
 })
+
+// Olhinho da senha: alterna o campo entre password (escondida) e text (visível) e troca o ícone
+function alternarSenha(botao) {
+    const campo = botao.previousElementSibling
+    const mostrar = campo.type === "password"
+
+    campo.type = mostrar ? "text" : "password"
+    botao.querySelector("i").className = mostrar ? "fa-solid fa-eye-slash" : "fa-solid fa-eye"
+    botao.title = mostrar ? "Esconder senha" : "Mostrar senha"
+    botao.setAttribute("aria-label", botao.title)
+}
+
+document.querySelectorAll(".ver-senha").forEach(botao => {
+    botao.addEventListener("click", () => alternarSenha(botao))
+})

@@ -34,11 +34,12 @@ public class PlaylistController : Controller
     // o id do usuário logado foi guardado no login (ClaimTypes.NameIdentifier, na LoginController)
     private int IdUsuarioLogado => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    // GET /Playlist → as playlists do usuário logado
+    // GET /Playlist → as playlists do usuário logado ("Músicas Curtidas" sempre primeiro, depois as mais novas)
+    // e, abaixo delas, os álbuns que ele salvou pelo botão "Salvar" da tela do álbum
     public async Task<IActionResult> Index()
     {
         // quem criou a conta antes das "Músicas Curtidas" existirem ganha a playlist aqui
-        await _curtidas.ObterPlaylistAsync(IdUsuarioLogado);
+        var curtidas = await _curtidas.ObterPlaylistAsync(IdUsuarioLogado);
 
         var playlists = await _context.Playlist
             .AsNoTracking()
@@ -48,8 +49,12 @@ public class PlaylistController : Controller
             .ThenInclude(m => m.IdAlbumNavigation)
             .ThenInclude(a => a.IdArtista)
             .Where(p => p.IdUsuario == IdUsuarioLogado && !p.Excluido)
-            .OrderByDescending(p => p.DataCriacao)
+            .OrderByDescending(p => p.IdPlaylist == curtidas.IdPlaylist)
+            .ThenByDescending(p => p.DataCriacao)
             .ToListAsync();
+
+        ViewData["IdCurtidas"] = curtidas.IdPlaylist;
+        ViewData["AlbunsSalvos"] = await _catalogo.AlbunsSalvosAsync(IdUsuarioLogado);
 
         return View(playlists);
     }

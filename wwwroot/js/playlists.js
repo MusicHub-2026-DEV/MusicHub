@@ -8,12 +8,17 @@ const vazio = document.querySelector('.vazio');
 
 let filtroAtual = 'todas';
 
+// minúsculo e sem acento ("Músicas" → "musicas"): a busca acha o nome digitado com ou sem acento
+function normalizar(texto) {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
 function filtrar() {
-    const termo = campoBusca.value.trim().toLowerCase();
+    const termo = normalizar(campoBusca.value.trim());
     let visiveis = 0;
 
     cards.forEach(card => {
-        const nome = card.querySelector('h3').textContent.toLowerCase();
+        const nome = normalizar(card.querySelector('h3').textContent);
         const publica = card.dataset.publico === 'sim';
 
         let mostrar = nome.includes(termo);
@@ -51,6 +56,8 @@ botoesOrdem.forEach(botao => {
         const ordem = botao.dataset.ordem;
 
         const lista = [...cards].sort((a, b) => {
+            // "Músicas Curtidas" (data-fixa) fica sempre em primeiro, em qualquer ordem
+            if (a.dataset.fixa !== b.dataset.fixa) return a.dataset.fixa ? -1 : 1;
             if (ordem === 'nome') return a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent, 'pt-BR');
             if (ordem === 'musicas') return b.dataset.musicas - a.dataset.musicas;
             return b.dataset.criacao.localeCompare(a.dataset.criacao); // mais recentes

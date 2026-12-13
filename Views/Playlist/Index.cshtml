@@ -9,6 +9,10 @@
     var totalSegundos = Model.Sum(p => p.PlaylistMusica.Sum(pm => pm.IdMusicaNavigation.Duracao));
     var maisRecente = Model.MaxBy(p => p.DataCriacao);
 
+    // vêm do PlaylistController.Index: a playlist "Músicas Curtidas" (fica fixa no topo) e os álbuns salvos
+    var idCurtidas = (int)ViewData["IdCurtidas"]!;
+    var albunsSalvos = (List<Album>)ViewData["AlbunsSalvos"]!;
+
     // transforma segundos em "1 h 58 min" ou "31 min"
     string FormatarTempo(int segundos)
     {
@@ -46,10 +50,10 @@
             </a>
         </div>
 
-        @* a playlist criada por último *@
+        @* a playlist criada por último. O card inteiro é o link; o "Ouvir agora" é só visual (link dentro de link não pode) *@
         @if (maisRecente != null)
         {
-            <article class="destaque">
+            <a asp-controller="Playlist" asp-action="Detalhes" asp-route-id="@maisRecente.IdPlaylist" class="destaque">
                 @if (maisRecente.CaminhoFoto != null)
                 {
                     <img src="@maisRecente.CaminhoFoto" alt="">
@@ -62,11 +66,11 @@
                     <small>Criada recentemente</small>
                     <h2>@maisRecente.Nome</h2>
                     <p>@ResumoPlaylist(maisRecente)</p>
-                    <a asp-controller="Playlist" asp-action="Detalhes" asp-route-id="@maisRecente.IdPlaylist" class="btn btn-primario">
+                    <span class="btn btn-primario">
                         <i class="fa-solid fa-play"></i> Ouvir agora
-                    </a>
+                    </span>
                 </div>
-            </article>
+            </a>
         }
     </div>
 </section>
@@ -126,9 +130,9 @@
 
             @foreach (var playlist in Model)
             {
-                @* os data-* são usados pelo playlists.js para filtrar e ordenar sem recarregar a página *@
-                <article class="playlist" data-publico="@(playlist.Publico ? "sim" : "nao")"
-                    data-criacao="@playlist.DataCriacao.ToString("yyyy-MM-dd")" data-musicas="@playlist.PlaylistMusica.Count">
+                @* os data-* são usados pelo playlists.js para filtrar e ordenar sem recarregar a página (data-fixa: "Músicas Curtidas" nunca sai do topo) *@
+                <article class="playlist" data-publico="@(playlist.Publico ? "sim" : "nao")" data-fixa="@(playlist.IdPlaylist == idCurtidas ? "sim" : null)"
+                    data-criacao="@playlist.DataCriacao.ToString("yyyy-MM-dd HH:mm:ss")" data-musicas="@playlist.PlaylistMusica.Count">
                     <div class="playlist-capa">
                         @if (playlist.CaminhoFoto != null)
                         {
@@ -191,6 +195,31 @@
             {
                 <h3>Nenhuma playlist encontrada</h3>
                 <p>Tente outro nome ou troque o filtro.</p>
+            }
+        </div>
+    </section>
+
+    @* álbuns salvos pelo botão "Salvar" da tela do álbum (FavoritoAlbum); mesmos cards da lista de Álbuns *@
+    <section class="secao secao-albuns revelar">
+        <div class="barra-ferramentas">
+            <h2>Álbuns salvos <span class="contador">(@albunsSalvos.Count)</span></h2>
+        </div>
+
+        @if (albunsSalvos.Count == 0)
+        {
+            <p class="albuns-vazio">Você ainda não salvou nenhum álbum</p>
+        }
+
+        <div class="cards-grid">
+            @foreach (var album in albunsSalvos)
+            {
+                <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">
+                    <img src="@(album.CaminhoCapa ?? "/images/user.svg")" alt="Capa de @album.Nome">
+                    <div class="textos">
+                        <h3>@album.Nome</h3>
+                        <p>@album.NomesArtistas · @(album.DataLancamento?.Year.ToString() ?? album.Tipo)</p>
+                    </div>
+                </a>
             }
         </div>
     </section>

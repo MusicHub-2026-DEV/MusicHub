@@ -1,9 +1,11 @@
 /* ================= LISTAS DE ARTISTAS E ÁLBUNS ================= */
 
-/* botões de gênero: cada um é um link com ?genero=id, e o controller filtra pelo banco */
+/* botões de gênero: cada um é um link com ?genero=id, e o controller filtra pelo banco.
+   Centralizados como o título; no celular as linhas que quebram também ficam no meio */
 .generos {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 8px;
     margin-bottom: 32px;
 }

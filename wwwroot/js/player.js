@@ -14,7 +14,7 @@
 
    OPCIONAIS no botão: data-id-musica (id no banco, habilita o "+" de curtir), data-url-album e data-url-artista
    (links na tela de reprodução). Num elemento com data-fila: data-playlist-nome / data-playlist-url / data-playlist-propria
-   fazem a tela mostrar "tocando de sua playlist: nome".
+   fazem a tela mostrar "Tocando de sua playlist: nome".
 
    LINHAS DE MÚSICA (filhas diretas de um data-fila): um clique destaca, duplo clique ou o ▶ da linha toca.
 
@@ -452,12 +452,12 @@
         escreverLink(ui.telaTitulo, f.nome, f.urlAlbum);
         escreverLink(ui.telaArtista, f.artista, f.urlArtista);
 
-        // "tocando de sua playlist: nome" só aparece quando a fila veio de uma playlist
+        // "Tocando de sua playlist: nome" só aparece quando a fila veio de uma playlist
         const contexto = estado.contexto;
         ui.telaContexto.hidden = !contexto;
         ui.telaContexto.textContent = "";
         if (contexto) {
-            ui.telaContexto.append(contexto.propria ? "tocando de sua playlist: " : "tocando da playlist: ");
+            ui.telaContexto.append(contexto.propria ? "Tocando de sua playlist: " : "Tocando da playlist: ");
             const nome = document.createElement(contexto.url ? "a" : "strong");
             nome.textContent = contexto.nome;
             if (contexto.url) nome.href = contexto.url;

@@ -443,6 +443,16 @@ body.com-player .toast {
     font-size: 13px;
     color: var(--texto-suave);
     transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.2s;
+
+    /* mesmo truque do .player-play: círculo e ícone viram uma camada só e escalam juntos,
+       sem o ícone (letra da fonte) "pular" de pixel em pixel atrás do círculo */
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.player-curtir i {
+    display: block;
+    line-height: 1;
 }
 
 .player-curtir[hidden] {
@@ -515,19 +525,10 @@ body.com-player .toast {
     font-weight: 600;
 }
 
+/* sem underline aqui: o nome na barra só abre a tela de reprodução; os links (com underline) ficam lá */
 .player-textos span {
     font-size: 12px;
     color: var(--texto-suave);
-}
-
-.player-textos strong:hover {
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-.player-textos span:hover {
-    text-decoration: underline;
-    cursor: pointer;
 }
 
 .player-centro {
@@ -792,12 +793,11 @@ body.reproducao-aberta {
     padding-top: 10px;
 }
 
-/* "tocando de sua playlist: nome" fica acima da capa */
+/* "Tocando de sua playlist: nome" fica acima da capa. Nome comprido quebra a linha em vez de cortar */
 .reproducao-contexto {
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    text-align: center;
+    overflow-wrap: anywhere;
 
     font-size: 14px;
     line-height: 20px;
@@ -842,9 +842,9 @@ body.reproducao-aberta {
     box-shadow: 0 2vmin 5vmin rgba(0, 0, 0, 0.6);
 }
 
-/* com a linha da playlist acima (20px + 24px de espaço) a capa encolhe para tudo continuar cabendo */
+/* com a linha da playlist acima (até 2 linhas de 20px + 24px de espaço) a capa encolhe para tudo continuar cabendo */
 .reproducao-conteudo:has(.reproducao-contexto:not([hidden])) .reproducao-capa {
-    width: min(100cqw, calc(100cqh - 90px - 44px), 520px);
+    width: min(100cqw, calc(100cqh - 90px - 64px), 520px);
 }
 
 .reproducao-textos {
@@ -975,96 +975,38 @@ body.layout-site {
     border-top: 1px solid var(--borda);
 }
 
-.rodape-topo {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 32px;
-    padding-top: 48px;
-    padding-bottom: 48px;
+/* uma linha só (~80px): logo + frase à esquerda, copyright à direita */
+.rodape-conteudo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 24px;
+    padding-top: 20px;
+    padding-bottom: 20px;
 }
 
 .rodape-marca {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 12px;
 }
 
 .rodape-marca img {
-    width: 56px;
+    width: 40px;
 }
 
-.rodape-marca p {
-    color: var(--texto-fraco);
-}
-
-.rodape-coluna {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.rodape-coluna h6 {
-    text-transform: uppercase;
-    font-size: 14px;
-    margin-bottom: 4px;
-}
-
-.rodape a {
+.rodape-marca p,
+.rodape-copy {
     font-size: 14px;
     color: var(--texto-fraco);
-    transition: color 0.2s;
 }
 
-.rodape a:hover {
-    color: var(--roxo-hover);
-}
-
-.rodape-base {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding-top: 20px;
-    padding-bottom: 20px;
-    border-top: 1px solid var(--borda);
-
-    font-size: 13px;
-    color: var(--texto-fraco);
-}
-
-.rodape-base nav {
-    display: flex;
-    gap: 24px;
-}
-
-.rodape-base a {
-    font-size: 13px;
-}
-
-@media (max-width: 800px) {
-    .rodape-topo {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .rodape-marca {
-        grid-column: 1 / -1;
-    }
-
-    .rodape-base {
-        flex-direction: column;
-        text-align: center;
-    }
-}
-
+/* no celular o copyright desce para baixo da marca, centralizado (~100px) */
 @media (max-width: 500px) {
-    .rodape-topo {
-        grid-template-columns: 1fr;
-    }
-
-    .rodape-base nav {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px 20px;
+    .rodape-conteudo {
+        flex-direction: column;
+        padding-top: 16px;
+        padding-bottom: 16px;
     }
 }
 

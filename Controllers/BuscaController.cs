@@ -37,7 +37,16 @@ public class BuscaController : Controller
         if (String.IsNullOrWhiteSpace(q))
             return View(new List<Musica>());
 
-        var musicas = await _catalogo.BuscarMusicasAsync(q.Trim(), quantidade);
+        q = q.Trim();
+
+        // Artistas e Álbuns (até 6 de cada, só do banco). No modo "adicionar à playlist" só as músicas interessam
+        if (ViewData["Playlist"] == null)
+        {
+            ViewData["Artistas"] = await _catalogo.BuscarArtistasAsync(q, 6);
+            ViewData["Albuns"] = await _catalogo.BuscarAlbunsAsync(q, 6);
+        }
+
+        var musicas = await _catalogo.BuscarMusicasAsync(q, quantidade);
         return View(musicas);
     }
 }

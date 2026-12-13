@@ -120,7 +120,9 @@ body {
     border-radius: 999px;
 }
 
+/* o card inteiro é um link para a playlist */
 .destaque {
+    display: block;
     position: relative;
     width: 400px;
     aspect-ratio: 1;
@@ -132,9 +134,16 @@ body {
     transition: border-color 0.4s, scale 0.4s;
 }
 
-.destaque:hover {
+.destaque:hover,
+.destaque:focus-visible {
     scale: 1.05;
     border-color: var(--roxo-primario);
+    outline: none;
+}
+
+/* no hover do card, o "Ouvir agora" acende como se fosse ele o botão */
+.destaque:hover .btn-primario {
+    background-color: var(--roxo-hover);
 }
 
 .destaque > img,
@@ -206,7 +215,8 @@ body {
     font-size: 28px;
 }
 
-#contador {
+#contador,
+.contador {
     font-size: 16px;
     font-weight: 500;
     color: var(--texto-fraco);
@@ -597,6 +607,18 @@ body {
 .vazio h3 {
     font-size: 20px;
     color: var(--texto);
+}
+
+/* ================= ÁLBUNS SALVOS ================= */
+/* fica colada nas playlists: sem o espaço de cima de uma .secao nova */
+.secao-albuns {
+    padding-top: 0;
+}
+
+.albuns-vazio {
+    padding: 24px 0;
+    text-align: center;
+    color: var(--texto-fraco);
 }
 
 /* ================= RESPONSIVO ================= */

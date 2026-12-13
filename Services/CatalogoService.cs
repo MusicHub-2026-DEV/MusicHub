@@ -14,6 +14,9 @@ namespace MusicHub.Services;
 // Para usar numa controller: coloque CatalogoService no construtor, igual se faz com o AppDbContext.
 public class CatalogoService
 {
+    // collation do SQL Server que ignora maiúsculas e acentos: "musica" acha "Música"
+    private const string SemAcento = "Latin1_General_CI_AI";
+
     private readonly AppDbContext _context;
 
     public CatalogoService(AppDbContext context)
@@ -105,15 +108,44 @@ public class CatalogoService
     // Busca pelo nome da música, do álbum ou do artista, sem diferenciar acentos. quantidade: 10, 20, 30... (botão "Mostrar mais")
     public async Task<List<Musica>> BuscarMusicasAsync(string busca, int quantidade = 10)
     {
-        const string semAcento = "Latin1_General_CI_AI";
-
         return await Musicas()
-            .Where(m => EF.Functions.Collate(m.Nome, semAcento).Contains(busca)
-                || EF.Functions.Collate(m.IdAlbumNavigation.Nome, semAcento).Contains(busca)
-                || m.IdAlbumNavigation.IdArtista.Any(a => !a.Excluido && EF.Functions.Collate(a.Nome, semAcento).Contains(busca)))
+            .Where(m => EF.Functions.Collate(m.Nome, SemAcento).Contains(busca)
+                || EF.Functions.Collate(m.IdAlbumNavigation.Nome, SemAcento).Contains(busca)
+                || m.IdAlbumNavigation.IdArtista.Any(a => !a.Excluido && EF.Functions.Collate(a.Nome, SemAcento).Contains(busca)))
             .OrderByDescending(m => m.IdUsuario.Count)
             .ThenBy(m => m.Nome)
             .Take(quantidade)
+            .ToListAsync();
+    }
+
+    // Busca global: artistas e álbuns pelo nome, sem diferenciar acentos (mesma regra da busca de músicas)
+    public async Task<List<Artista>> BuscarArtistasAsync(string busca, int quantidade)
+    {
+        return await _context.Artista
+            .AsNoTracking()
+            .Where(a => !a.Excluido && EF.Functions.Collate(a.Nome, SemAcento).Contains(busca))
+            .OrderByDescending(a => a.IdUsuario.Count)
+            .ThenBy(a => a.Nome)
+            .Take(quantidade)
+            .ToListAsync();
+    }
+
+    public async Task<List<Album>> BuscarAlbunsAsync(string busca, int quantidade)
+    {
+        return await Albuns()
+            .Where(a => EF.Functions.Collate(a.Nome, SemAcento).Contains(busca))
+            .OrderByDescending(a => a.IdUsuario.Count)
+            .ThenBy(a => a.Nome)
+            .Take(quantidade)
+            .ToListAsync();
+    }
+
+    // Minhas playlists: os álbuns que o usuário salvou (tabela FavoritoAlbum, gravada pelo botão "Salvar" do álbum)
+    public async Task<List<Album>> AlbunsSalvosAsync(int idUsuario)
+    {
+        return await Albuns()
+            .Where(a => a.IdUsuario.Any(u => u.IdUsuario == idUsuario))
+            .OrderBy(a => a.Nome)
             .ToListAsync();
     }
 

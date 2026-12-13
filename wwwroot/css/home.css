@@ -682,6 +682,21 @@ button.vibe {
     color: var(--roxo-hover);
 }
 
+/* busca global: grupos Artistas, Álbuns e Músicas, um embaixo do outro */
+.busca-grupo + .busca-grupo {
+    margin-top: 48px;
+}
+
+.busca-grupo > h3 {
+    font-size: 22px;
+    margin-bottom: 16px;
+}
+
+.busca-vazia {
+    text-align: center;
+    color: var(--texto-fraco);
+}
+
 .top-adicionar {
     background: none;
     border: none;

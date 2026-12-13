@@ -7,6 +7,10 @@
     // preenchida quando a busca foi aberta pelo "Adicionar músicas" de uma playlist (BuscaController)
     var playlist = ViewData["Playlist"] as Playlist;
 
+    // até 6 de cada (BuscaController); ficam vazias no modo "adicionar à playlist"
+    var artistas = ViewData["Artistas"] as List<Artista> ?? new List<Artista>();
+    var albuns = ViewData["Albuns"] as List<Album> ?? new List<Album>();
+
     const string fallbackImage = "/images/user.svg";
 }
 
@@ -40,65 +44,115 @@
         <section class="secao">
             <h2 class="titulo-secao">Resultados para "@busca"</h2>
 
-            @if (Model.Count == 0)
+            @* três grupos: Artistas, Álbuns e Músicas. Grupo sem resultado não aparece *@
+            @if (artistas.Count == 0 && albuns.Count == 0 && Model.Count == 0)
             {
-                <p>Nenhuma música encontrada.</p>
+                <p class="busca-vazia">Nada encontrado. Tente outro nome.</p>
             }
 
-            @* mesma lista do Top 10 da Home (classes do home.css), só que numa coluna só; um clique na linha só destaca, o duplo clique (ou o ▶) toca a música *@
-            @* data-fila: os resultados viram a fila do player (próxima, anterior, aleatório) *@
-            <ol class="top10 lista-busca" id="resultadosBusca" data-fila>
-                @for (var i = 0; i < Model.Count; i++)
-                {
-                    var musica = Model[i];
-
-                    @* o id serve pro "Mostrar mais" voltar a página direto na primeira música nova *@
-                    <li class="top-item" id="musica-@i">
-                        @* no hover o número dá lugar ao botão de play (como nas tabelas de faixas) *@
-                        <span class="top-posicao">
-                            <span class="top-numero">@(i + 1)</span>
-                            <button type="button" class="top-play" aria-label="Tocar @musica.Nome"
-                                data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio" data-nome="@musica.Nome"
-                                data-artista="@musica.IdAlbumNavigation.NomesArtistas" data-capa="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)"
-                                data-id-musica="@musica.IdMusica"
-                                data-url-album="@Url.Action("Index", "Album", new { id = musica.IdAlbum })"
-                                data-url-artista="@(musica.IdAlbumNavigation.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = musica.IdAlbumNavigation.PrimeiroArtista.IdArtista }) : null)">
-                                <i class="fa-solid fa-play"></i>
-                            </button>
-                        </span>
-                        <img src="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
-                        <div class="top-textos">
-                            <strong>@musica.Nome</strong>
-                            <span>@musica.IdAlbumNavigation.NomesArtistas</span>
-                        </div>
-                        <span class="top-duracao">@TimeSpan.FromSeconds(musica.Duracao).ToString(@"m\:ss")</span>
-
-                        @if (playlist != null && playlist.PlaylistMusica.Any(pm => pm.IdMusica == musica.IdMusica))
-                        {
-                            <span class="top-adicionada" title="Já está na playlist"><i class="fa-solid fa-check"></i></span>
-                        }
-                        else if (playlist != null)
-                        {
-                            <form asp-controller="Playlist" asp-action="AdicionarMusica" method="post">
-                                <input type="hidden" name="idPlaylist" value="@playlist.IdPlaylist">
-                                <input type="hidden" name="idMusica" value="@musica.IdMusica">
-                                <input type="hidden" name="q" value="@busca">
-                                <input type="hidden" name="quantidade" value="@quantidade">
-                                <button type="submit" class="top-adicionar" aria-label="Adicionar @musica.Nome à playlist" title="Adicionar à playlist">
-                                    <i class="fa-solid fa-plus"></i>
-                                </button>
-                            </form>
-                        }
-                    </li>
-                }
-            </ol>
-
-            @* veio a quantidade cheia: provavelmente tem mais. O link pede 10 a mais e pula pra primeira nova (#musica-10, #musica-20...) *@
-            @if (Model.Count >= quantidade && quantidade < 100)
+            @if (artistas.Count > 0)
             {
-                <div class="mostrar-mais">
-                    <a asp-action="Index" asp-route-q="@busca" asp-route-quantidade="@(quantidade + 10)" asp-route-playlist="@playlist?.IdPlaylist" asp-fragment="musica-@quantidade"
-                        class="btn btn-secundario">Mostrar mais</a>
+                <div class="busca-grupo">
+                    <h3>Artistas</h3>
+                    <div class="cards-grid">
+                        @foreach (var artista in artistas)
+                        {
+                            <a asp-controller="Artista" asp-action="Index" asp-route-id="@artista.IdArtista" class="card-simples">
+                                <img src="@(artista.CaminhoFoto ?? fallbackImage)" alt="Foto de @artista.Nome">
+                                <div class="textos">
+                                    <h3>@artista.Nome</h3>
+                                    <p>Artista</p>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (albuns.Count > 0)
+            {
+                <div class="busca-grupo">
+                    <h3>Álbuns</h3>
+                    <div class="cards-grid">
+                        @foreach (var album in albuns)
+                        {
+                            <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">
+                                <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="Capa de @album.Nome">
+                                <div class="textos">
+                                    <h3>@album.Nome</h3>
+                                    <p>@album.NomesArtistas · @(album.DataLancamento?.Year.ToString() ?? album.Tipo)</p>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.Count > 0)
+            {
+                <div class="busca-grupo">
+                    @* no modo "adicionar à playlist" só tem este grupo, então o título não precisa aparecer *@
+                    @if (playlist == null)
+                    {
+                        <h3>Músicas</h3>
+                    }
+
+                    @* mesma lista do Top 10 da Home (classes do home.css), só que numa coluna só; um clique na linha só destaca, o duplo clique (ou o ▶) toca a música *@
+                    @* data-fila: os resultados viram a fila do player (próxima, anterior, aleatório) *@
+                    <ol class="top10 lista-busca" id="resultadosBusca" data-fila>
+                        @for (var i = 0; i < Model.Count; i++)
+                        {
+                            var musica = Model[i];
+
+                            @* o id serve pro "Mostrar mais" voltar a página direto na primeira música nova *@
+                            <li class="top-item" id="musica-@i">
+                                @* no hover o número dá lugar ao botão de play (como nas tabelas de faixas) *@
+                                <span class="top-posicao">
+                                    <span class="top-numero">@(i + 1)</span>
+                                    <button type="button" class="top-play" aria-label="Tocar @musica.Nome"
+                                        data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio" data-nome="@musica.Nome"
+                                        data-artista="@musica.IdAlbumNavigation.NomesArtistas" data-capa="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)"
+                                        data-id-musica="@musica.IdMusica"
+                                        data-url-album="@Url.Action("Index", "Album", new { id = musica.IdAlbum })"
+                                        data-url-artista="@(musica.IdAlbumNavigation.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = musica.IdAlbumNavigation.PrimeiroArtista.IdArtista }) : null)">
+                                        <i class="fa-solid fa-play"></i>
+                                    </button>
+                                </span>
+                                <img src="@(musica.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
+                                <div class="top-textos">
+                                    <strong>@musica.Nome</strong>
+                                    <span>@musica.IdAlbumNavigation.NomesArtistas</span>
+                                </div>
+                                <span class="top-duracao">@TimeSpan.FromSeconds(musica.Duracao).ToString(@"m\:ss")</span>
+
+                                @if (playlist != null && playlist.PlaylistMusica.Any(pm => pm.IdMusica == musica.IdMusica))
+                                {
+                                    <span class="top-adicionada" title="Já está na playlist"><i class="fa-solid fa-check"></i></span>
+                                }
+                                else if (playlist != null)
+                                {
+                                    <form asp-controller="Playlist" asp-action="AdicionarMusica" method="post">
+                                        <input type="hidden" name="idPlaylist" value="@playlist.IdPlaylist">
+                                        <input type="hidden" name="idMusica" value="@musica.IdMusica">
+                                        <input type="hidden" name="q" value="@busca">
+                                        <input type="hidden" name="quantidade" value="@quantidade">
+                                        <button type="submit" class="top-adicionar" aria-label="Adicionar @musica.Nome à playlist" title="Adicionar à playlist">
+                                            <i class="fa-solid fa-plus"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </li>
+                        }
+                    </ol>
+
+                    @* veio a quantidade cheia: provavelmente tem mais. O link pede 10 a mais e pula pra primeira nova (#musica-10, #musica-20...) *@
+                    @if (Model.Count >= quantidade && quantidade < 100)
+                    {
+                        <div class="mostrar-mais">
+                            <a asp-action="Index" asp-route-q="@busca" asp-route-quantidade="@(quantidade + 10)" asp-route-playlist="@playlist?.IdPlaylist" asp-fragment="musica-@quantidade"
+                                class="btn btn-secundario">Mostrar mais</a>
+                        </div>
+                    }
                 </div>
             }
         </section>

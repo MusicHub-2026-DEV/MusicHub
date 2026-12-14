@@ -1,0 +1,1111 @@
+.cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 80px;
+    padding: 15px 24px;
+
+    background-color: var(--superficie);
+    border-bottom: 1px solid var(--borda);
+}
+
+.cabecalho span {
+    height: 50%;
+    width: 2px;
+    background-color: var(--texto-fraco);
+}
+
+.logo {
+    width: 48px;
+}
+
+.cabecalho a {
+    flex-shrink: 0;
+}
+
+.menu {
+    display: flex;
+    gap: 35px;
+}
+
+.menu a {
+    color: var(--texto-suave);
+    font-weight: 500;
+    font-size: 20px;
+
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: transparent;
+
+    transition:
+        text-decoration-color 200ms;
+}
+
+.menu a:hover {
+    text-decoration-color: currentColor;
+}
+
+.menu a.ativo {
+    color: var(--roxo-hover);
+    text-decoration-color: currentColor;
+
+    text-underline-offset: 8px;
+}
+
+.busca {
+
+    margin-left: auto;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    max-width: 540px;
+    height: 44px;
+    padding: 0 16px;
+
+    background-color: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+}
+
+.busca:focus-within {
+    border-color: var(--roxo-primario);
+}
+
+.busca input:focus-visible {
+    outline: none;
+}
+
+.busca svg {
+    width: 18px;
+    color: var(--texto-fraco);
+    flex-shrink: 0;
+}
+
+.busca input {
+    width: 100%;
+    color: var(--texto);
+    font-size: 14px;
+}
+
+.btn-entrar {
+    padding: 12px 24px;
+    background-color: var(--roxo-primario);
+    color: #FFF;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 999px;
+    transition: background-color 150ms;
+}
+
+.btn-entrar:hover {
+    background-color: var(--roxo-hover);
+}
+
+.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    transition: background-color 150ms;
+    padding: 10px 25px;
+}
+
+.btn-primario {
+    background-color: var(--roxo-primario);
+    color: #FFF;
+
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.btn-primario:hover {
+    background-color: var(--roxo-hover);
+    transform: translateY(-3px);
+}
+
+.btn-secundario {
+    background-color: var(--superficie-clara);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.btn-secundario:hover {
+    background-color: #333;
+    transform: translateY(-3px);
+}
+
+@media (max-width: 1024px) {
+    .menu {
+        gap: 20px;
+    }
+
+    .menu a {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 800px) {
+    .cabecalho .busca {
+        display: none;
+    }
+
+    .cabecalho span {
+        display: none;
+    }
+
+    .cabecalho .btn-entrar {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 500px) {
+    .cabecalho {
+        flex-wrap: wrap;
+        height: auto;
+        row-gap: 12px;
+        padding: 12px 16px;
+    }
+
+    .menu {
+        order: 1;
+        width: 100%;
+        justify-content: space-around;
+    }
+
+    .menu a {
+        font-size: 15px;
+    }
+}
+
+.menu-lateral {
+
+    background-color: var(--superficie-clara);
+    height: 100vh;
+
+    border-radius: 0 30px 30px 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 30px 50px;
+
+    justify-content: space-between;
+    font-size: 1.2em;
+
+}
+
+.logo-menu-lateral {
+    margin-top: 10%;
+    margin-bottom: 30%;
+    width: 40%;
+}
+
+.login-marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.3em;
+    font-weight: 700;
+    margin-bottom: 40px;
+}
+
+.login-logo {
+    width: 36px;
+}
+
+.login-marca b {
+    color: var(--roxo-hover);
+}
+
+
+
+.menu-navegacao {
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+}
+
+.item-menu {
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+    text-transform: uppercase;
+    font-size: 0.9em;
+    font-weight: 700;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.item-menu img, .item-menu svg {
+
+    width: 30px;
+    fill: currentColor;
+}
+
+.item-menu:hover {
+    color: var(--roxo-hover);
+    fill: var(--roxo-hover);
+    padding-bottom: 10px;
+    border-bottom: 4px solid var(--roxo-hover);
+}
+
+.item-menu .ativo {
+    padding-bottom: 10px;
+    border-bottom: 4px solid var(--roxo-hover);
+}
+
+.pagina-listagem {
+    display: grid;
+    grid-template-columns: auto 1fr;
+}
+
+.baixo-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 20px;
+
+}
+
+.baixo-menu span {
+    background-color: white;
+    width: 100%;
+    border: 1px solid white;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.card-simples {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 100%;
+    padding: 25px;
+    border-radius: 25px;
+
+    transition: background-color 0.3s ease-in-out;
+}
+
+.card-simples:hover {
+    background-color: var(--superficie);
+}
+
+.card-simples img {
+    width: 100%;
+    aspect-ratio: 1; /* sempre quadrada */
+    object-fit: cover;
+    border-radius: 20px;
+
+    transition: scale 0.3s ease;
+}
+
+.card-simples:hover img {
+    scale: 1.03;
+}
+
+.card-simples .textos {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.card-simples .textos h3 {
+    font-size: 1.1em;
+    color: var(--texto);
+}
+
+.card-simples .textos p {
+    font-size: 0.9em;
+    color: var(--texto-fraco);
+}
+
+/* ================= TABELA DE MÚSICAS (vinda da aba Favoritos) ================= */
+.tabela-musicas th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.8em;
+    font-weight: 500;
+    text-transform: uppercase;
+    color: var(--texto-fraco);
+    border-bottom: 1px solid var(--borda);
+}
+
+.tabela-musicas td {
+    padding: 12px 16px;
+    font-size: 0.9em;
+    color: var(--texto-fraco);
+    border-bottom: 1px solid var(--borda);
+}
+
+.tabela-musicas tbody tr {
+    transition: background-color 0.2s;
+}
+
+.tabela-musicas tbody tr:hover {
+    background-color: var(--superficie);
+}
+
+.tabela-musicas tbody tr:hover .col-numero {
+    color: var(--roxo-hover);
+}
+
+/* linha destacada com um clique (o duplo clique ou o ▶ toca). Vale para as listas do player (data-fila) */
+.tabela-musicas tbody tr.selecionada {
+    background-color: var(--superficie-clara);
+}
+
+/* o duplo clique não pode selecionar o texto da linha */
+[data-fila] > tr,
+[data-fila] > .top-item {
+    user-select: none;
+}
+
+.tabela-musicas .col-numero {
+    width: 60px;
+    text-align: center;
+}
+
+/* ================= PLAYER (barra fixa embaixo, usada em várias telas) ================= */
+/* O player.js cria a barra no primeiro play (template #tpl-player do _Layout) e coloca .com-player no body */
+body.com-player {
+    padding-bottom: var(--altura-player); /* o fim da página não fica escondido atrás da barra */
+}
+
+body.com-player .toast {
+    bottom: calc(var(--altura-player) + 16px);
+}
+
+.player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950; /* acima da tela de reprodução, abaixo do toast */
+
+    height: var(--altura-player); /* variável fica no base.css */
+    padding: 0 50px;
+
+    /* música | controles | volume */
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 2fr) 1fr;
+    align-items: center;
+    gap: 24px;
+
+    background-color: var(--fundo);
+    border-top: 1px solid var(--borda);
+}
+
+.player-musica {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0; /* deixa o texto encolher e virar "..." */
+}
+
+/* o botão da música e o "+" (curtir) lado a lado */
+.player-faixa {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* "+" vira "✓" quando a música está em "Músicas Curtidas" */
+.player-curtir {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--texto-suave);
+    font-size: 13px;
+    color: var(--texto-suave);
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.2s;
+
+    /* mesmo truque do .player-play: círculo e ícone viram uma camada só e escalam juntos,
+       sem o ícone (letra da fonte) "pular" de pixel em pixel atrás do círculo */
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.player-curtir i {
+    display: block;
+    line-height: 1;
+}
+
+.player-curtir[hidden] {
+    display: none;
+}
+
+.player-curtir:hover {
+    color: var(--texto);
+    border-color: var(--texto);
+    transform: scale(1.1);
+}
+
+.player-curtir[aria-pressed="true"] {
+    color: #fff;
+    border-color: var(--roxo-primario);
+    background-color: var(--roxo-primario);
+}
+
+.player-curtir:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.player-curtir:focus-visible {
+    outline: 2px solid var(--roxo-hover);
+    outline-offset: 2px;
+}
+
+/* capa + nome viram um botão que abre a tela de reprodução */
+.player-abrir {
+    padding: 4px;
+    margin-left: -4px;
+    border-radius: 10px;
+    text-align: left;
+    transition: background-color 0.2s;
+}
+
+.player-abrir:hover {
+    background-color: var(--superficie);
+}
+
+.player-abrir:focus-visible {
+    outline: 2px solid var(--roxo-hover);
+}
+
+.player-capa {
+    width: 70px;
+    height: 70px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 6px;
+    background-color: var(--superficie-clara);
+}
+
+.player-textos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.player-textos strong,
+.player-textos span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-textos strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* sem underline aqui: o nome na barra só abre a tela de reprodução; os links (com underline) ficam lá */
+.player-textos span {
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.player-centro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.player-controles {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.player-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 22px;
+    color: var(--texto);
+
+    transition: color 0.2s, transform 0.2s;
+}
+
+.player-btn:hover {
+    color: var(--roxo-hover);
+}
+
+/* aleatório / repetir ligados */
+.player-btn.ativo {
+    color: var(--roxo-primario);
+}
+
+.player-play {
+    flex: none; /* não deixa o flex dos controles espremer o círculo */
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+
+    background-color: #FFF;
+    color: #000;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+
+    /* sem isso o navegador redesenha o ícone (que é uma letra da fonte) a cada quadro da animação,
+       encaixando-o no pixel mais próximo: ele "pula" e parece atrasado em relação ao círculo.
+       Com will-change, círculo e ícone viram uma imagem só, escalada junta pela placa de vídeo */
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.player-play i {
+    display: block;
+    line-height: 1;
+}
+
+/* só o triângulo precisa de ajuste: o "peso" dele fica à esquerda, então anda um pouco para a direita.
+   Pause e carregando ficam no centro exato (o spinner gira em volta do próprio meio) */
+.player-play .fa-play {
+    translate: 2px 0;
+}
+
+.player-play:hover {
+    color: #000;
+    transform: scale(1.06);
+}
+
+.player-play:active {
+    transform: scale(0.96);
+}
+
+/* o "5" fica por cima, no meio do ícone de girar */
+.player-pular span {
+    position: absolute;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.player-progresso {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.player-volume {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    font-size: 20px;
+}
+
+/* Barra de progresso/volume: a parte preenchida vem de --progresso (atualize via JS) */
+.barra {
+    flex: 1;
+    height: 4px;
+    cursor: pointer;
+
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 999px;
+
+    background: linear-gradient(
+        to right,
+        var(--cor-barra, var(--roxo-primario)) var(--progresso, 0%),
+        var(--superficie-clara) var(--progresso, 0%)
+    );
+}
+
+.barra::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--texto);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.barra::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: var(--texto);
+    opacity: 0;
+}
+
+.barra:hover::-webkit-slider-thumb {
+    opacity: 1;
+}
+
+.barra:hover::-moz-range-thumb {
+    opacity: 1;
+}
+
+.barra-volume {
+    --cor-barra: var(--texto); /* volume é branco, não roxo */
+    flex: none;
+    width: 135px;
+}
+
+/* sem anterior/próxima (uma faixa só) ou sem duração ainda */
+.player-btn:disabled,
+.player-progresso .barra:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.player-btn:disabled:hover {
+    color: var(--texto);
+}
+
+/* o Spotify não permite controlar o volume pelo site */
+.barra-volume:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.player-volume.sem-volume i {
+    opacity: 0.4;
+}
+
+/* ================= TELA DE REPRODUÇÃO (vem de pages/reproducao) ================= */
+/* Camada por cima da página (e não outra página) para a música não parar. Abre pela capa da barra */
+.reproducao {
+    position: fixed;
+    inset: 0 0 var(--altura-player) 0;
+    z-index: 900;
+    overflow: hidden;
+    isolation: isolate;
+
+    display: grid;
+    place-items: center;
+    padding: 72px 24px 32px;
+
+    background-color: #000;
+    animation: reproducao-entrar 0.3s ease;
+}
+
+.reproducao[hidden] {
+    display: none;
+}
+
+@keyframes reproducao-entrar {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
+
+/* ao fechar, a tela faz o caminho inverso da entrada (o player.js espera 300 ms antes de esconder de vez) */
+.reproducao.saindo {
+    animation: reproducao-sair 0.3s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes reproducao-sair {
+    to {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
+
+/* a página de trás não rola enquanto a tela está aberta */
+body.reproducao-aberta {
+    overflow: hidden;
+}
+
+.reproducao-fundo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    filter: blur(8.5vmin) brightness(0.6) saturate(1.3);
+    transform: scale(1.4);
+}
+
+.reproducao-fechar {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.35);
+    font-size: 18px;
+    transition: background-color 0.2s;
+}
+
+.reproducao-fechar:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* a área da capa é o espaço que sobra entre o topo e o player */
+.reproducao-conteudo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    container-type: size;
+
+    /* desce o conjunto uns 10px para ficar simétrico na tela (a altura da capa já desconta isso) */
+    padding-top: 10px;
+}
+
+/* "Tocando de sua playlist: nome" fica acima da capa. Nome comprido quebra a linha em vez de cortar */
+.reproducao-contexto {
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--texto-suave);
+}
+
+.reproducao-contexto[hidden] {
+    display: none;
+}
+
+.reproducao-contexto a,
+.reproducao-contexto strong {
+    color: var(--texto);
+    font-weight: 600;
+}
+
+/* título (álbum) e artista (página do artista) viram link na tela de reprodução */
+.reproducao-contexto a,
+.reproducao-textos a {
+    transition: color 0.2s;
+}
+
+.reproducao-contexto a:hover,
+.reproducao-textos a:hover {
+    text-decoration: underline;
+}
+
+.reproducao-textos span a:hover {
+    color: var(--texto);
+}
+
+.reproducao-capa {
+    /* navegadores antigos: 60% do menor lado da tela */
+    width: min(60vmin, 520px);
+    /* navegadores novos: o maior quadrado que cabe deixando espaço para o nome */
+    width: min(100cqw, calc(100cqh - 90px), 520px);
+    aspect-ratio: 1;
+    height: auto;
+
+    object-fit: cover;
+    border-radius: clamp(8px, 1.5vmin, 16px);
+    box-shadow: 0 2vmin 5vmin rgba(0, 0, 0, 0.6);
+}
+
+/* com a linha da playlist acima (até 2 linhas de 20px + 24px de espaço) a capa encolhe para tudo continuar cabendo */
+.reproducao-conteudo:has(.reproducao-contexto:not([hidden])) .reproducao-capa {
+    width: min(100cqw, calc(100cqh - 90px - 64px), 520px);
+}
+
+.reproducao-textos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    text-align: center;
+}
+
+.reproducao-textos strong,
+.reproducao-textos span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.reproducao-textos strong {
+    font-size: clamp(20px, 3vw, 28px);
+}
+
+.reproducao-textos span {
+    color: var(--texto-suave);
+}
+
+@media (max-width: 600px) {
+    .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .card-simples {
+        padding: 10px;
+    }
+}
+
+@media (max-width: 800px) {
+    .player {
+        grid-template-columns: 1fr;
+        padding: 0 16px;
+    }
+
+    .player-pular {
+        display: none;
+    }
+
+    /* no celular a barra fica: capa pequena | controles | fechar */
+    .player {
+        grid-template-columns: auto 1fr auto;
+        gap: 12px;
+    }
+
+    .player-textos,
+    .player-volume i,
+    .barra-volume {
+        display: none;
+    }
+
+    .player-capa {
+        width: 48px;
+        height: 48px;
+    }
+
+    .player-controles {
+        gap: 24px;
+    }
+}
+/* ================= BOLAS DE FUNDO (login e home) ================= */
+/* Cada tela posiciona as suas .b1, .b2, .b3 com --x, --y (para onde andam) e --s (quanto crescem) */
+.fundo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.bola {
+    position: absolute;
+    border-radius: 50%;
+
+    filter: blur(80px);
+
+    will-change: transform, scale;
+    animation:
+        mover infinite alternate ease-in-out,
+        tamanho infinite alternate ease-in-out;
+}
+
+@keyframes mover {
+    to {
+        translate: var(--x) var(--y);
+    }
+}
+
+@keyframes tamanho {
+    to {
+        scale: var(--s);
+    }
+}
+
+/* ================= REVELAR AO ROLAR (o JS da tela adiciona .visivel) ================= */
+.revelar {
+    opacity: 0;
+    translate: 0 32px;
+    transition: opacity 0.7s ease, translate 0.7s ease;
+}
+
+.revelar.visivel {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* ================= RODAPÉ (home, minhas playlists...) ================= */
+/* rodapé sempre no fim da tela: o body do _Layout vira coluna e o conteúdo cresce para ocupar o que sobra */
+body.layout-site {
+    display: flex;
+    flex-direction: column;
+}
+
+.layout-conteudo {
+    flex: 1 0 auto;
+}
+
+.rodape {
+    background-color: var(--superficie);
+    border-top: 1px solid var(--borda);
+}
+
+/* uma linha só (~80px): logo + frase à esquerda, copyright à direita */
+.rodape-conteudo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 24px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.rodape-marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rodape-marca img {
+    width: 40px;
+}
+
+.rodape-marca p,
+.rodape-copy {
+    font-size: 14px;
+    color: var(--texto-fraco);
+}
+
+/* no celular o copyright desce para baixo da marca, centralizado (~100px) */
+@media (max-width: 500px) {
+    .rodape-conteudo {
+        flex-direction: column;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+}
+
+/* ================= USUÁRIO LOGADO NO CABEÇALHO ================= */
+.usuario-logado {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.usuario-logado strong {
+    color: var(--texto);
+    font-size: 14px;
+}
+
+/* foto (ou iniciais) + nome: leva para "Meu perfil" */
+.link-perfil {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.link-perfil:hover strong {
+    color: var(--roxo-hover);
+}
+
+.avatar-cabecalho {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--roxo-escuro);
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.link-admin {
+    color: var(--texto-suave);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.link-admin:hover {
+    color: var(--roxo-hover);
+}
+
+/* player provisório do Spotify: fica invisível no canto da tela.
+   Não dá pra jogar ele pra fora da tela: o Spotify cria o iframe com loading="lazy",
+   e iframe "lazy" fora da tela nunca carrega (aí a música nunca toca) */
+.player-escondido {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 300px;
+    height: 80px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* toast do Diogo (era das páginas albumView, criarPlaylist e reproducao), agora global pro site todo.
+   Para usar em qualquer JS: mostrarToast("mensagem") (está no site.js).
+   Mudou só o visual: fundo roxo e sombra, porque o cinza sumia no fundo escuro */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    z-index: 1000;
+
+    max-width: calc(100vw - 32px);
+    padding: 16px 28px;
+    border-radius: 12px;
+    background-color: var(--roxo-primario);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12);
+
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.toast.visivel {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+
+.mostrar-mais {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+}

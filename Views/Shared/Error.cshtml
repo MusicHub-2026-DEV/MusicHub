@@ -1,0 +1,17 @@
+﻿@{
+    // O status original (404, 400, 413, 500...) continua na resposta quando esta página é chamada no lugar do erro
+    var naoEncontrada = Context.Response.StatusCode == 404;
+    ViewData["Title"] = naoEncontrada ? "Página não encontrada" : "Algo deu errado";
+}
+
+<main class="container">
+    <section class="secao">
+        <h1 class="titulo-secao">@ViewData["Title"]</h1>
+        <p>
+            @(naoEncontrada
+                ? "O endereço pode estar errado, ou este conteúdo saiu do ar."
+                : "Não conseguimos concluir o seu pedido. Se você enviou um arquivo, confira se ele não passou do tamanho máximo.")
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primario">Voltar para o início</a>
+    </section>
+</main>

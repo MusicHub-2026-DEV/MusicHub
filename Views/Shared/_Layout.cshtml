@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Music Hub</title>
+    <link rel="shortcut icon" href="~/images/logo.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+@{
+    var activeMenu = ViewData["ActiveMenu"] as string;
+}
+@* data-usuario: o player.js só restaura a música salva se ela for do mesmo usuário (ao logar/sair o player some) *@
+<body class="layout-site" data-usuario="@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "")">
+    <header class="cabecalho">
+        <a asp-controller="Home" asp-action="Index">
+            <img src="~/images/logo.png" alt="Music Hub" class="logo">
+        </a>
+
+        <nav class="menu">
+            <a asp-controller="Home" asp-action="Index" class="@(activeMenu == "Home" ? "ativo" : null)">Início</a>
+            <a asp-controller="Artista" asp-action="Lista" class="@(activeMenu == "Artistas" ? "ativo" : null)">Artistas</a>
+            <a asp-controller="Album" asp-action="Lista" class="@(activeMenu == "Albuns" ? "ativo" : null)">Álbuns</a>
+
+            @* a playlist é sempre do usuário, então o menu só aparece para quem está logado *@
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Playlist" asp-action="Index" class="@(activeMenu == "Playlists" ? "ativo" : null)">Playlists</a>
+            }
+        </nav>
+
+        @* a busca do header usa a mesma página de busca do Spotify *@
+        <form class="busca" asp-controller="Busca" asp-action="Index" method="get" role="search">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21 21-4.34-4.34" />
+                <circle cx="11" cy="11" r="8" />
+            </svg>
+            <input type="text" name="q" value="@Context.Request.Query["q"]" placeholder="Buscar músicas, artistas..." aria-label="Buscar músicas">
+        </form>
+
+        <span></span>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="usuario-logado">
+                @if (User.IsInRole("Administrador"))
+                {
+                    <a asp-controller="ArtistaAdmin" asp-action="Index" class="link-admin">Painel admin</a>
+                }
+
+                @* nome e foto vêm das claims gravadas no login (e refeitas ao salvar o perfil); sem foto, as iniciais.
+                   O avatar é <div> e não <span>: no celular o cabeçalho esconde os spans *@
+                @{ var foto = User.FindFirst(Avatar.ClaimFoto)?.Value; }
+                <a asp-controller="Perfil" asp-action="Index" class="link-perfil" title="Meu perfil">
+                    @if (foto != null)
+                    {
+                        <img class="avatar-cabecalho" src="@foto" alt="">
+                    }
+                    else
+                    {
+                        <div class="avatar-cabecalho" aria-hidden="true">@Avatar.Iniciais(User.Identity.Name)</div>
+                    }
+                    <strong>@User.Identity.Name</strong>
+                </a>
+
+                <form asp-controller="Login" asp-action="Logout" method="post">
+                    <button type="submit" class="btn-entrar">Sair</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <a asp-controller="Login" asp-action="Index" class="btn-entrar">Entrar</a>
+        }
+    </header>
+
+    @* ocupa o espaço que sobra, empurrando o rodapé para o fim da tela mesmo quando a página tem pouco conteúdo *@
+    <div class="layout-conteudo">
+        @RenderBody()
+    </div>
+
+    @* rodapé enxuto (no máximo ~120px): só logo, frase e copyright *@
+    <footer class="rodape">
+        <div class="container rodape-conteudo">
+            <div class="rodape-marca">
+                <img src="~/images/logo.png" alt="Music Hub">
+                <p>Músicas que fazem sentido juntas.</p>
+            </div>
+            <p class="rodape-copy">© 2026 Music Hub</p>
+        </div>
+    </footer>
+
+    @* o iframe do Spotify fica invisível no canto da tela; quem mostra a música é a barra do player.js *@
+    <div class="player-escondido" aria-hidden="true"><div id="player-spotify"></div></div>
+
+    @* Player global (vem de pages/reproducao). O player.js copia este template para a página no primeiro play
+       (ou ao voltar de outra página com música na fila). Os botões das telas usam data-tocar / data-audio. *@
+    <template id="tpl-player">
+        @* tela de reprodução: capa grande com o fundo desfocado. Abre ao clicar na capa da barra *@
+        <section class="reproducao" aria-label="Tocando agora" hidden>
+            <img class="reproducao-fundo" src="" alt="" aria-hidden="true">
+            <button type="button" class="reproducao-fechar" aria-label="Fechar tela de reprodução" title="Fechar (Esc)">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="reproducao-conteudo">
+                @* só aparece quando a música toca de uma playlist (o player.js preenche o texto e o link) *@
+                <p class="reproducao-contexto" hidden></p>
+                <img class="reproducao-capa" src="" alt="">
+                @* o título leva ao álbum e o artista leva à página do artista (viram link quando a faixa tem o endereço) *@
+                <div class="reproducao-textos">
+                    <strong></strong>
+                    <span></span>
+                </div>
+            </div>
+        </section>
+
+        <footer class="player" aria-label="Player de música">
+            <div class="player-faixa">
+                <button type="button" class="player-musica player-abrir" title="Abrir tela de reprodução">
+                    <img class="player-capa" src="" alt="">
+                    <span class="player-textos">
+                        <strong></strong>
+                        <span></span>
+                    </span>
+                </button>
+
+                @* "+" curte a música (vai para "Músicas Curtidas") e vira ✓. Só para quem está logado; o player.js
+                   esconde o botão nas faixas sem id no banco (cards de humor, álbum e playlist do Spotify) *@
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <button type="button" class="player-curtir" aria-label="Curtir música" aria-pressed="false" hidden>
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    @Html.AntiForgeryToken()
+                }
+            </div>
+
+            <div class="player-centro">
+                <div class="player-controles">
+                    <button type="button" class="player-btn" data-acao="aleatorio" aria-label="Aleatório" aria-pressed="false"><i class="fa-solid fa-shuffle"></i></button>
+                    <button type="button" class="player-btn" data-acao="anterior" aria-label="Anterior"><i class="fa-solid fa-backward-step"></i></button>
+                    <button type="button" class="player-btn player-pular" data-acao="voltar" aria-label="Voltar 5 segundos">
+                        <i class="fa-solid fa-rotate-left"></i><span>5</span>
+                    </button>
+                    <button type="button" class="player-btn player-play" aria-label="Tocar"><i class="fa-solid fa-play"></i></button>
+                    <button type="button" class="player-btn player-pular" data-acao="avancar" aria-label="Avançar 5 segundos">
+                        <i class="fa-solid fa-rotate-right"></i><span>5</span>
+                    </button>
+                    <button type="button" class="player-btn" data-acao="proxima" aria-label="Próxima"><i class="fa-solid fa-forward-step"></i></button>
+                    <button type="button" class="player-btn" data-acao="repetir" aria-label="Repetir" aria-pressed="false"><i class="fa-solid fa-repeat"></i></button>
+                </div>
+
+                <div class="player-progresso">
+                    <span>0:00</span>
+                    <input class="barra" type="range" min="0" max="1" value="0" aria-label="Posição da música">
+                    <span>0:00</span>
+                </div>
+            </div>
+
+            <div class="player-volume">
+                <i class="fa-solid fa-volume-low" aria-hidden="true"></i>
+                <input class="barra barra-volume" type="range" min="0" max="100" value="75" aria-label="Volume">
+            </div>
+        </footer>
+    </template>
+
+    @* toast do Diogo, global: qualquer JS chama mostrarToast("mensagem") (fica no site.js). O role="status" faz o leitor de tela anunciar *@
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/player.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

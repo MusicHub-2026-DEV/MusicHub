@@ -1,0 +1,116 @@
+@model DashboardViewModel
+@using System.Globalization
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Visão geral da biblioteca";
+    ViewData["ActiveMenu"] = "Dashboard";
+
+    var culturaBr = new CultureInfo("pt-BR");
+
+    var coresGeneros = new[] { "var(--roxo-primario)", "var(--roxo-hover)", "#B58AF0", "var(--roxo-escuro)", "var(--texto-fraco)" };
+
+    var totalGeneros = Model.Generos.Sum(g => g.Quantidade);
+    var cortes = new List<string>();
+    var acumulado = 0;
+    for (int i = 0; i < 4; i++)
+    {
+        if (i < Model.Generos.Count) acumulado += Model.Generos[i].Quantidade;
+        var ponto = totalGeneros == 0 || i >= Model.Generos.Count - 1 ? 100.0 : acumulado * 100.0 / totalGeneros;
+        cortes.Add(ponto.ToString("0.##", CultureInfo.InvariantCulture) + "%");
+    }
+    var estiloRosca = $"--a: {cortes[0]}; --b: {cortes[1]}; --c: {cortes[2]}; --d: {cortes[3]};";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<main class="admin-main" id="view-dashboard">
+
+    <section class="stats" data-section="stats" aria-label="Resumo geral">
+        @foreach (var cartao in Model.Cartoes)
+        {
+            var desce = cartao.NovosMes < cartao.NovosMesAnterior;
+
+            <article class="stat">
+                <div class="stat-icone"><i class="fa-solid @cartao.Icone"></i></div>
+                <div>
+                    <span class="stat-rotulo">@cartao.Rotulo</span>
+                    <strong class="stat-valor">@cartao.Total.ToString("N0", culturaBr)</strong>
+
+                    @if (cartao.NovosMes == 0 && cartao.NovosMesAnterior == 0)
+                    {
+                        <span class="stat-var">Nenhum novo este mês</span>
+                    }
+                    else
+                    {
+                        <span class="stat-var @(desce ? "desce" : "sobe")" title="Mês passado: @cartao.NovosMesAnterior">
+                            <i class="fa-solid @(desce ? "fa-arrow-trend-down" : "fa-arrow-trend-up")"></i> +@cartao.NovosMes este mês
+                        </span>
+                    }
+                </div>
+            </article>
+        }
+    </section>
+
+    <section class="grade-2" data-section="charts">
+
+        <article class="painel-card">
+            <header class="painel-topo">
+                <div>
+                    <h2>Músicas cadastradas por mês</h2>
+                    <p>Últimos 12 meses</p>
+                </div>
+            </header>
+
+            <div class="grafico" role="img" aria-label="Gráfico de barras das músicas cadastradas por mês">
+                @foreach (var mes in Model.Meses)
+                {
+                    <div class="grafico-barra @(mes.Atual ? "destaque" : "") @(mes.Quantidade == 0 ? "vazia" : "")" style="--v: @(mes.Altura)%"
+                         title="@mes.Rotulo: @mes.Quantidade @(mes.Quantidade == 1 ? "música" : "músicas")">
+                        <em>@mes.Quantidade</em><span>@mes.Rotulo</span>
+                    </div>
+                }
+            </div>
+        </article>
+
+        <article class="painel-card">
+            <header class="painel-topo">
+                <div>
+                    <h2>Gêneros</h2>
+                    <p>Distribuição da biblioteca</p>
+                </div>
+            </header>
+
+            @if (Model.Generos.Count == 0)
+            {
+                <div class="estado-vazio">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <p>Nenhuma música cadastrada ainda.</p>
+                </div>
+            }
+            else
+            {
+                <div class="rosca-area">
+                    <div class="rosca" style="@estiloRosca" role="img" aria-label="Gráfico de rosca dos gêneros">
+                        <div class="rosca-centro">
+                            <strong>@totalGeneros.ToString("N0", culturaBr)</strong>
+                            <span>@(totalGeneros == 1 ? "música" : "músicas")</span>
+                        </div>
+                    </div>
+
+                    <ul class="legenda">
+                        @for (int i = 0; i < Model.Generos.Count; i++)
+                        {
+                            var genero = Model.Generos[i];
+                            <li style="--cor: @coresGeneros[i]"><i></i>@genero.Nome <b>@genero.Percentual%</b></li>
+                        }
+                    </ul>
+                </div>
+            }
+        </article>
+    </section>
+
+</main>

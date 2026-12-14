@@ -1,0 +1,230 @@
+@model List<Playlist>
+@{
+    ViewData["Title"] = "Minhas playlists";
+    ViewData["ActiveMenu"] = "Playlists";
+
+    // precisa do Include(p => p.PlaylistMusica).ThenInclude(pm => pm.IdMusicaNavigation) no controller
+    // para contar as músicas e somar a duração
+    var totalMusicas = Model.Sum(p => p.PlaylistMusica.Count);
+    var totalSegundos = Model.Sum(p => p.PlaylistMusica.Sum(pm => pm.IdMusicaNavigation.Duracao));
+    var maisRecente = Model.MaxBy(p => p.DataCriacao);
+
+    // vêm do PlaylistController.Index: a playlist "Músicas Curtidas" (fica fixa no topo) e os álbuns salvos
+    var idCurtidas = (int)ViewData["IdCurtidas"]!;
+    var albunsSalvos = (List<Album>)ViewData["AlbunsSalvos"]!;
+
+    // transforma segundos em "1 h 58 min" ou "31 min"
+    string FormatarTempo(int segundos)
+    {
+        var tempo = TimeSpan.FromSeconds(segundos);
+        return tempo.TotalHours >= 1 ? $"{(int)tempo.TotalHours} h {tempo.Minutes} min" : $"{tempo.Minutes} min";
+    }
+
+    string ResumoPlaylist(Playlist playlist)
+    {
+        var quantidade = playlist.PlaylistMusica.Count;
+        var duracao = playlist.PlaylistMusica.Sum(pm => pm.IdMusicaNavigation.Duracao);
+        return $"{quantidade} {(quantidade == 1 ? "música" : "músicas")} · {FormatarTempo(duracao)}";
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+}
+
+<section class="hero">
+    <div class="container hero-conteudo">
+        <div class="hero-texto">
+            <h1>Minhas playlists</h1>
+
+            <p>Tudo o que você montou, do seu jeito. Volte para as suas favoritas ou comece uma nova.</p>
+
+            <ul class="resumo">
+                <li><strong>@Model.Count</strong><span>playlists</span></li>
+                <li><strong>@totalMusicas</strong><span>músicas</span></li>
+                <li><strong>@FormatarTempo(totalSegundos)</strong><span>de música</span></li>
+            </ul>
+
+            <a asp-controller="Playlist" asp-action="Criar" class="btn btn-primario btn-nova">
+                <i class="fa-solid fa-plus"></i> Nova playlist
+            </a>
+        </div>
+
+        @* a playlist criada por último. O card inteiro é o link; o "Ouvir agora" é só visual (link dentro de link não pode) *@
+        @if (maisRecente != null)
+        {
+            <a asp-controller="Playlist" asp-action="Detalhes" asp-route-id="@maisRecente.IdPlaylist" class="destaque">
+                @if (maisRecente.CaminhoFoto != null)
+                {
+                    <img src="@maisRecente.CaminhoFoto" alt="">
+                }
+                else
+                {
+                    <div class="capa-vazia"><i class="fa-solid fa-music"></i></div>
+                }
+                <div class="destaque-info">
+                    <small>Criada recentemente</small>
+                    <h2>@maisRecente.Nome</h2>
+                    <p>@ResumoPlaylist(maisRecente)</p>
+                    <span class="btn btn-primario">
+                        <i class="fa-solid fa-play"></i> Ouvir agora
+                    </span>
+                </div>
+            </a>
+        }
+    </div>
+</section>
+
+<main class="container">
+    <section class="secao revelar">
+        <div class="barra-ferramentas">
+            <h2>Todas as playlists <span id="contador">(@Model.Count)</span></h2>
+
+            <div class="ferramentas">
+                <div class="filtros" role="group" aria-label="Filtrar playlists">
+                    <button type="button" class="filtro ativo" data-filtro="todas">Todas</button>
+                    <button type="button" class="filtro" data-filtro="publicas">
+                        <i class="fa-solid fa-earth-americas"></i> Públicas
+                    </button>
+                    <button type="button" class="filtro" data-filtro="privadas">
+                        <i class="fa-solid fa-lock"></i> Privadas
+                    </button>
+                </div>
+
+                <div class="busca busca-playlists">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m21 21-4.34-4.34" />
+                        <circle cx="11" cy="11" r="8" />
+                    </svg>
+                    <input type="text" id="busca-playlist" placeholder="Buscar nas suas playlists">
+                </div>
+
+                @* dropdown personalizado: o <details> abre e fecha sozinho, sem JS *@
+                <details class="ordenar">
+                    <summary>
+                        <i class="fa-solid fa-arrow-down-wide-short"></i>
+                        <span id="ordem-atual">Mais recentes</span>
+                        <i class="fa-solid fa-chevron-down ordenar-seta"></i>
+                    </summary>
+
+                    <div class="ordenar-opcoes">
+                        <button type="button" class="ativo" data-ordem="recentes">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Mais recentes
+                        </button>
+                        <button type="button" data-ordem="nome">
+                            <i class="fa-solid fa-arrow-down-a-z"></i> Nome (A–Z)
+                        </button>
+                        <button type="button" data-ordem="musicas">
+                            <i class="fa-solid fa-list-ol"></i> Mais músicas
+                        </button>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <div class="playlists">
+            <a asp-controller="Playlist" asp-action="Criar" class="playlist playlist-nova">
+                <i class="fa-solid fa-plus"></i> Criar playlist
+            </a>
+
+            @foreach (var playlist in Model)
+            {
+                @* os data-* são usados pelo playlists.js para filtrar e ordenar sem recarregar a página (data-fixa: "Músicas Curtidas" nunca sai do topo) *@
+                <article class="playlist" data-publico="@(playlist.Publico ? "sim" : "nao")" data-fixa="@(playlist.IdPlaylist == idCurtidas ? "sim" : null)"
+                    data-criacao="@playlist.DataCriacao.ToString("yyyy-MM-dd HH:mm:ss")" data-musicas="@playlist.PlaylistMusica.Count">
+                    <div class="playlist-capa">
+                        @if (playlist.CaminhoFoto != null)
+                        {
+                            <img src="@playlist.CaminhoFoto" alt="">
+                        }
+                        else
+                        {
+                            <div class="capa-vazia"><i class="fa-solid fa-music"></i></div>
+                        }
+
+                        @if (playlist.Publico)
+                        {
+                            <span class="selo"><i class="fa-solid fa-earth-americas"></i> Pública</span>
+                        }
+                        else
+                        {
+                            <span class="selo"><i class="fa-solid fa-lock"></i> Privada</span>
+                        }
+
+                        @if (playlist.PlaylistMusica.Count > 0)
+                        {
+                            @* toca a fila escondida logo abaixo, sem sair da página (data-fila-de do player.js) *@
+                            <button type="button" class="playlist-play" aria-label="Tocar @playlist.Nome" data-fila-de="#fila-playlist-@playlist.IdPlaylist">
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                        }
+                    </div>
+
+                    @* as faixas da playlist, na mesma ordem da tela de detalhes; não aparecem, só servem de fila para o player *@
+                    <div id="fila-playlist-@playlist.IdPlaylist" data-fila hidden data-playlist-nome="@playlist.Nome"
+                        data-playlist-url="@Url.Action("Detalhes", "Playlist", new { id = playlist.IdPlaylist })" data-playlist-propria="true">
+                        @foreach (var item in playlist.PlaylistMusica.OrderBy(pm => pm.DataAdicao))
+                        {
+                            var musica = item.IdMusicaNavigation;
+                            var album = musica.IdAlbumNavigation;
+                            <button type="button" tabindex="-1"
+                                data-tocar="@(musica.SpotifyId != null ? "spotify:track:" + musica.SpotifyId : null)" data-audio="@musica.CaminhoAudio"
+                                data-nome="@musica.Nome" data-artista="@album.NomesArtistas" data-capa="@album.CaminhoCapa"
+                                data-id-musica="@musica.IdMusica"
+                                data-url-album="@Url.Action("Index", "Album", new { id = album.IdAlbum })"
+                                data-url-artista="@(album.PrimeiroArtista != null ? Url.Action("Index", "Artista", new { id = album.PrimeiroArtista.IdArtista }) : null)"></button>
+                        }
+                    </div>
+                    <h3><a asp-controller="Playlist" asp-action="Detalhes" asp-route-id="@playlist.IdPlaylist">@playlist.Nome</a></h3>
+                    <p class="playlist-desc">@(playlist.Descricao ?? "Sem descrição")</p>
+                    <p class="playlist-meta">@ResumoPlaylist(playlist)</p>
+                </article>
+            }
+        </div>
+
+        <div class="vazio" hidden="@(Model.Count > 0)">
+            <i class="fa-solid fa-compact-disc"></i>
+            @* sem nenhuma playlist o aviso é outro; com playlists, ele só aparece quando a busca ou o filtro não acham nada *@
+            @if (Model.Count == 0)
+            {
+                <h3>Você ainda não tem playlists</h3>
+                <p>Crie a primeira no botão "Criar playlist".</p>
+            }
+            else
+            {
+                <h3>Nenhuma playlist encontrada</h3>
+                <p>Tente outro nome ou troque o filtro.</p>
+            }
+        </div>
+    </section>
+
+    @* álbuns salvos pelo botão "Salvar" da tela do álbum (FavoritoAlbum); mesmos cards da lista de Álbuns *@
+    <section class="secao secao-albuns revelar">
+        <div class="barra-ferramentas">
+            <h2>Álbuns salvos <span class="contador">(@albunsSalvos.Count)</span></h2>
+        </div>
+
+        @if (albunsSalvos.Count == 0)
+        {
+            <p class="albuns-vazio">Você ainda não salvou nenhum álbum</p>
+        }
+
+        <div class="cards-grid">
+            @foreach (var album in albunsSalvos)
+            {
+                <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">
+                    <img src="@(album.CaminhoCapa ?? "/images/user.svg")" alt="Capa de @album.Nome">
+                    <div class="textos">
+                        <h3>@album.Nome</h3>
+                        <p>@album.NomesArtistas · @(album.DataLancamento?.Year.ToString() ?? album.Tipo)</p>
+                    </div>
+                </a>
+            }
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script src="~/js/playlists.js" asp-append-version="true"></script>
+}

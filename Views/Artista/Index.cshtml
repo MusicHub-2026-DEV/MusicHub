@@ -1,0 +1,120 @@
+@using MusicHub.ViewModels
+@model ArtistaViewModel
+@{
+    ViewData["Title"] = Model.Artist.Nome;
+    ViewData["ActiveMenu"] = "Artistas";
+
+    const string fallbackImage = "/images/user.svg";
+    var photo = Model.Foto ?? fallbackImage;
+    var followersCount = Model.Followers.ToString("N0", new System.Globalization.CultureInfo("pt-BR"));
+    var followersLabel = Model.Followers == 1 ? "seguidor" : "seguidores";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/artista.css" asp-append-version="true" />
+}
+
+<section class="artist-hero">
+    <img class="artist-banner" src="@photo" alt="" aria-hidden="true">
+
+    <div class="container artist-title">
+        <small>Artista</small>
+        <h1>@Model.Artist.Nome</h1>
+        <p><strong data-seguidores>@followersCount @followersLabel</strong></p>
+    </div>
+</section>
+
+<main class="container">
+    <section class="artist-intro">
+        <div class="artist-actions">
+            @* toca o artista no Spotify; artista criado só no banco ainda não tem o que tocar *@
+            @if (Model.Artist.SpotifyId != null)
+            {
+                <button type="button" class="btn btn-primario" data-tocar="spotify:artist:@Model.Artist.SpotifyId" data-nome="@Model.Artist.Nome"
+                    data-artista="Artista" data-capa="@photo">
+                    <i class="fa-solid fa-play"></i> <span>Ouvir</span>
+                </button>
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-action="Seguir" asp-route-id="@Model.Artist.IdArtista" method="post" id="formSeguir">
+                    <button type="submit" class="btn btn-secundario btn-follow" aria-pressed="@(Model.Seguindo ? "true" : "false")">
+                        <i class="fa-solid @(Model.Seguindo ? "fa-check" : "fa-plus")"></i> <span>@(Model.Seguindo ? "Seguindo" : "Seguir")</span>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a class="btn btn-secundario btn-follow" asp-controller="Login" asp-action="Index"
+                    asp-route-ReturnUrl="@(Context.Request.Path + Context.Request.QueryString)">
+                    <i class="fa-solid fa-plus"></i> <span>Seguir</span>
+                </a>
+            }
+        </div>
+    </section>
+
+    <div class="artist-columns">
+        <section class="revelar">
+            <h2>Populares</h2>
+
+            @if (Model.TopTracks.Count == 0)
+            {
+                <p>Nenhuma música lançada ainda.</p>
+            }
+            else
+            {
+                <ol class="top-tracks">
+                    @for (var i = 0; i < Model.TopTracks.Count; i++)
+                    {
+                        var track = Model.TopTracks[i];
+                        <li>
+                            <span class="track-number">@(i + 1)</span>
+                            <img src="@(track.IdAlbumNavigation.CaminhoCapa ?? fallbackImage)" alt="">
+                            <strong>@track.Nome</strong>
+                            <span class="track-duration">@(track.Duracao / 60):@((track.Duracao % 60).ToString("00"))</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+
+        <section class="revelar">
+            <h2>Sobre</h2>
+
+            <article class="about">
+                @if (!string.IsNullOrWhiteSpace(Model.Artist.Biografia))
+                {
+                    <p>@Model.Artist.Biografia</p>
+                }
+
+                <ul class="about-stats">
+                    <li><strong>@followersCount</strong><span>@followersLabel</span></li>
+                </ul>
+            </article>
+        </section>
+    </div>
+
+    @if (Model.Albums.Count > 0)
+    {
+        <section class="secao revelar">
+            <h2 class="discography-title">Discografia</h2>
+
+            <div class="cards-grid">
+                @foreach (var album in Model.Albums)
+                {
+                    <a asp-controller="Album" asp-action="Index" asp-route-id="@album.IdAlbum" class="card-simples">
+                        <img src="@(album.CaminhoCapa ?? fallbackImage)" alt="">
+                        <div class="textos">
+                            <h3>@album.Nome</h3>
+                            <p>@(album.DataLancamento?.Year.ToString() ?? "—") · @album.Tipo</p>
+                        </div>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+</main>
+
+@section Scripts {
+    <script src="~/js/artista.js" asp-append-version="true"></script>
+}

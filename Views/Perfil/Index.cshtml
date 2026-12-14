@@ -1,0 +1,62 @@
+@model PerfilViewModel
+@{
+    ViewData["Title"] = "Meu perfil";
+
+    var erroFoto = ViewData.ModelState[nameof(Model.Foto)]?.Errors.FirstOrDefault()?.ErrorMessage;
+    var erroNome = ViewData.ModelState[nameof(Model.Nome)]?.Errors.Count > 0;
+}
+
+@section Styles {
+    @* reaproveita o hero e a capa editável da playlist (playlistView.css) e o campo de nome grande do Criar playlist *@
+    <link rel="stylesheet" href="~/css/playlistView.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/criarPlaylist.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
+}
+
+@* data-sucesso: o perfil.js mostra o toast "Perfil atualizado." depois de salvar *@
+<form asp-controller="Perfil" asp-action="Index" method="post" enctype="multipart/form-data" id="formPerfil"
+    data-sucesso="@TempData["Sucesso"]">
+
+    <section class="hero">
+        <div class="fundo" aria-hidden="true">
+            <span class="bola b1"></span>
+            <span class="bola b2"></span>
+        </div>
+
+        <div class="container hero-conteudo">
+            @* a foto é um botão: ao passar o mouse aparece "Alterar foto"; a escolhida aparece aqui antes de salvar *@
+            <div class="capa-bloco">
+                <button type="button" class="capa capa-botao capa-perfil" id="btnFoto" aria-label="Alterar foto de perfil">
+                    <img id="fotoImg" src="@Model.CaminhoFoto" alt="Sua foto de perfil" hidden="@(Model.CaminhoFoto == null)">
+                    <span class="capa-vazia" id="fotoVazia" hidden="@(Model.CaminhoFoto != null)">@Avatar.Iniciais(Model.Nome)</span>
+                    <span class="capa-overlay">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Alterar foto</span>
+                    </span>
+                </button>
+                <input type="file" asp-for="Foto" id="inputFoto" accept="image/png, image/jpeg, image/webp" hidden>
+                <p class="erro" id="erroFoto" role="alert" hidden="@(erroFoto == null)">@erroFoto</p>
+            </div>
+
+            <div class="hero-texto">
+                <span class="etiqueta"><i class="fa-solid fa-user"></i> Meu perfil</span>
+
+                <div class="campo">
+                    <input type="text" asp-for="Nome" class="campo-nome @(erroNome ? "invalido" : null)"
+                        placeholder="Seu nome" maxlength="50" aria-label="Seu nome" autocomplete="name">
+                </div>
+                <span asp-validation-for="Nome" class="erro"></span>
+
+                <p class="perfil-email">@Model.Email</p>
+
+                <button type="submit" class="btn btn-primario">
+                    <i class="fa-solid fa-check"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </section>
+</form>
+
+@section Scripts {
+    <script src="~/js/perfil.js" asp-append-version="true"></script>
+}

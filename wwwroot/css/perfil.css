@@ -1,0 +1,31 @@
+/* =====================================================
+   MEU PERFIL
+   O hero e a foto editável vêm do playlistView.css; o campo de nome grande, do criarPlaylist.css.
+   Aqui só fica o que muda: a foto é redonda e, sem foto, mostra as iniciais.
+   ===================================================== */
+
+.capa-perfil {
+    width: 220px;
+    border-radius: 50%;
+}
+
+.capa-perfil .capa-vazia {
+    font-size: 72px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.perfil-email {
+    color: var(--texto-fraco);
+}
+
+/* o .btn é flex: o espaço entre o ícone e o texto some sem o gap */
+.hero-texto .btn {
+    gap: 8px;
+}
+
+@media (max-width: 500px) {
+    .capa-perfil {
+        width: 160px;
+    }
+}

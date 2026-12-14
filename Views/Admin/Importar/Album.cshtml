@@ -1,0 +1,84 @@
+@model ImportarAlbumViewModel
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Importar do Spotify";
+    ViewData["Subtitle"] = $"{Model.Album.Nome} · {Model.Album.NomesArtistas}";
+    ViewData["ActiveMenu"] = "Importar";
+
+    var album = Model.Album;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-usuario.css" asp-append-version="true" />
+}
+
+<main class="admin-main">
+    <section class="painel-card">
+
+        <form asp-action="Importar" method="post">
+            <input type="hidden" name="spotifyIdAlbum" value="@album.SpotifyId" />
+            <input type="hidden" name="q" value="@Model.Busca" />
+
+            <div class="filtros-barra">
+                <div class="usuario-celula">
+                    @if (album.CaminhoCapa != null)
+                    {
+                        <img class="usuario-avatar" src="@album.CaminhoCapa" alt="Capa de @album.Nome" />
+                    }
+                    <div><strong>@album.Nome</strong><span>@album.Tipo · @album.Musica.Count músicas</span></div>
+                </div>
+
+                @* o Spotify não informa o gênero do álbum, então quem importa escolhe *@
+                <select class="filtro-select" name="idGenero" required aria-label="Gênero do álbum">
+                    <option value="">Gênero...</option>
+                    @foreach (var g in Model.Generos)
+                    {
+                        <option value="@g.IdGenero">@g.Nome</option>
+                    }
+                </select>
+
+                <div class="filtros-acoes">
+                    <a asp-action="Index" asp-route-q="@Model.Busca" class="btn btn-secundario">Voltar</a>
+                    <button type="submit" class="btn btn-primario">Importar marcadas</button>
+                </div>
+            </div>
+
+            <div class="tabela-wrap">
+                <table class="tabela-usuarios">
+                    <thead>
+                        <tr>
+                            <th>Importar</th>
+                            <th>#</th>
+                            <th>Música</th>
+                            <th>Duração</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var musica in album.Musica)
+                        {
+                            var jaNoBanco = Model.JaNoBanco.Contains(musica.SpotifyId);
+
+                            <tr>
+                                <td data-label="Importar">
+                                    @if (jaNoBanco)
+                                    {
+                                        <span class="selo-status ativo">Já no banco</span>
+                                    }
+                                    else
+                                    {
+                                        <input type="checkbox" name="faixas" value="@musica.SpotifyId" checked aria-label="Importar @musica.Nome" />
+                                    }
+                                </td>
+                                <td data-label="#">@musica.NumeroFaixa</td>
+                                <td data-label="Música">@musica.Nome</td>
+                                <td data-label="Duração">@(musica.Duracao / 60):@((musica.Duracao % 60).ToString("00"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </form>
+
+    </section>
+</main>

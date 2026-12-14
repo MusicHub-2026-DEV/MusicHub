@@ -28,7 +28,7 @@
             @* a playlist é sempre do usuário, então o menu só aparece para quem está logado *@
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <a asp-controller="Playlist" asp-action="Index" class="@(activeMenu == "Playlists" ? "ativo" : null)">Minhas playlists</a>
+                <a asp-controller="Playlist" asp-action="Index" class="@(activeMenu == "Playlists" ? "ativo" : null)">Playlists</a>
             }
         </nav>
 
